@@ -1,0 +1,6 @@
+/data/raw/
+/data/world/
+/dist/
+__pycache__/
+.ruff_cache/
+.venv/

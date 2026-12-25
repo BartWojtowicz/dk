@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drift King</title>
+  <link rel="icon" type="image/svg+xml" href="crown.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="world" tabindex="-1" aria-label="Hong Kong night drive"></canvas>
+  <div id="menu">
+    <div class="mode"><i class="mark"></i> Chinese New Year</div>
+    <main>
+      <h1 aria-label="Drift King">
+        <svg viewBox="0 0 400 170" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+          <g transform="translate(24 2) skewX(-15)">
+            <path d="M0 0H56L71 15V63L56 78H0ZM23 18V60H43L48 55V23L43 18Z"/>
+            <path d="M77 0H135L148 13V39L136 51L152 78H126L112 54H100V78H77ZM100 18V36H121L125 32V22L121 18Z"/>
+            <path d="M155 0H178V78H155ZM185 0H250L245 19H208V32H241L236 50H208V78H185Z"/>
+            <path d="M256 0H329L324 20H301V78H278V20H251Z"/>
+          </g>
+          <g transform="translate(128 88) skewX(-15)" fill="var(--accent)">
+            <path d="M0 0H23V30H31L51 0H77L50 38L77 78H49L31 49H23V78H0Z"/>
+            <path d="M81 0H104V78H81ZM111 0H135L162 42V0H184V78H161L133 35V78H111Z"/>
+            <path d="M191 15L206 0H265L260 18H219L214 23V55L219 60H241V48H226V32H264V78H206L191 63Z"/>
+            <path d="M-94 12L-69 30L-52 4L-35 30L-10 12L-22 55H-82ZM-82 61H-22V70H-82Z"/>
+          </g>
+        </svg>
+      </h1>
+      <section id="picker">
+        <div class="choice">
+          <div class="selection">
+            <strong>Hong Kong</strong>
+            <div id="details"></div>
+          </div>
+          <span class="seal" lang="zh-HK">香港</span>
+        </div>
+        <button id="start" class="primary">Enter city <kbd>Enter</kbd><svg viewBox="0 0 28 24"><path d="M1 12h24M16 3l9 9-9 9"/></svg></button>
+      </section>
+    </main>
+    <div class="car-id">
+      <div class="model"><b>07</b> Kestrel GT-S <button id="rotate"><kbd>C</kbd> Rotate</button></div>
+      <div id="kit" role="group" aria-label="Car build">
+        <kbd>Q</kbd> Build <kbd>E</kbd><strong id="build"></strong><span id="paint"></span>
+      </div>
+      <div id="engine" role="group" aria-label="Engine tune" aria-keyshortcuts="T">
+        <kbd>T</kbd> Engine <button>Stock</button><button>Stage 1</button><button>Stage 2</button>
+      </div>
+    </div>
+  </div>
+  <audio id="track" src="dead-air.mp3" preload="auto" loop></audio>
+  <nav>
+    <button id="music" aria-label="Music" aria-pressed="true" title="Dead Air (N)">
+      <svg viewBox="0 0 24 24"><path d="M8 17V6l12-3v11M8 9l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
+    </button>
+    <button id="sound" aria-label="Mute sound" title="Sound (M)">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+    </button>
+    <button id="help"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg> Controls &amp; audio <kbd>H</kbd></button>
+    <button id="fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    <button id="open-map" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+  </nav>
+
+  <div id="hud" hidden>
+    <div id="volume" role="status" hidden></div>
+    <div id="dispatch">
+      <span id="district-name"></span><strong id="street"></strong>
+      <span id="nearby"></span>
+      <span id="look" hidden></span>
+    </div>
+    <svg id="map" viewBox="0 0 200 200" role="img" aria-label="Nearby streets, landmarks and traffic">
+      <defs>
+        <clipPath id="rim"><circle cx="100" cy="100" r="92"/></clipPath>
+        <path id="icon-tower" d="M-5 5V-2H-1V5M-1-2V-5H4V5M2-5V-7M-6 5H6"/>
+        <path id="icon-culture" d="M-6-2L0-6L6-2ZM-4 0V3M0 0V3M4 0V3M-6 5H6"/>
+        <path id="icon-park" d="M0-6L-5 2H5ZM0 2V6M-5 5H5"/>
+        <path id="icon-pier" d="M-5 0L0-2L5 0L3 4H-3ZM-3-1V-5H3V-1M-6 6H6"/>
+        <path id="icon-hotel" d="M-4-5V5M4-5V5M-4 0H4"/>
+        <path id="icon-clock" d="M-3 6V-3L0-6L3-3V6M0-2v2h1M-4 6H4"/>
+        <path id="icon-cultureHall" d="M-6 4V-4Q0 3 6-4V4ZM-3 2V4M3 2V4"/>
+        <path id="icon-arch" d="M-5 5V-5H5V5H2V-1Q0-4-2-1V5Z"/>
+        <path id="icon-lippo" d="M-6 5V-4H-1V5ZM1 5V-6H6V5ZM-6 0H-3M4-2H6"/>
+        <path id="icon-lattice" d="M-4 6V-6L4-2V6ZM-4-2L4 6M-4 6L4-2"/>
+        <path id="icon-coliseum" d="M-6-4H6L3 3H-3ZM-4 5H4"/>
+        <path id="icon-stadium" d="M-6-1a6 3.5 0 1 1 12 0a6 3.5 0 1 1-12 0M-6-1L-4 4Q0 6 4 4L6-1"/>
+        <path id="icon-dome" d="M-6 3a6 6 0 0 1 12 0ZM-4 5H4M0-3Q-3 0-2 3"/>
+        <path id="icon-cable" d="M-6-4L6-6M0-5V-2M-4-2H4L5 3L3 5H-3L-5 3ZM-4 2H4M0-2V2"/>
+        <path id="icon-temple" d="M-6-2Q-3-2 0-6Q3-2 6-2ZM-4-1V5M4-1V5M-6 5H6M-1 5V1H1V5"/>
+        <path id="icon-wheel" d="M-5-1a5 5 0 1 1 10 0a5 5 0 1 1-10 0M-3 6L0-1L3 6"/>
+      </defs>
+      <circle cx="100" cy="100" r="97" fill="#080d12" stroke="#71817f" stroke-width="1.5"/>
+      <g clip-path="url(#rim)">
+        <circle cx="100" cy="100" r="92" fill="#092237"/>
+        <g id="streets">
+          <g transform="rotate(-90)">
+            <use href="#land"/>
+            <use href="#housing" opacity=".22"/>
+            <use href="#towers" opacity=".35"/>
+            <use href="#gardens"/>
+            <use href="#sights" opacity=".62"/>
+            <use href="#network"/>
+            <use href="#entrances"/>
+            <g stroke="#281905"><path id="mini-route" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <use id="route-core" href="#mini-route" stroke="#ffca59"/>
+          </g>
+          <g stroke-linecap="round">
+            <g stroke="#08171d"><path id="dots"/></g>
+            <use id="cars" href="#dots" stroke="#fff9dc"/>
+          </g>
+        </g>
+        <g id="mini-icons"></g>
+        <g id="mini-goal" display="none" fill="#ffce71" stroke="#281b09" stroke-width="1.8">
+          <path d="M0-7L7 0L0 7L-7 0Z"/><circle r="1.5" fill="#271d12"/>
+        </g>
+      </g>
+      <circle cx="100" cy="100" r="93" fill="none" stroke="#9eaaa880" stroke-width="4" stroke-dasharray="1 23.35"/>
+      <g id="compass"><circle r="9" fill="#12171c" stroke="#738083"/><text y="4" text-anchor="middle" fill="#f3f5e9" font-size="11">N</text></g>
+      <g transform="translate(100 126)">
+        <circle r="15" fill="#0b1a21aa" stroke="#f6fff969"/>
+        <path id="pointer" d="M0-13L9 9L0 5L-9 9Z" fill="#fffdf3" stroke="#071219" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <div id="feedback"><span id="action"></span><i id="angle"></i></div>
+    <div class="dial">
+      <svg viewBox="0 0 240 240" aria-label="Engine speed, gear and speed in kilometres per hour">
+        <defs>
+          <linearGradient id="rim-light" x2="0" y2="1">
+            <stop stop-color="#656868"/><stop offset=".38" stop-color="#272b2c"/><stop offset=".8" stop-color="#0e1114"/><stop offset="1" stop-color="#494b48"/>
+          </linearGradient>
+          <radialGradient id="gauge">
+            <stop stop-color="#222427"/><stop offset=".84" stop-color="#101315"/><stop offset="1" stop-color="#030506"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="118" fill="url(#rim-light)"/>
+        <circle cx="120" cy="120" r="113" fill="url(#gauge)" stroke="#050709" stroke-width="4"/>
+        <g transform="translate(120 120)" text-anchor="middle">
+          <path d="M102.7 -21.8 A105 105 0 0 1 80.4 67.5" stroke="#861e15" stroke-width="13" fill="none"/>
+          <g id="ticks"></g>
+          <text y="-40" font-size="12" fill="#d2dccb">×1000 r/min</text>
+          <g id="needle">
+            <path d="M-3.5 24L-1 -104H1L3.5 24Z" fill="#fa441b" stroke="#941c10"/>
+            <path d="M0 -12V-100" stroke="#ffa574" stroke-width="1.5"/>
+          </g>
+          <circle r="13" fill="url(#rim-light)"/><circle r="10.5" fill="#090a0d"/>
+          <path d="M-58 24H58V58L44 79H-44L-58 58Z" stroke="#414440" stroke-width="1.5" fill="#050808"/>
+          <text id="speed" x="-15" y="60">0</text>
+          <text x="-14" y="75" font-size="14" fill="#bbc8bf">km/h</text>
+          <path d="M23 30v39" stroke="#393d39"/>
+          <text id="gear" x="39" y="61">1</text>
+        </g>
+      </svg>
+      <svg id="turbo" viewBox="-50 -50 100 100" aria-label="Turbo spool">
+        <circle r="48" fill="url(#rim-light)"/><circle r="44" stroke="#08090b" stroke-width="3" fill="url(#gauge)"/>
+        <path d="M-33 19A38 38 0 1 1 33 19" fill="none" stroke="#ffbf77" stroke-width="7" stroke-dasharray="1.7 6.26"/>
+        <path d="M35 -14A38 38 0 0 1 33 19" fill="none" stroke="#e4512a" stroke-width="4"/>
+        <g fill="#ffc781" font-size="12" font-weight="bold" text-anchor="middle">
+          <text y="-19">½</text><text x="-24" y="16">0</text><text x="24" y="16">1</text>
+          <text y="29" font-size="10">TURBO</text>
+        </g>
+        <path id="turbo-needle" d="M-2 8L0 -38L2 8Z" fill="#ff6137"/>
+        <circle r="5" fill="#3a312d" stroke="#0a0909"/>
+      </svg>
+    </div>
+    <div class="nitro"><b>N₂O</b><div class="progress"><div id="pending"></div><div id="charge"></div></div></div>
+  </div>
+
+  <dialog id="atlas" aria-label="Hong Kong map">
+    <div id="itinerary">
+      <strong id="trip" aria-live="polite"></strong>
+      <button data-kind="clock"><kbd>1</kbd> Clock Tower</button>
+      <button data-kind="buddha"><kbd>2</kbd> Buddha</button>
+      <button data-kind="cable"><kbd>3</kbd> Cable car</button>
+      <button data-kind="stilts"><kbd>4</kbd> Tai O</button>
+      <button id="clear-route"><kbd>X</kbd> Clear</button>
+    </div>
+    <div id="map-status">
+      <span>Here &nbsp;<b id="location"></b></span>
+      <span>Aim &nbsp;<b id="preview" aria-live="polite"></b></span>
+    </div>
+    <svg id="city-plan" tabindex="0" autofocus aria-label="Hong Kong street map" aria-describedby="map-keys">
+      <g id="land" stroke-linejoin="round" stroke-width="84">
+        <path id="lantau" fill="#163630" stroke="#163630"/>
+        <path d="M-5570 -171Q-5370 -393-5110 -284T-4912 122Q-4980 352-4912 639T-5380 685Q-5160 430-5230 206T-5570 -171Z" fill="#1b433a" stroke="none"/>
+        <path d="M-5590 36v412M-5483 57v129M-5475 300v136" stroke="#987657" stroke-width="24" stroke-dasharray="14 5"/>
+        <path fill="#1b433a" stroke="none" d="M-4550 -755Q-4200 -582-3870 -726T-3200 -370Q-3400 -85-3360 173T-3580 783Q-3780 953-4100 747T-4670 716Q-4910 485-4860 151T-4550 -755Z"/>
+        <path fill="#275444" stroke="#326451" stroke-width="5" d="M-4560 -422Q-4290 -547-4090 -270T-3750 -184Q-3530 95-3830 403T-4140 672Q-4350 676-4440 470T-4510 43Q-4740 -218-4560 -422Z"/>
+        <path fill="#336052" stroke="none" d="M-4329 332Q-4440 180-4258 75L-4110 40Q-3940 196-4005 349T-4050 530Q-4220 682-4329 332Z"/>
+        <ellipse cx="-3951" cy="462" rx="35" ry="86" fill="#0b2233" stroke="#39615b" stroke-width="6"/>
+        <path d="M-3951 376v172" stroke="#9c7d52" stroke-width="6"/>
+        <path d="M-4174 64v101M-4118 55v101" stroke="#837969" stroke-width="21" stroke-dasharray="17 4"/>
+        <path d="M-3666 -1180h520M-3666 -1228h520M-3780 -1034l260-66M-3350 -1033l257-16" stroke="#495e66" stroke-width="35" stroke-dasharray="35 20"/>
+        <ellipse cx="-4220" cy="910" rx="339" ry="152" fill="#0b2233" stroke="#39615b" stroke-width="9"/>
+        <path d="M-2470 -1480l86-72 104 48 50 167-86 141-90-37-64-142Z M-1680 -1810l89-145 190-90 248 95 35 191-112 94-328-3Z" fill="#243c39" stroke="none"/>
+        <path d="M-3870 -1540h832v120h-832Z M-4190 -1140h60v60h-60Z" fill="#2c4856" stroke="none"/>
+        <path d="M-3670 -1180h497M-3670 -1228h497M-2420 -1320h126M-2420 -1370h126" stroke="#4a696b" stroke-width="32" stroke-dasharray="31 27"/>
+        <path d="M-3830 -1480h752" stroke="#8da5a9" stroke-dasharray="42 32" stroke-width="8"/>
+        <path id="island" fill="#192d31" stroke="#192d31"/>
+        <path fill="#194137" stroke="none" d="M-1380 988Q-1200 595-920 686T-448 700Q-240 887-48 717T494 637Q716 624 910 778T1300 809L1540 1308 1320 1260 950 1470 680 1520 410 1400 85 1220-160 1280-415 1460-702 1410-911 1255-1115 1114-1246 1162-1360 1132Z"/>
+        <path fill="#275544" stroke="none" d="M-827 1066Q-648 820-400 871T-113 1045Q-275 1350-494 1340T-827 1066ZM131 1058Q271 750 560 831T1050 1013Q1200 1184 998 1295T652 1402Q367 1328 131 1058Z"/>
+        <path id="quays" fill="#435863" stroke="none"/>
+        <path id="kowloon" fill="#202c39" stroke="#202c39"/>
+        <path d="M-1120 -2450L-770 -2900 490 -3110 1660 -3090 2580 -2680 3700 -2150 4210 -1520 4100 -756 3920 -890Q4140 -1730 3010 -2030T1620 -2740Q940 -2840 460 -2770T-400 -2880Z" fill="#193e36" stroke="none"/>
+      </g>
+      <path id="housing" fill="#314553"/>
+      <path id="towers" fill="#48616a"/>
+      <path id="gardens" fill="#326552"/>
+      <path id="cableway" fill="none" stroke="#a49e8c" stroke-width="5"/>
+      <g id="sights"></g>
+      <g id="network" fill="none" stroke-linecap="round">
+        <path id="driveway" fill="#728890"/>
+        <path id="gravel" stroke="#e2a36e" stroke-width="16" stroke-dasharray="17 25"/>
+        <path id="lanes" stroke="#688790" stroke-width="15"/>
+        <path d="M-4150 367v50" stroke="#e6c699" stroke-width="21" stroke-dasharray="3 4" stroke-linecap="butt"/>
+        <path id="avenues" stroke="#839fac" stroke-width="19"/>
+        <path id="main-roads" stroke="#bad1d5" stroke-width="26"/>
+        <path id="tunnels" stroke="#90b6c4" stroke-width="26" stroke-dasharray="48 52"/>
+      </g>
+      <path id="entrances" stroke="#77ffe3" stroke-width="10" stroke-linecap="round"/>
+      <path id="explored" fill="none" stroke="#62e6c1" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" stroke-width="3" stroke-linecap="round"/>
+      <path id="route-shadow" fill="none" stroke="#241808" stroke-width="8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="route" fill="none" stroke="#ffce71" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>
+      <g id="street-names" text-anchor="middle"></g>
+      <g class="districts" text-anchor="middle" dominant-baseline="central">
+        <text class="city-label" x="-2500" y="-1590">Ma Wan</text>
+        <text class="city-label" x="-3290" y="-1250">Tung Chung</text>
+        <text x="-3550" y="-530">Pak Kung Au</text>
+        <text class="city-label" x="-5420" y="283">Tai O</text>
+        <text class="city-label" x="-3880" y="120">Ngong Ping</text>
+        <text class="city-label" x="-4220" y="1030">Shek Pik</text>
+        <text x="-3520" y="1050">Cheung Sha</text>
+        <text class="city-label" x="-375" y="-2040">Sham Shui Po</text>
+        <text class="city-label" x="1410" y="-2140">Kowloon City</text>
+        <text x="760" y="-2520">Kowloon Tong</text>
+        <text x="2540" y="-2020">Kowloon Bay</text>
+        <text class="city-label" x="3520" y="-1470">Kwun Tong</text>
+        <text x="1280" y="-1370">To Kwa Wan</text>
+        <text x="-585" y="-1170">West Kowloon</text>
+        <text class="city-label" x="200" y="-1440">Mong Kok</text>
+        <text x="650" y="-822">Tsim Sha Tsui</text>
+        <text x="310" y="-1018">Jordan</text>
+        <text x="158" y="-1308">Yau Ma Tei</text>
+        <text x="1450" y="-983">Hung Hom</text>
+        <text class="city-label" x="2330" y="-1170">Kai Tak</text>
+        <text class="city-label" x="-625" y="-310" fill="#6db8d8">Victoria Harbour</text>
+        <text x="-1060" y="443">Sai Ying Pun</text>
+        <text class="city-label" x="-1180" y="1060">Mount Davis</text>
+        <text x="-460" y="215">Sheung Wan</text>
+        <text class="city-label" x="-80" y="535">Central</text>
+        <text x="-566" y="764">Pok Fu Lam</text>
+        <text x="970" y="420">Wan Chai</text>
+        <text x="1630" y="335">Causeway Bay</text>
+        <text class="city-label" x="2320" y="545">North Point</text>
+        <text class="city-label" x="3180" y="970">Quarry Bay</text>
+        <text x="1840" y="1165">Happy Valley</text>
+        <text x="2410" y="914">Tai Hang</text>
+        <text class="city-label" x="620" y="1350">The Peak</text>
+      </g>
+      <g id="map-icons"></g>
+      <g id="landmarks" text-anchor="middle"></g>
+      <circle id="snap" pointer-events="none" r="6" fill="#071922" stroke="white" stroke-width="2"/>
+      <path id="walk" stroke="#ffce71" fill="none" stroke-width="2" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" pointer-events="none"/>
+      <g id="pin" pointer-events="none" fill="#ffce71" stroke="#101c29" stroke-width="12">
+        <path d="M0 0Q-66-72-66-112a66 66 0 1 1 132 0Q66-72 0 0Z"/><circle cy="-111" r="20" fill="#101c29"/>
+      </g>
+      <path id="cursor" pointer-events="none" d="M-88 0h62m52 0h62M0 -88v62m0 52v62" stroke="white" stroke-width="16"/>
+      <path id="here" d="M0 -89L60 57L0 35L-60 57Z" fill="white" stroke="#1272b0" stroke-width="15" stroke-linejoin="round"/>
+    </svg>
+    <div id="map-info">
+      <span id="north">↑ N</span><span id="ruler"></span>
+      <span class="tunnel">Tunnel</span><span class="trail">Gravel</span><span class="entry">Entrance</span>
+      <div id="map-legend"></div>
+      <b id="coverage"></b>
+    </div>
+    <div id="map-keys">
+      <button id="zoom"><kbd>G</kbd><span id="scale"></span> zoom</button>
+      <button id="centre"><kbd>C</kbd> Centre</button>
+      <span>Arrows to aim · <kbd>Space</kbd> or click to set</span>
+      <span><kbd>Shift Tab</kbd> Buttons</span>
+      <button id="drive"><kbd>Tab</kbd> Drive</button>
+    </div>
+  </dialog>
+  <dialog id="controls" aria-labelledby="help-title">
+    <header><h2 id="help-title">Controls &amp; audio</h2><button id="close" autofocus>Back <kbd>Esc</kbd></button></header>
+    <div class="columns">
+      <section>
+        <h3>Drive</h3>
+        <div class="keys">
+          <span>Drive</span><b>WASD / Arrows</b>
+          <span>Handbrake</span><b>Space</b>
+          <span>Burnout at rest</span><b>W + S / ↑ + ↓</b>
+          <span>Nitrous</span><b>Shift + throttle</b>
+          <span>Chase, close, cockpit</span><b>C</b>
+          <span>Look back / at landmark</span><b>Hold B / L</b>
+          <span>Toggle HUD / Recover</span><b>V / R</b>
+          <span>Pause / Controls</span><b>Esc or P / H</b>
+        </div>
+        <p>Keep left. Release the brake to launch from a burnout. Tap Space as you turn to drift. Tap opposite steering to trim the angle or hold it to link drifts.</p>
+        <p>Clean exits and passes store nitrous. Stripes show pending charge. Tap Shift for a pulse or hold for a longer push.</p>
+        <h3>Garage</h3>
+        <div class="keys">
+          <span>Build / Engine / Rotate</span><b>Q E / T / C</b>
+          <span>Enter city</span><b>Enter</b>
+        </div>
+      </section>
+      <section>
+        <h3>Route</h3>
+        <div class="keys">
+          <span>Map / Zoom / Centre</span><b>Tab / G / C</b>
+          <span>Aim / Set</span><b>Arrows or WASD / Space</b>
+          <span>Quick trips / Clear</span><b>1–4 / X</b>
+        </div>
+        <p>Click to route. Press G three times for street names. Mint dashes show explored roads. Green lights mark entrances to the harbour promenades.</p>
+        <h3>Audio and display</h3>
+        <div id="mixer">
+          <label>Music <span>− / +</span><input type="range" id="music-level"><output id="music-value"></output></label>
+          <label>Engine <span>[ / ]</span><input type="range" id="engine-level"><output id="engine-value"></output></label>
+          <label>Engine tone
+            <select id="tone"><option value="street">Street</option><option value="touring">Touring</option><option value="race">Race</option></select>
+          </label>
+        </div>
+        <div class="keys">
+          <span>Mute sound / music</span><b>M / N</b>
+          <span>Fullscreen</span><b>F</b>
+        </div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="result" aria-labelledby="pause-title">
+    <div id="pause-place"></div>
+    <h2 id="pause-title">Paused</h2>
+    <h3>This drive</h3>
+    <div class="keys">
+      <span>Distance</span><b id="score"></b>
+      <span>Top speed</span><b id="top"></b>
+      <span>Longest drift</span><b id="longest"></b>
+      <span>Clean passes</span><b id="passes"></b>
+    </div>
+    <h3>Personal bests</h3>
+    <div class="keys">
+      <span>Top speed</span><b id="best-speed"></b>
+      <span>Longest drift</span><b id="best-drift"></b>
+    </div>
+    <button id="resume" class="primary" autofocus>Resume</button>
+    <button id="pause-help">Controls &amp; audio <kbd>H</kbd></button>
+    <button id="change">Garage</button>
+    <div class="pause-keys"><kbd>V</kbd> Toggle HUD</div>
+  </dialog>
+  <dialog id="graphics-error" aria-label="Graphics unavailable">Enable WebGL in your browser and reload the page to play.</dialog>
+  <script src="rally.js"></script>
+  <script src="city.js"></script>
+  <script src="traffic.js"></script>
+  <script src="graphics.js"></script>
+  <script src="signs.js"></script>
+  <script src="shops.js"></script>
+  <script src="scenery.js"></script>
+  <script src="landscape.js"></script>
+  <script src="waterfront.js"></script>
+  <script src="island.js"></script>
+  <script src="architecture.js"></script>
+  <script src="hongkong.js"></script>
+  <script src="ngongping.js"></script>
+  <script src="lantau.js"></script>
+  <script src="streets.js"></script>
+  <script src="festival.js"></script>
+  <script src="car.js"></script>
+  <script src="scene.js"></script>
+  <script src="sound.js"></script>
+  <script src="navigation.js"></script>
+  <script src="atlas.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+"use strict";
+
+function roadPoint(road,s,name=road.name) {
+  return {road,s,name,x:road.a.x+road.ux*s,z:road.a.z+road.uz*s};
+}
+
+let gate, route=[], routeStart, routeTail, markerOrder;
+function plotPath(points) {
+  route=points;
+  routeTail=0;
+  for(let i=2;i<points.length;i++) routeTail+=distance(points[i-1],points[i]);
+  if (!route.length) el("mini-route").setAttribute("d","");
+}
+
+function navigate(target) {
+  markSite(gate?.site,"selected",false);
+  gate=target;
+  el("mini-goal").setAttribute("display",gate?"inline":"none");
+  markSite(gate?.site,"selected",true);
+  markerOrder=gate?.site?[gate.site,...sights.filter(p=>p!==gate.site)]:sights;
+  el("walk").setAttribute("d",gate?.site?"M"+atlasPoint(gate)+"L"+atlasPoint(gate.site):"");
+  routeStart=null;
+  plotPath([]);
+  if (target) routeTo(city,target);
+}
+
+function directions({road,along}=car) {
+  if (road===gate.road) return gate;
+  if (road.a.toward===road.b) return road.b;
+  if (road.b.toward===road.a) return road.a;
+  const weight=routeWeight(road);
+  return road.a.cost+along*weight < road.b.cost+(road.length-along)*weight ? road.a : road.b;
+}
+
+function routeLine() {
+  if (!gate) return;
+  const start=car.deck || directions();
+  if (start===routeStart) return;
+  routeStart=start;
+  const points=[car];
+  let next=start;
+  if (car.deck) {
+    let origin,nearest=Infinity;
+    for(const road of city.roads) for(const entry of road.gates || []) {
+      if (entry.deck!==car.deck) continue;
+      const p=roadPoint(road,(entry.lo+entry.hi)/2);
+      const gap=distance(car,p);
+      if (gap<nearest) {
+        nearest=gap;
+        origin={...p,along:p.s};
+      }
+    }
+    points.push(origin);
+    next=directions(origin);
+  }
+  for(let p=next;p && p!==gate;p=p.toward) points.push(p);
+  points.push(gate);
+  plotPath(points);
+}
+
+function tripText() {
+  if (!gate) return "Choose a destination";
+  const m=distance(car,route[1])+routeTail;
+  return gate.name+"  ·  "+(m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1)+" km");
+}
+
+function checkPin() {
+  if (gate && !car.deck && distance(car,gate)<22 && Math.abs(roadHeight(car.road,car.x,car.z)-altitude(gate.road,gate.s))<6) {
+    car.arrived=gate.name;
+    car.arrivedAt=car.time;
+    navigate(null);
+  }
+}
+
+const driveLog={segments:[],drift:0,speed:0};
+const segmentKey=({a,b})=>Math.min(a.id,b.id)+"-"+Math.max(a.id,b.id);
+
+function restoreExploration() {
+  const saved=localStorage.getItem("dustline.log");
+  if (!saved) return;
+  const {segments,drift,speed,roads}=JSON.parse(saved);
+  driveLog.drift=drift;
+  driveLog.speed=speed;
+  // Convert the original road indices once. Each row gives the old range and its new start.
+  if (roads) {
+    const visited=new Set(roads);
+    const ranges=[
+      [0,60,0],[60,79,61],[80,84,83],[85,85,81],[87,97,88],[100,102,100],
+      [103,103,104],[106,107,105],[110,137,107],[139,158,135],[160,170,155],
+      [171,177,165],[178,178,173],[179,179,173],[180,180,172],[181,181,175],[182,182,175],
+      [184,201,176],[201,206,194],[206,210,200],[212,253,207],[258,258,174],
+      [265,381,249],[384,384,366],[386,413,367]
+    ];
+    for(const [first,last,start] of ranges) for(let i=first;i<=last;i++) {
+      if (visited.has(i)) city.roads[start+i-first].visited=true;
+    }
+    driveLog.segments=city.roads.filter(r=>r.visited).map(segmentKey);
+  } else {
+    driveLog.segments=segments;
+    const visited=new Set(segments);
+    for(const r of city.roads) r.visited=visited.has(segmentKey(r));
+  }
+  const current=JSON.stringify(driveLog);
+  if (saved!==current) localStorage.setItem("dustline.log",current);
+}
+
+function logDrive() {
+  const {road,along}=car;
+  // Passing the middle counts. Cutting across a junction does not.
+  if (!car.deck && !road.visited && Math.abs(along-road.length/2)<2 && car.s>2) {
+    road.visited=true;
+    driveLog.segments.push(segmentKey(road));
+  }
+}
+
+function saveLog() {
+  if (state==="menu") return;
+  driveLog.drift=Math.max(driveLog.drift,Math.floor(car.longest));
+  driveLog.speed=Math.max(driveLog.speed,topSpeed);
+  localStorage.setItem("dustline.log",JSON.stringify(driveLog));
+}
+
+function nearestSight(pos,range) {
+  let nearest;
+  for(const p of sights) {
+    const d=distance(pos,p);
+    if (d>=range) continue;
+    nearest=p;
+    range=d;
+  }
+  return nearest;
+}
+
+function updateMap() {
+  const degrees = 180/Math.PI;
+  const scale=0.405-0.145*clamp((car.speed-14)/38,0,1);
+  el("mini-route").parentElement.setAttribute("stroke-width",8/scale);
+  el("route-core").setAttribute("stroke-width",4.6/scale);
+  el("dots").parentElement.setAttribute("stroke-width",6.5/scale);
+  el("cars").setAttribute("stroke-width",3.6/scale);
+  let dots = "";
+  const reach=(126/scale)**2;
+  for(const t of flow.cars) {
+    if ((t.x-car.x)**2+(t.z-car.z)**2<reach) dots+="M"+Math.round(t.x)+","+Math.round(-t.z)+"h0.1";
+  }
+  el("dots").setAttribute("d",dots);
+  const yaw=car.heading-car.slip, cs=Math.cos(yaw), sn=Math.sin(yaw);
+  const x=car.x, z=car.z;
+  el("streets").setAttribute("transform","translate(100 126) scale("+scale+") rotate("+(-yaw*degrees)+") translate("+(-x)+" "+z+")");
+  el("compass").setAttribute("transform","translate("+(100-89*cs)+" "+(100+89*sn)+")");
+  el("pointer").setAttribute("transform","rotate("+(car.slip*degrees)+")");
+  // Only draw the remaining route up to its first exit from the dial.
+  if (route.length) {
+    let path="M"+atlasPoint(car);
+    for(let i=1;i<route.length;i++) {
+      const p=route[i];
+      path+="L"+atlasPoint(p);
+      if ((p.x-x)**2+(p.z-z)**2>reach) break;
+    }
+    el("mini-route").setAttribute("d",path);
+  }
+  if (gate) {
+    const goal=el("mini-goal");
+    const dx=(gate.x-x)*scale, dz=(gate.z-z)*scale;
+    goal.setAttribute("transform","translate("+(100+cs*dx-sn*dz)+" "+(126-sn*dx-cs*dz)+")");
+  }
+  // Draw badges in screen space so their symbols stay upright through a drift.
+  const visible=[];
+  for(const p of markerOrder) {
+    const dx=(p.x-x)*scale,dz=(p.z-z)*scale;
+    const u=cs*dx-sn*dz, v=-sn*dx-cs*dz;
+    const show=u*u+(26+v)**2<83**2 && u*u+v*v>23**2 &&
+      !visible.some(q=>distance(q,p)*scale<21);
+    if (show!==p.shown) {
+      p.marker.setAttribute("display",show?"inline":"none");
+      p.shown=show;
+    }
+    if (show) {
+      visible.push(p);
+      p.marker.setAttribute("transform","translate("+(100+u)+" "+(126+v)+")");
+    }
+  }
+}
+
+function cityHud() {
+  routeLine();
+  const {road}=car;
+  const level = Math.round(roadHeight(road,car.x,car.z));
+  const sight = nearestSight(car,215);
+  display("district-name",car.deck && !car.deck.start?"Victoria Harbour":road.district+(level>35?" · "+level+" m":""));
+  display("street",car.deck?.name || road.name);
+  const arrived=car.time-car.arrivedAt<3;
+  let nearby=gate?tripText():sight && sight.name!==car.deck?.name?"Near "+sight.name:"Tab / Map";
+  if (arrived && !gate) nearby="Arrived  ·  "+car.arrived;
+  const lookout=car.road.lookout?.name || ((car.road.temple || car.road.name==="Lotus Terrace") && "Tian Tan Buddha");
+  el("look").hidden=!lookout || arrived || keys.has("KeyB") || keys.has("KeyL");
+  if (!el("look").hidden && !gate) nearby="";
+  el("nearby").hidden=!nearby;
+  display("nearby",nearby);
+  if (!el("look").hidden) display("look",gate?.name===lookout?"Hold L to view":"Hold L to view "+lookout);
+}

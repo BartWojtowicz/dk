@@ -1,0 +1,274 @@
+:root {
+  color-scheme: dark;
+  --accent: #ffce63;
+  --ink: #0c0c0b;
+  --pad: clamp(16px,2.4vw,48px);
+  --panel: #071922;
+  --mint: #84e2cf;
+  --line: #ffffff40;
+  --dial-size: clamp(150px,min(16vw,29vh),280px);
+  --text: clamp(15px,1.34vw,26px);
+  font: 700 14px/1.2 "Helvetica Neue",Arial,sans-serif;
+  color: #f4f1e7;
+  background: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  user-select: none;
+}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0; overflow:hidden}
+#world, #menu, #hud {position:absolute; inset:0; width:100%; height:100%}
+body::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 52% 43%,transparent 28%,#0004099c 102%);
+}
+#menu, #hud {z-index:1}
+#menu {
+  background:linear-gradient(90deg,rgba(2,7,10,.96),rgba(4,10,14,.77) 27%,transparent 52%),
+    linear-gradient(0deg,#020908b5,transparent 23%,transparent 82%,#070e0d55);
+}
+button {
+  background:#10121191; border:1px solid #ffffff3b; color:inherit; font:inherit;
+  text-transform:uppercase; letter-spacing:inherit; cursor:pointer;
+  display:flex; gap:10px; align-items:center; justify-content:center;
+  height:44px; min-width:44px; padding:0 12px; border-radius:2px;
+}
+button:hover, button:focus-visible {background:#354151; color:#fff}
+button:focus-visible {outline:3px solid white; outline-offset:3px}
+button:active {transform:translateY(2px)}
+button svg {width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+kbd {border:1px solid #ffffff75; border-radius:2px; padding:3px 6px; font:700 .88em/1 Arial,sans-serif; letter-spacing:.06em}
+nav, .mode {position:absolute; display:flex; align-items:center; top:var(--pad); height:44px}
+nav {right:var(--pad); gap:3px; font-size:clamp(13px,1vw,18px); z-index:2}
+nav button {border:none; background:none; filter:drop-shadow(0 1px 3px #01060b)}
+nav button:hover,nav button:focus-visible {background:#07131899; color:var(--accent)}
+#music[aria-pressed="false"] {opacity:.48}
+#help {padding:0 11px; border-left:1px solid #fff4; margin-left:5px; height:24px}
+#open-map, #pause, .driving #help, .driving #fullscreen {display:none}
+.driving #open-map, .driving #pause {display:flex}
+.mode {left:var(--pad); font-size:12px; letter-spacing:.2em; gap:16px}
+.seal {color:#ffdaa0; background:#b22318; border:1px solid #fc7851; box-shadow:inset 0 0 0 2px #91140d; font-size:17px; padding:6px; margin-right:6px; transform:rotate(5deg)}
+.mark {display:inline-block; transform:skewX(-31deg); width:31px; height:18px; background:repeating-linear-gradient(90deg,var(--accent) 0 7px, transparent 7px 11px)}
+main {position:absolute; top:51%; transform:translateY(-50%); left:5vw; width:min(37vw,65vh,640px)}
+h1 {margin:0 0 8%; width:105%; transform:rotate(-4deg); transform-origin:left; color:#f5f4e9}
+h1 svg {display:block; width:100%; filter:drop-shadow(0 4px 0 #02080dc9)}
+#picker {width:96%}
+.choice {display:flex; align-items:center; gap:13px; padding:12px 16px; background:var(--panel); border-left:3px solid var(--mint)}
+.selection {flex:1}
+.selection strong {font:italic 1000 clamp(21px,2.1vw,36px)/1 Arial; letter-spacing:-.03em}
+#details {font-size:clamp(14px,1.15vw,22px); color:var(--mint); margin-top:5px; letter-spacing:0; text-transform:none}
+.primary {
+  width:100%; border:none; margin-top:13px; padding:0 23px;
+  height:clamp(55px,8.5vh,77px); font-size:clamp(17px,1.55vw,26px); font-weight:900;
+  font-style:italic; letter-spacing:.015em; color:#181610; border-radius:0; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  background:var(--accent);
+}
+.primary:hover,.primary:focus-visible {background:white; color:var(--ink)}
+#start {justify-content:space-between}
+#start kbd {border-color:#06092273; margin-left:auto; margin-right:6px}
+#start svg {width:26px;height:24px;stroke-width:2.6}
+.car-id {
+  position:absolute; right:var(--pad); bottom:var(--pad); min-width:min(100%,21em);
+  background:var(--panel); border-right:3px solid var(--mint); padding:6px 14px;
+  font-size:var(--text); letter-spacing:0; text-transform:none; color:#c2d7df;
+}
+.car-id>div {display:flex; align-items:center; gap:7px; padding:5px 0}
+.model {font:italic 900 1.16em Arial; text-transform:uppercase; color:white}
+.model b {padding:2px 6px; color:var(--ink); background:var(--accent); transform:skewX(-9deg)}
+.car-id button,dialog button {text-transform:inherit}
+.car-id button {height:2em; padding:0 .4em; border:none; min-width:0}
+#rotate {margin-left:auto; font:700 .8em Arial; color:var(--mint)}
+#kit {border-block:1px solid var(--line)}
+#build {margin-left:auto; color:white}
+#engine button:first-of-type {margin-left:auto}
+#engine button[aria-pressed=true], #itinerary button[aria-pressed=true] {background:var(--accent); color:var(--ink)}
+#paint {display:flex; gap:6px; margin:0 6px}
+#paint button {width:1.55em; height:1.35em; transform:skewX(-12deg); border:1px solid #fff5}
+#paint button:hover {border-color:white}
+#paint button[aria-pressed=true] {box-shadow:0 0 0 2px var(--panel),0 0 0 3px white}
+#paint button:focus-visible {outline-color:var(--accent)}
+#world:focus {outline:none}
+.clean.driving nav {display:none}
+.driving nav {background:var(--panel)}
+#hud, dialog {text-transform:none; letter-spacing:0; font:700 var(--text)/1.25 Arial; font-variant-numeric:tabular-nums}
+#hud {pointer-events:none}
+#hud>div,#map {position:absolute}
+#dispatch {
+  left:var(--pad); top:var(--pad); max-width:32vw; border-left:3px solid var(--mint);
+  background:var(--panel); padding:9px 13px;
+}
+#district-name {display:block; text-transform:uppercase; letter-spacing:.11em; color:var(--mint); font-size:.82em}
+#street {display:block; margin-top:3px; font:italic 900 1.2em Arial; letter-spacing:-.02em}
+#nearby,#look {display:block; margin:8px -13px 0; padding:7px 13px 0; border-top:1px solid var(--line); color:#ffedc5}
+#look {color:var(--mint)}
+#volume {top:calc(var(--pad) + 52px); right:var(--pad); padding:8px 14px; background:var(--panel); color:var(--accent)}
+#map {width:var(--dial-size); left:var(--pad); bottom:var(--pad); filter:drop-shadow(0 2px 6px #0006)}
+#feedback {bottom:calc(var(--pad) + var(--dial-size) + 10px); background:var(--panel); right:var(--pad); color:var(--accent); max-width:32vw}
+#feedback.ready {color:var(--mint)}
+#action:not(:empty) {display:block; padding:7px 12px; border-right:3px solid currentColor}
+#angle {display:none; position:absolute; width:100%; height:3px; bottom:-3px; background:#0b0f11ca}
+#feedback.sliding #angle {display:block}
+#angle::after {content:""; display:block; height:100%; width:50%; transform-origin:right; background:currentColor; transform:scaleX(var(--slip))}
+#angle::before {content:""; position:absolute; width:2px; left:50%; height:5px; background:white}
+.dial {bottom:var(--pad); right:var(--pad); width:var(--dial-size); filter:drop-shadow(0 3px 7px #0008)}
+.dial svg {display:block; width:100%; font-family:Arial,sans-serif}
+#ticks {font-size:17px; font-weight:600; letter-spacing:-.04em}
+#speed {font-size:40px; fill:#e7f8e6; letter-spacing:-.04em}
+#gear {font-size:26px; fill:#ffbc69}
+.nitro {
+  bottom:var(--pad); right:calc(var(--pad) + var(--dial-size)*.08); width:calc(var(--dial-size)*.84);
+  display:flex; align-items:center; gap:8px; padding:4px 10px; background:var(--panel); font-size:.86em;
+}
+.progress {position:relative; height:.58em; flex:1; background:#283033}
+.progress::after {content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#101415 calc(10% - 1px) 10%)}
+#pending, #charge {position:absolute; inset:0; transform-origin:left}
+#pending {background:repeating-linear-gradient(-55deg,#ffbf69 0 3px,#372211 3px 6px)}
+#charge {background:var(--mint)}
+.blocked #charge {background:#a1aea8}
+.blocked .nitro b::after {content:" ×"}
+.empty .nitro b::after {content:" 0"}
+.banked .nitro b::after {content:" +"}
+.boosting .nitro b::after {content:" »"}
+.boosting #charge {background:white}
+.boosting #gear {fill:var(--mint)}
+.cockpit .dial {filter:drop-shadow(0 0 1.4vh rgba(255,132,45,calc(.35 * var(--roof)))); width:20vh; bottom:40%; left:50%; transform:translateX(-50%) translate(var(--dial))}
+#turbo {display:none}
+.cockpit #turbo {display:block; position:absolute; width:11vh; right:calc(100% + 16vh); top:1vh}
+.cockpit #ticks text[fill="#e6f4e3"], .cockpit #speed {fill:#ffd498}
+.cockpit #ticks path[stroke="#e6f4e3"] {stroke:#ffc079}
+.cockpit #feedback {bottom:calc(var(--pad) + 2.2em)}
+.cockpit.rear .dial,.cockpit #district-name,.cockpit #street {display:none}
+.cockpit #nearby,.cockpit #nearby[hidden]+#look {border:none; padding-top:0; margin-top:0}
+dialog {width:min(480px,94vw); max-height:94vh; padding:24px; border:none; border-top:4px solid var(--accent); background:var(--panel); color:white}
+dialog::backdrop {background:#060a0ebf}
+dialog button {font:inherit; border-color:#607985; background:#102633}
+h2 {margin:0; font:italic 900 1.85em/1 Arial; color:var(--accent); text-transform:uppercase; letter-spacing:-.03em}
+h3 {color:var(--mint); text-transform:uppercase; font:700 .9em Arial; letter-spacing:.12em; margin:1em 0 .45em}
+#controls {width:min(1220px,94vw); padding-top:0}
+#controls header {position:sticky; top:0; display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:14px 0; border-bottom:1px solid var(--line)}
+.columns {display:grid; grid-template-columns:1fr 1fr; gap:4%}
+.keys {display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:baseline; color:#deebee}
+.keys>* {border-top:1px solid #ffffff24; padding:.28em 0}
+.keys b {text-align:right; color:#fff1ce}
+dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
+#mixer {margin:0 0 10px}
+#mixer label {display:grid; grid-template-columns:4.2em 3.2em 1fr 3em; align-items:center; min-height:2.1em}
+#mixer span {color:var(--mint)}
+#mixer input {width:100%; min-width:0; accent-color:var(--accent)}
+#mixer output {text-align:right}
+#mixer label:last-child {grid-template-columns:7.4em 1fr}
+#mixer select {padding:4px; background:#1b303a; color:white; border:1px solid #516570; font:inherit}
+#result {font-size:clamp(16px,1.34vw,26px)}
+#pause-place {margin-bottom:10px}
+#result button {width:100%; margin-top:10px}
+#result .primary {height:2.6em; text-transform:uppercase; font-style:italic; font-weight:900}
+.pause-keys {text-align:center; margin-top:12px; color:#d5e5e9}
+#atlas {
+  width:min(96vw,1920px); max-width:none; height:95vh; max-height:95vh; padding:0;
+  background:#081822;
+}
+#atlas[open] {display:flex; flex-direction:column}
+#atlas button {gap:.4em; height:2.4em; padding:0 .6em; white-space:nowrap}
+#atlas kbd {padding:2px 4px; border-color:currentColor}
+#itinerary,#map-status,#map-info,#map-keys,#map-legend,#map-legend span {display:flex; align-items:center}
+#itinerary,#map-status,#map-info,#map-keys {flex:none; padding:8px 14px; gap:.6em; flex-wrap:wrap}
+#trip {margin-right:auto; font-size:1.12em; color:var(--accent)}
+#map-status {padding-top:0; justify-content:space-between; color:var(--mint)}
+#map-status b {color:white}
+#map-info {gap:1em; background:#0f2736; font-size:.84em}
+#map-legend {gap:.8em; flex-wrap:wrap}
+#map-legend span {gap:.2em}
+#map-legend svg {width:1.1em; height:1.1em}
+#ruler {text-align:center; border-bottom:2px solid; white-space:nowrap}
+#coverage {margin-left:auto; color:var(--mint)}
+#map-info>span::before,#coverage::before {vertical-align:middle; margin-right:5px}
+.trail::before,.tunnel::before,.entry::before,#coverage::before {content:""; display:inline-block; width:1.3em; border-top:3px dashed}
+.tunnel::before {color:#90b6c4}
+.trail::before {color:#e2a36e; border-style:dotted none none}
+.entry::before {color:#77ffe3; border-top-style:solid}
+#map-keys {justify-content:space-between; color:#d5e5e9}
+#drive {color:var(--mint)}
+#city-plan {display:block; width:100%; min-height:180px; flex:1 1 0; background:#0b2233; cursor:crosshair}
+#city-plan:focus-visible {outline:2px solid var(--mint); outline-offset:-2px}
+#city-plan [data-sight] {cursor:pointer}
+.tower {color:#81d6fa}
+.culture {color:#ff9985}
+.park {color:#8ce4a6}
+.pier {color:#bbacf9}
+.hotel {color:#f4a6d9}
+#sights path {fill:currentColor; fill-opacity:.42; stroke:currentColor; stroke-width:8; stroke-linejoin:round}
+#city-plan .focus {color:white}
+#city-plan .selected,#mini-icons .selected {color:var(--accent)}
+#sights .selected,#sights .focus {fill-opacity:.72; stroke:#fff9dd}
+#city-plan:not(.zoom) :is(#housing,#towers,#gardens) {opacity:.25}
+#city-plan.zoom #sights path {stroke-width:4px}
+#city-plan text:not([data-sight]), #here,#route,#route-shadow,#explored {pointer-events:none}
+#landmarks,.districts,#street-names {font:700 var(--label) Arial; fill:#d7e9ef; stroke:#091c28; stroke-width:.25em; paint-order:stroke}
+#landmarks text {fill:currentColor}
+#city-plan:not(.region) .districts text:not(.city-label), .zoom .districts,
+#city-plan:not(.zoom) :is(#landmarks,#map-icons), #city-plan:not(.detail) #street-names {display:none}
+#street-names {fill:#102432; stroke:#adccd5; stroke-width:.26em; paint-order:stroke}
+@media (max-width:1100px), (max-height:660px) {
+  :root {--pad:16px}
+  main {width:40vw; left:4vw}
+  h1 {margin-bottom:5%}
+  #picker {width:100%}
+  .choice {padding:9px 12px}
+  #details {font-size:13px}
+  .mode {gap:10px; font-size:11px}
+  #itinerary,#map-info,#map-keys,#map-status {padding:5px 9px; gap:7px}
+  #itinerary {padding-bottom:0}
+  #trip {width:100%}
+  #map-info {font-size:12px}
+  #map-legend {gap:6px}
+  #atlas button {padding:0 6px}
+  #result {font-size:16px}
+  #controls,#result {padding:0 18px 14px}
+  #result {padding-top:12px}
+  #result button {height:36px; margin-top:7px}
+  #result h3 {margin:.6em 0 .25em}
+  #controls header {padding:8px 0}
+  .columns {gap:2%}
+  .keys>* {padding:.2em 0}
+  #dispatch {max-width:34vw}
+}
+@media (max-height:600px) {
+  .mode {display:none}
+  h1 {width:min(90%,55vh)}
+  #start {height:44px}
+  #district-name {display:none}
+  #street {margin-top:0}
+  #controls {font-size:14px}
+}
+@media (max-width:900px) {
+  #help svg,.mode {display:none}
+  #start {padding:0 14px}
+  #start svg,.seal {display:none}
+  .car-id {padding-inline:10px}
+  #atlas {font-size:13px}
+  #map-info {gap:6px; justify-content:space-between}
+  #map-legend {order:1; justify-content:center; width:100%}
+  #controls {font-size:14px}
+  #feedback {font-size:14px}
+}
+@media (max-width:750px) {
+  #controls .columns {display:block}
+  #atlas {height:98vh; max-height:98vh}
+  #city-plan {min-height:110px}
+  #itinerary,#map-keys {justify-content:center}
+  #trip {text-align:center}
+  #map-status {font-size:12px}
+  #dispatch {font-size:13px}
+  .car-id {font-size:13px}
+  #start {font-size:14px}
+}
+@media (orientation:portrait) {
+  #menu {background:linear-gradient(#0b1525b0,transparent 50%,#09111c 95%)}
+  .mode {display:none}
+  .car-id {bottom:2vh; right:5%; width:90%}
+  main {inset:0; width:100%; transform:none; pointer-events:none}
+  h1 {position:absolute; width:min(70vw,47vh); top:12%; left:7%}
+  #picker {position:absolute; width:90%; bottom:calc(2vh + 148px); left:5%; pointer-events:auto}
+  #hud {--dial-size:30vw}
+}
