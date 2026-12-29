@@ -242,5 +242,5 @@ function soundSystem() {
     track.muted = muted || !music;
     return music;
   }
-  return {open,update,boom,stop,mute,toggleMusic,mix,adjust};
+  return {open,update,beep,boom,stop,mute,toggleMusic,mix,adjust};
 }

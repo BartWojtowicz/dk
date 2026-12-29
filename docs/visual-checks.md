@@ -6,9 +6,12 @@ Run these commands from the project root on macOS. The [city tests](handling.md#
 
 ```sh
 cat rally.js city.js waterfront.js hongkong.js traffic.js festival.js tests/city.js | osascript -l JavaScript
+cat rally.js city.js waterfront.js hongkong.js traffic.js navigation.js race.js tests/race.js | osascript -l JavaScript
 cat rally.js city.js waterfront.js hongkong.js traffic.js graphics.js signs.js shops.js scenery.js landscape.js island.js ngongping.js lantau.js streets.js architecture.js tests/shops.js | osascript -l JavaScript
 cat rally.js city.js waterfront.js hongkong.js tests/survey.js | osascript -l JavaScript
 ```
+
+The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune.
 
 For longer drives with traffic, see the [replay instructions](qa.md#reading-and-repeating-the-records) and [road checks](road-checks.md).
 
@@ -29,7 +32,7 @@ The arguments give link, fraction along the drive, speed in m/s, camera (0 chase
 
 Open the garage in a disposable profile. Run [interface.js](../tests/interface.js) as a console snippet. It writes a drive log, silences audio and stops the frame loop. Expect `54 sights and free roam passed`. Reload to play. Repeat at 800 × 600, 1280 × 720 and 1920 × 1080.
 
-The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests all four shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin.
+The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests all five shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam.
 
 Compare the [driving view](night/ui-drive.jpg) with the same junction after you set a pin. Only a selected route should draw a gold line. Check that the area above the minimap stays clear as you enter and leave the junction. See the [interface study](interface-study.md) for the layout comparisons.
 

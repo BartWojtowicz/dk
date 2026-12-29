@@ -483,7 +483,7 @@ function cockpit(paint) {
     mesh.box(d*0.49,0.895,0.84,0.76,0.009,0.032,ink);
   }
   mesh.quad(dash(-1,0.89,0.98),dash(1,0.89,0.98),dash(1,0.83,0.44),dash(-1,0.83,0.44),vinyl);
-  for(let i=0;i<38;i++) mesh.box(-0.88+0.046*i,0.827,0.438,0.023,0.002,0.006,0x996c49);
+
   mesh.box(0,0.64,0.53,1.96,0.38,0.2,0x0c1016);
   mesh.box(0,0.806,0.424,1.92,0.01,0.01,satin);
   for (const x of [-0.75,-0.16,0,0.82]) {
@@ -492,16 +492,45 @@ function cockpit(paint) {
   }
   mesh.box(-0.09,0.64,0.413,0.29,0.065,0.02,0x172b2c);
   for(let i=0;i<11;i++) mesh.box(-0.2+i*0.018,0.647,0.4,0.01,0.007+i%3*0.006,0.003,0xff9446);
+  // Flatten the instrument hood over both dials.
+  const arch=(j,z)=>{
+    const a=j*Math.PI/20;
+    return [0.37+0.32*Math.cos(a),0.76+0.241*Math.sqrt(Math.sin(a)),z];
+  };
+  const lip=j=>{const [x,y]=arch(j,0.47);return [x,y-0.007,0.47]};
   for(let i=0;i<20;i++) {
-    const arch=(j,z)=>[0.37+0.29*Math.cos(j*Math.PI/20),0.8+0.208*Math.sin(j*Math.PI/20),z];
     mesh.quad(arch(i,0.48),arch(i,0.73),arch(i+1,0.73),arch(i+1,0.48),vinyl);
     mesh.tri(arch(i,0.48),arch(i+1,0.48),[0.37,0.7,0.48],ink);
-    mesh.quad(arch(i,0.47),arch(i,0.48),arch(i+1,0.48),arch(i+1,0.47),satin);
+    mesh.quad(lip(i),arch(i,0.48),arch(i+1,0.48),lip(i+1),satin);
   }
-  ring(rim,0,0,0,0.213,0.18,0x0b0c0e);
-  ring(rim,0,0,-0.003,0.207,0.204,0x4c4945);
-  ring(rim,0,0,-0.003,0.185,0.183,0x763027);
-  rim.box(0,0.197,-0.006,0.014,0.032,0.005,0xf6ad4e);
+  for(const side of [-1,1]) {
+    const x=0.37+side*0.302;
+    mesh.box(x,0.853,0.454,0.067,0.156,0.044,0x25282c);
+    if (side<0) {
+      ring(mesh,x,0.894,0.429,0.048,0,0x25282c);
+      ring(mesh,x,0.894,0.428,0.045,0,ink);
+    } else {
+      ring(mesh,x,0.894,0.43,0.027,0,ink);
+      ring(mesh,x,0.894,0.426,0.022,0,0x414447);
+      mesh.box(x,0.908,0.423,0.003,0.01,0.003,0xffc787);
+    }
+    for(let i=0;i<2;i++) {
+      const y=0.833-i*0.026;
+      mesh.box(x,y,0.418,0.05,0.022,0.012,ink);
+      mesh.box(x,y,0.411,0.018,0.002,0.002,i?0xc7b597:0xf7794c);
+    }
+  }
+  // Round the leather grip and recess the inner seam.
+  const grip=(a,b)=>{
+    const r=0.196+0.018*Math.cos(b);
+    return [r*Math.cos(a),r*Math.sin(a),0.019*Math.sin(b)];
+  };
+  for(let i=0;i<64;i++) for(let j=0;j<12;j++) {
+    const a=i*Math.PI/32,b=j*Math.PI/6;
+    const light=0.72+0.34*Math.sin(a)*Math.cos(b)-0.25*Math.sin(b);
+    rim.quad(grip(a,b),grip(a+Math.PI/32,b),grip(a+Math.PI/32,b+Math.PI/6),grip(a,b+Math.PI/6),rgb(0x28272a,light));
+  }
+  ring(rim,0,0,-0.016,0.186,0.184,0x6a483a);
   for(const d of [-1,1]) {
     const spoke=(x,y,z)=>[d*x,y,z];
     rim.quad(spoke(0.19,0.022,-0.004),spoke(0.035,0.016,0.042),spoke(0.035,-0.033,0.042),spoke(0.19,-0.014,-0.004),satin);

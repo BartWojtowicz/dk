@@ -183,7 +183,7 @@ function hitTraffic(car,t,dx,dz) {
   const end = (3.35+extraLength(t))+1.3*Math.abs(Math.cos(angle))-Math.abs(along);
   if (side<=0 || end<=0) return;
   // Let a glancing blow shed lateral overlap instead of pinning both bumpers.
-  if (side<0.7 && end<side) {
+  if (!t.rival && side<0.7 && end<side) {
     car.x += Math.sign(across)*cos*side;
     car.z -= Math.sign(across)*sin*side;
     car.speed *= 0.87;
@@ -192,17 +192,26 @@ function hitTraffic(car,t,dx,dz) {
   }
   const sign = Math.sign((side<end ? across : along) || 1);
   const nx = sign*(side<end ? cos : sin), nz = sign*(side<end ? -sin : cos);
-  car.x += nx*Math.min(side,end);
-  car.z += nz*Math.min(side,end);
+  const push=Math.min(side,end)*(t.rival?0.5:1);
+  car.x += nx*push;
+  car.z += nz*push;
+  if (t.rival) {
+    t.x -= nx*push;
+    t.z -= nz*push;
+  }
   const travel = car.heading-car.slip;
   const normal = nx*Math.sin(travel)+nz*Math.cos(travel);
-  const closing = (side<end ? 0 : sign*t.speed)-normal*car.speed;
+  const otherNormal=t.rival?sign*(side<end?-Math.sin(t.slip):Math.cos(t.slip)):side<end?0:sign;
+  const closing = otherNormal*t.speed-normal*car.speed;
   if (closing<=0) return;
   if (side<end) {
-    deflect(car,travel,nx,nz,closing);
+    if (t.rival) {
+      deflect(car,travel,nx,nz,closing/2);
+      deflect(t,t.heading-t.slip,-nx,-nz,closing/2);
+    } else deflect(car,travel,nx,nz,closing);
   } else {
     car.speed += normal*closing*0.68;
-    if (!t.tram) t.speed = clamp(t.speed-sign*closing*0.46,0,24);
+    if (!t.tram) t.speed = clamp(t.speed-sign*closing*0.46,0,t.rival?t.engine.redline[4]:24);
     if (Math.abs(car.speed)<3) {
       const nudge = Math.sign(across || 1)*step*2.7;
       car.x += cos*nudge;
@@ -211,12 +220,15 @@ function hitTraffic(car,t,dx,dz) {
   }
   const hit = Math.sign(nz*Math.sin(travel)-nx*Math.cos(travel));
   contact(car,hit,closing,-hit*0.45);
+  if (t.rival) contact(t,-hit,closing,hit*0.45);
 }
 
-function advanceTraffic(flow,player) {
+function advanceTraffic(flow,player,rivals) {
   // Reuse a sweep along x for 100 ms. Allow for both vehicles moving between sweeps.
   if (flow.tick%12===0) {
-    const sorted = flow.sorted = flow.cars.slice().sort((a,b)=>a.x-b.x);
+    const sorted = flow.sorted = flow.cars.slice();
+    if (rivals) for(const bot of rivals) if (!bot.finish) sorted.push(bot);
+    sorted.sort((a,b)=>a.x-b.x);
     let first=0, last=0;
     for(const t of sorted) {
       while (sorted[first].x<t.x-46) first++;
@@ -240,6 +252,10 @@ function advanceTraffic(flow,player) {
       t.next = null;
     }
     trafficPose(t);
+    if (rivals) for(const bot of rivals) {
+      if (bot.finish || Math.abs(bot.x-t.x)>9 || Math.abs(bot.z-t.z)>9) continue;
+      hitTraffic(bot,t,bot.x-t.x,bot.z-t.z);
+    }
     const dx = player.x-t.x, dz = player.z-t.z;
     if (Math.abs(dx)>9 || Math.abs(dz)>9 || player.time<player.ghostUntil) {
       t.near = false;

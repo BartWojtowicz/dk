@@ -113,7 +113,7 @@ h1 svg {display:block; width:100%; filter:drop-shadow(0 4px 0 #02080dc9)}
 #angle::before {content:""; position:absolute; width:2px; left:50%; height:5px; background:white}
 .dial {bottom:var(--pad); right:var(--pad); width:var(--dial-size); filter:drop-shadow(0 3px 7px #0008)}
 .dial svg {display:block; width:100%; font-family:Arial,sans-serif}
-#ticks {font-size:17px; font-weight:600; letter-spacing:-.04em}
+#ticks,#speed-scale {font-size:17px; font-weight:600; letter-spacing:-.04em}
 #speed {font-size:40px; fill:#e7f8e6; letter-spacing:-.04em}
 #gear {font-size:26px; fill:#ffbc69}
 .nitro {
@@ -132,11 +132,12 @@ h1 svg {display:block; width:100%; filter:drop-shadow(0 4px 0 #02080dc9)}
 .boosting .nitro b::after {content:" »"}
 .boosting #charge {background:white}
 .boosting #gear {fill:var(--mint)}
-.cockpit .dial {filter:drop-shadow(0 0 1.4vh rgba(255,132,45,calc(.35 * var(--roof)))); width:20vh; bottom:40%; left:50%; transform:translateX(-50%) translate(var(--dial))}
-#turbo {display:none}
-.cockpit #turbo {display:block; position:absolute; width:11vh; right:calc(100% + 16vh); top:1vh}
-.cockpit #ticks text[fill="#e6f4e3"], .cockpit #speed {fill:#ffd498}
-.cockpit #ticks path[stroke="#e6f4e3"] {stroke:#ffc079}
+.cockpit .dial {filter:drop-shadow(0 0 1.4vh rgba(255,132,45,calc(.35 * var(--roof)))); width:18vh; bottom:41%; left:50%; transform:translateX(.3vh) translate(var(--dial))}
+#turbo,#speedometer {display:none}
+.cockpit #speedometer {display:block; position:absolute; left:-18.6vh; top:0}
+.cockpit #turbo {display:block; position:absolute; width:10vh; right:47vh; top:2vh}
+.cockpit .dial text[fill="#e6f4e3"], .cockpit #speed {fill:#ffd498}
+.cockpit .dial path[stroke="#e6f4e3"] {stroke:#ffc079}
 .cockpit #feedback {bottom:calc(var(--pad) + 2.2em)}
 .cockpit.rear .dial,.cockpit #district-name,.cockpit #street {display:none}
 .cockpit #nearby,.cockpit #nearby[hidden]+#look {border:none; padding-top:0; margin-top:0}
@@ -272,3 +273,22 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
   #picker {position:absolute; width:90%; bottom:calc(2vh + 148px); left:5%; pointer-events:auto}
   #hud {--dial-size:30vw}
 }
+
+#join,#race-hud,#countdown {
+  position:absolute; z-index:2; left:50%; translate:-50% 0; white-space:nowrap;
+}
+#join {bottom:12vh; width:auto}
+#join kbd {border-color:currentColor}
+#race-hud {
+  top:var(--pad); background:var(--panel); text-align:center; pointer-events:none;
+  font:italic 900 clamp(18px,1.8vw,32px) Arial; font-variant-numeric:tabular-nums;
+  letter-spacing:0; padding:.4em .8em; border-top:3px solid var(--accent);
+}
+#place {color:var(--accent); margin-right:.75em}
+#turn {display:block; font:700 .68em Arial; color:var(--mint); margin-top:.4em}
+#turn.warning {color:#ff986e}
+#comparison {color:var(--mint); margin:.4em 0 .8em}
+#countdown {top:26%; font:italic 900 14vh Arial; color:var(--accent); text-shadow:0 4px 16px #000; pointer-events:none}
+#finish button {width:100%; margin-top:10px}
+#finish .player,#personal {color:var(--accent)}
+#race-pin {cursor:pointer}

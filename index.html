@@ -63,6 +63,9 @@
     <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
   </nav>
 
+  <button id="join" class="primary" hidden>Kai Tak Sprint · Race <kbd>Enter</kbd></button>
+  <div id="race-hud" hidden><strong id="place"></strong><span id="timer"></span><small id="turn"></small></div>
+  <div id="countdown" hidden></div>
   <div id="hud" hidden>
     <div id="volume" role="status" hidden></div>
     <div id="dispatch">
@@ -139,10 +142,10 @@
           <path d="M102.7 -21.8 A105 105 0 0 1 80.4 67.5" stroke="#861e15" stroke-width="13" fill="none"/>
           <g id="ticks"></g>
           <text y="-40" font-size="12" fill="#d2dccb">×1000 r/min</text>
-          <g id="needle">
+          <g id="needle"><g id="pointer-hand">
             <path d="M-3.5 24L-1 -104H1L3.5 24Z" fill="#fa441b" stroke="#941c10"/>
             <path d="M0 -12V-100" stroke="#ffa574" stroke-width="1.5"/>
-          </g>
+          </g></g>
           <circle r="13" fill="url(#rim-light)"/><circle r="10.5" fill="#090a0d"/>
           <path d="M-58 24H58V58L44 79H-44L-58 58Z" stroke="#414440" stroke-width="1.5" fill="#050808"/>
           <text id="speed" x="-15" y="60">0</text>
@@ -150,6 +153,17 @@
           <path d="M23 30v39" stroke="#393d39"/>
           <text id="gear" x="39" y="61">1</text>
         </g>
+      </svg>
+      <svg id="speedometer" viewBox="-120 -120 240 240" text-anchor="middle" aria-label="Speed and trip distance in kilometres">
+        <circle r="118" fill="url(#rim-light)"/>
+        <circle r="113" fill="url(#gauge)" stroke="#050709" stroke-width="4"/>
+        <g id="speed-scale"></g>
+        <text y="-39" font-size="15" fill="#d2dccb">km/h</text>
+        <rect x="-51" y="31" width="102" height="28" rx="3" fill="#070908" stroke="#42433e"/>
+        <text id="trip-km" y="53" font-size="23" fill="#ffd498"></text>
+        <text y="76" font-size="12" fill="#bbc8bf">TRIP km</text>
+        <use id="speed-needle" href="#pointer-hand"/>
+        <circle r="13" fill="url(#rim-light)"/><circle r="10.5" fill="#090a0d"/>
       </svg>
       <svg id="turbo" viewBox="-50 -50 100 100" aria-label="Turbo spool">
         <circle r="48" fill="url(#rim-light)"/><circle r="44" stroke="#08090b" stroke-width="3" fill="url(#gauge)"/>
@@ -173,6 +187,7 @@
       <button data-kind="buddha"><kbd>2</kbd> Buddha</button>
       <button data-kind="cable"><kbd>3</kbd> Cable car</button>
       <button data-kind="stilts"><kbd>4</kbd> Tai O</button>
+      <button id="find-race"><kbd>5</kbd> Kai Tak Sprint</button>
       <button id="clear-route"><kbd>X</kbd> Clear</button>
     </div>
     <div id="map-status">
@@ -259,6 +274,10 @@
       </g>
       <g id="map-icons"></g>
       <g id="landmarks" text-anchor="middle"></g>
+      <g id="race-pin"><g transform="translate(0 -105)">
+        <circle r="65" fill="#ffce63" stroke="#071922" stroke-width="10"/>
+        <path fill="#071922" d="M-36 36v-72h75v48h-64v24zm11-61v13h16v13H7v-13h16v-13H7v13H-9v-13Z" fill-rule="evenodd"/>
+      </g><path d="M-25-47L0 0L25-47" fill="#ffce63"/></g>
       <circle id="snap" pointer-events="none" r="6" fill="#071922" stroke="white" stroke-width="2"/>
       <path id="walk" stroke="#ffce71" fill="none" stroke-width="2" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" pointer-events="none"/>
       <g id="pin" pointer-events="none" fill="#ffce71" stroke="#101c29" stroke-width="12">
@@ -307,9 +326,10 @@
       <section>
         <h3>Route</h3>
         <div class="keys">
+          <span>Join race in gold circle</span><b>Enter</b>
           <span>Map / Zoom / Centre</span><b>Tab / G / C</b>
           <span>Aim / Set</span><b>Arrows or WASD / Space</b>
-          <span>Quick trips / Clear</span><b>1–4 / X</b>
+          <span>Quick trips / Clear</span><b>1–5 / X</b>
         </div>
         <p>Click to route. Press G three times for street names. Mint dashes show explored roads. Green lights mark entrances to the harbour promenades.</p>
         <h3>Audio and display</h3>
@@ -327,6 +347,17 @@
       </section>
     </div>
   </dialog>
+  <dialog id="finish" aria-labelledby="outcome">
+    Kai Tak Sprint
+    <h2 id="outcome"></h2>
+    <div id="comparison"></div>
+    <div id="standings" class="keys"></div>
+    <h3 id="personal"></h3>
+    <div id="times" class="keys"></div>
+    <button id="retry" class="primary" autofocus>Race again</button>
+    <button id="roam">Free roam</button>
+  </dialog>
+
   <dialog id="result" aria-labelledby="pause-title">
     <div id="pause-place"></div>
     <h2 id="pause-title">Paused</h2>
@@ -344,6 +375,8 @@
     </div>
     <button id="resume" class="primary" autofocus>Resume</button>
     <button id="pause-help">Controls &amp; audio <kbd>H</kbd></button>
+    <button id="restart" hidden>Restart race</button>
+    <button id="quit-race" hidden>Leave race</button>
     <button id="change">Garage</button>
     <div class="pause-keys"><kbd>V</kbd> Toggle HUD</div>
   </dialog>
@@ -369,6 +402,7 @@
   <script src="sound.js"></script>
   <script src="navigation.js"></script>
   <script src="atlas.js"></script>
+  <script src="race.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

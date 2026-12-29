@@ -3,7 +3,7 @@
 // Run from the garage in a disposable profile. Reload to play again.
 (()=>{
   const check=(ok,message)=>{if (!ok) throw Error(message)};
-  sound.open=sound.stop=sound.boom=sound.update=()=>{};
+  sound.open=sound.stop=sound.beep=sound.boom=sound.update=()=>{};
   start();
   check(!gate && !route.length,"Free roam");
   cancelAnimationFrame(frameId);
@@ -46,7 +46,8 @@
     check(gate.site.kind===kind && route.at(-1)===gate,"Shortcut "+key);
   }
   mapKey("Digit5");
-  check(gate.site.kind==="clock","Unused shortcut");
+  check(gate===course.start,"Race shortcut");
+  mapKey("Digit1");
   mapKey("Tab");
   cancelAnimationFrame(frameId);
   instruments(false);
@@ -56,5 +57,23 @@
   start();
   cancelAnimationFrame(frameId);
   check(!gate && !el("mini-route").getAttribute("d"),"Fresh drive");
+  for(let i=0;i<430;i++) {
+    drive(city,car,{gas:true,turn:0});
+    advanceTraffic(flow,car);
+  }
+  instruments(false);
+  check(!el("join").hidden,"Sprint entrance");
+  keys.add("KeyW");
+  el("join").click();
+  check(race && gate===course.gates[0],"Sprint grid");
+  check(keys.has("KeyW"),"Hold throttle through countdown");
+  const firstRace=race;
+  pause();
+  el("restart").click();
+  check(state==="running" && race!==firstRace && race.traffic===firstRace.traffic,"Restart sprint");
+  pause();
+  el("quit-race").click();
+  cancelAnimationFrame(frameId);
+  check(!race && !gate && state==="running","Leave race");
   return sights.length+" sights and free roam passed";
 })()

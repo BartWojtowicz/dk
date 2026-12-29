@@ -3,18 +3,20 @@
 function createScene(canvas,city) {
   const gfx = renderer(canvas);
   const assemble = build=>({body:gfx.upload(bodywork(build)),wheel:gfx.upload(wheel(build))});
-  let player, glow, interior;
+  const builds=new Map();
+  function modelFor(kit) {
+    if (!builds.has(kit)) builds.set(kit,assemble(kit));
+    return builds.get(kit);
+  }
+  let player, rivals, glow, interior;
   function tune(kit) {
-    if (player) {
-      gfx.remove(player.body);
-      gfx.remove(player.wheel);
-    }
     if (interior) {
       gfx.remove(interior.mesh);
       gfx.remove(interior.rim);
       interior=null;
     }
-    player = assemble(kit);
+    player = modelFor(kit);
+    rivals=kits.filter(other=>other!==kit);
     player.paint=kit.paint;
     glow = rgb(kit.glow);
   }
@@ -83,6 +85,32 @@ function createScene(canvas,city) {
     return gfx.upload(mesh);
   }
   const contactShadow=shadow(1.52,2.85), longShadow=shadow(1.76,6.21), vanShadow=shadow(1.54,3.8);
+  function raceMarker(start,finish) {
+    const mesh=new Mesh();
+    if (start) {
+      const point=(i,r,h)=>[r*Math.sin(i*Math.PI/48),h,r*Math.cos(i*Math.PI/48)];
+      for(let i=0;i<96;i++) {
+        mesh.quad(point(i,11.5,.08),point(i,12,.08),point(i+1,12,.08),point(i+1,11.5,.08),0xffbd36);
+        if (i%4) mesh.quad(point(i,12,.15),point(i,12,.6),point(i+1,12,.6),point(i+1,12,.15),0xffd668);
+      }
+    }
+    const w=start?4:finish?8:10.5;
+    const h=start?4:6;
+    for(const side of [-w,w]) mesh.box(side,h/2,0,.26,h,.26,0xffbb27);
+    mesh.box(0,h,0,w*2,.18,.26,0xffbb27);
+    if (start || finish) for(let i=-2*w;i<2*w;i++) {
+      mesh.box(i/2+.25,h+.35+Math.abs(i%2)*.5,0,.5,.5,.16,0xfff7ce);
+    }
+    if (!start) mesh.box(0,.06,0,w*2,.04,.65,0xffce63);
+    return gfx.upload(mesh);
+  }
+  const markers=[raceMarker(true,false),raceMarker(false,false),raceMarker(false,true)];
+  const chevrons=new Mesh();
+  for(const x of [-4,0,4]) for(const side of [-1,1]) {
+    const edge=(u,v)=>[x+u,side*v,0];
+    chevrons.quad(edge(0,0),edge(1.6,0),edge(0,2),edge(-1.6,2),0xffb529);
+  }
+  const arrows=gfx.upload(chevrons);
   const traffic = [0,1,2,3,4,5,6,7,8].map(i=>{
     const {mesh,lights} = i<4 ? civilian(i) : i<6 ? doubleDecker(i===4) : bus(i>=7,i===8);
     return {body:gfx.upload(mesh),lights:gfx.upload(lights)};
@@ -161,15 +189,15 @@ function createScene(canvas,city) {
     rush = cut = boomLift = wheelTravel = 0;
   }
 
-  function drawCar(pos,slope,yaw,roll,pitch,steer,s,braking,flare,camber) {
+  function drawCar(model,pos,slope,yaw,roll,pitch,steer,s,braking,flare,camber,fade) {
     const origin = [pos.x,pos.y,pos.z], rot = [yaw,Math.atan(slope)+pitch,-roll-Math.atan(camber)];
     gfx.draw(contactShadow,origin,[yaw,Math.atan(slope),-Math.atan(camber)],0.82,0);
-    gfx.draw(player.body,origin,rot);
-    gfx.draw(tails[Number(braking)],origin,rot);
+    gfx.draw(model.body,origin,rot,fade);
+    gfx.draw(tails[Number(braking)],origin,rot,fade);
     for(const i of [-1,1]) for(const j of [-1,1]) {
       const x=i*0.89, z=j*axle;
-      gfx.draw(player.wheel,[pos.x+x*Math.cos(yaw)+z*Math.sin(yaw),pos.y+0.35+z*slope+x*camber,
-        pos.z+z*Math.cos(yaw)-x*Math.sin(yaw)],[yaw+(j>0?steer:0),-(s+(j<0?spinTravel:0))/0.35,0]);
+      gfx.draw(model.wheel,[pos.x+x*Math.cos(yaw)+z*Math.sin(yaw),pos.y+0.35+z*slope+x*camber,
+        pos.z+z*Math.cos(yaw)-x*Math.sin(yaw)],[yaw+(j>0?steer:0),-(s+(j<0 && model===player?spinTravel:0))/0.35,0],fade);
     }
     gfx.draw(lamps,origin,rot,braking ? 0.64 : 0.28,0,true);
     if (flare) gfx.draw(exhaust,origin,rot,0.72+0.22*Math.sin(s*3),0,true);
@@ -267,6 +295,16 @@ function createScene(canvas,city) {
         gfx.draw(ferry,[x,-2.04+0.09*Math.sin(1.2*t),z],[direction,0.012*Math.sin(2*car.time),0],1,0.0038);
       }
     }
+    const marker=flow.marker;
+    if (marker && distance(car,marker)<320) {
+      const index=!flow.player?0:marker.approach?1:2;
+      if (marker.approach===car.road) {
+        const {b,ux,uz,yaw}=marker.approach;
+        gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(marker.bend<0?Math.PI:0),0,0],.95,.001,true);
+      }
+      const yaw=index?marker.road.yaw:marker.road.yaw+Math.PI/2;
+      gfx.draw(markers[index],[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
+    }
     for(const t of flow.cars) {
       const d = distance(t,car);
       if (d>155 || !visible(t.x,t.z,12)) continue;
@@ -278,6 +316,12 @@ function createScene(canvas,city) {
       const fade=clamp(Math.min(d-1.2,gap-1.6,back>2?Math.max(side-2.2,gap-4):1),0,1);
       if (!fade) continue;
       const pitch=slopeAt(t,t.yaw);
+      if (t.rival) {
+        const pos={x:t.x,y:roadHeight(road,t.x,t.z)+t.lift,z:t.z};
+        drawCar(modelFor(rivals[t.model]),pos,pitch,t.yaw,t.roll,t.pitch,t.steer*.19-t.slip,
+          t.s,t.braking,t.boosting,t.camber,fade);
+        continue;
+      }
       const index=t.tram ? (Math.cos(t.yaw)>0?4:5) : t.model===7 && road.west ? 8 : t.model;
       const model=traffic[index], p=[t.x,roadHeight(road,t.x,t.z),t.z], rot=[t.yaw,Math.atan(pitch),-Math.atan(slopeAt(t,t.yaw+Math.PI/2))];
       if (d<48) gfx.draw(index<4?contactShadow:index<7?longShadow:vanShadow,p,rot,0.87*fade*clamp((48-d)/16,0,1),0);
@@ -402,7 +446,7 @@ function createScene(canvas,city) {
       car.dialY=50*camera.zoom*Math.tan(0.442+camera.pitch-pitch);
     }
     if (!close) {
-      drawCar(pos,slope,car.heading,car.roll,car.pitch,car.steer*0.19-car.slip,menu?0:wheelTravel,braking,car.boosting || car.shift>0.07,car.camber+cross);
+      drawCar(player,pos,slope,car.heading,car.roll,car.pitch,car.steer*0.19-car.slip,menu?0:wheelTravel,braking,car.boosting || car.shift>0.07,car.camber+cross,1);
     }
     if (!menu) tyreSmoke(car,pos,slope);
     if (!close && !rear && (Math.abs(car.slip)>0.12 || car.speed>28) && car.speed>8 && !car.impact) {

@@ -42,7 +42,7 @@ The [vehicle models](../car.js) share a cabin profile with separate dimensions f
 
 [Sound director Charles Deenen](https://designingsound.org/2010/02/23/charles-deenen-special-need-for-speed-exclusive-interview/) describes how his team combined the sound of individual car parts. Drift King uses separate engine, tyre, wind and turbo sounds. The engine level controls the exhaust, intake, turbo and engine echo. The music uses a separate volume control. The closest vehicle moves across the stereo field. Its pitch changes with relative speed. A short filtered echo builds up as the car enters a tunnel. The exhaust flashes on shifts and under boost.
 
-The [R32 instrument cluster](https://www.gtrusablog.com/2019/09/1989-1994-nissan-skyline-instrument-or.html) inspired the black dial and the 10,000 rpm scale. The orange needle uses the same rev estimate as the engine sound. The red band starts at 8,000 rpm. The digital inset keeps speed and gear visible during a slide. The cockpit adds an amber turbo gauge. The scale from 0 to 1 shows the fraction of available turbo thrust, including the dip during a shift.
+The [R32 instrument cluster](https://www.gtrusablog.com/2019/09/1989-1994-nissan-skyline-instrument-or.html) inspired the black dial and the 10,000 rpm scale. The orange needle uses the same rev estimate as the engine sound. The red band starts at 8,000 rpm. The digital inset keeps speed and gear visible during a slide. The [cockpit](night/cockpit.jpg) pairs the tachometer with a 320 km/h speedometer. Its trip counter shows kilometres since the car left the garage. An amber turbo gauge sits to the left. The scale from 0 to 1 shows the fraction of available turbo thrust, including the dip during a shift.
 
 The [1989 Skyline GT-R](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_gt-r_1989.html) inspired the five ratios and twin-turbo straight-six sound. The game synthesises six firing pulses over two crankshaft turns. Engine speed changes the pitch of the exhaust and the intake resonance. Throttle and engine speed build turbo pressure. The same pressure adds thrust and raises the compressor whistle. A shift briefly cuts power. Lifting the throttle or shifting vents the remaining pressure. Nitrous and drift rewards use a separate boost system.
 
@@ -70,11 +70,15 @@ All three cameras take the road height from the same physics step as the car. Th
 
 [Box2D’s simulation guide](https://box2d.org/documentation/md_simulation.html) explains friction, the effect of off-centre impulses and why slow impacts should have little rebound. [Forza Horizon 4’s wall contact changes](https://www.gtplanet.net/forza-horizon-4-series-9-preview-apollo-ie-maserati-mc12-four-minis-and-more/) address the time advantage of riding a wall. A side scrape redirects the car along the other vehicle. This prevents a single scrape from applying a new impact on each simulation step. A bumper impact transfers speed between vehicles. There is no separate time penalty for a crash.
 
+The [Kai Tak Sprint](../race.js) keeps the current traffic when the cars line up. Traffic and racers wait for the countdown. Racers can hit each other and ordinary vehicles. Two racers share the displacement from a collision. Traffic continues from its current position after the race.
+
 The city uses the same curves for the pavement mesh and the collision boundary. The game blends the wall direction between sample points to prevent [false impacts at joins](https://box2d.org/posts/2020/06/ghost-collisions/).
 
 Crossings use dropped kerbs based on the [Transport Planning and Design Manual, volume 2](https://www.td.gov.hk/filemanager/en/content_5055/V2_11_2025.pdf). The game spreads each tyre’s climb over a short distance to avoid a [sudden jump at a step](https://docs.unity3d.com/ja/2023.2/Manual/wheel-colliders-introduction.html). Four tyre heights control body lift, pitch and roll. A full climb of 13.5 cm reduces grip by 10 percent.
 
 At a rail the game separates motion along the rail from motion into it. The inward speed sets the friction loss, rebound, sound and camera kick. The body turns towards the new path over several frames.
+
+During a sprint, press **R** off course to return to the last gate or the start. The race clock keeps running. To start over, pause and select **Restart race**.
 
 Recovery puts the car in the left lane and preserves the distance, longest drift and nitrous charge. Traffic cannot hit the car for two seconds after recovery.
 

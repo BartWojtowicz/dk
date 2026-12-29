@@ -1,17 +1,16 @@
 "use strict";
 
 const el = id => document.getElementById(id);
-// The engine reaches its limit at 8 on the 10,000 rpm dial.
-function tachometer() {
+function dialMarks(id,count,interval,unit,redline) {
   let marks="";
-  for(let i=0;i<=50;i++) {
-    const angle=i*5.2-130, major=i%5===0;
-    const ink=i>=40?"#ff6544":"#e6f4e3";
+  for(let i=0;i<=count;i++) {
+    const angle=i*260/count-130, major=i%interval===0;
+    const ink=i*unit>=redline?"#ff6544":"#e6f4e3";
     marks+='<g transform="rotate('+angle+')"><path d="M0 -109v'+(major?14:7)+'" stroke="'+ink+'" stroke-width="'+(major?3.5:1.55)+'"/>';
-    if (major) marks+='<text transform="translate(0 -'+(i===0 || i===50?88:82)+') rotate('+(-angle)+')" y="6" fill="'+ink+'">'+i/5+'</text>';
+    if (major) marks+='<text transform="translate(0 -'+(i===0 || i===count?88:82)+') rotate('+(-angle)+')" y="6" fill="'+ink+'">'+i*unit+'</text>';
     marks+="</g>";
   }
-  el("ticks").innerHTML=marks;
+  el(id).innerHTML=marks;
 }
 const canvas = el("world");
 const city = makeCity();
@@ -27,10 +26,135 @@ let topSpeed, garageYaw, cleanView=false;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let car, flow, state, frameId, lastFrame, lastInput, accumulator, closeView;
 
+const course=kaiTak(city), finish=el("finish");
+const rivalNames=["Mei","Kai","Jun"];
+let race;
+
+function raceDisplay() {
+  el("join").hidden=!!race || !!car.deck || car.road!==course.start.road || distance(car,course.start)>12;
+  if (!race) return;
+  const {ticks}=race;
+  const order=sprintOrder(course,race), rank=order.indexOf(car);
+  display("place",(rank+1)+" / 4");
+  display("timer",raceTime(Math.max(0,ticks)));
+  el("countdown").hidden=ticks>=100;
+  const count=ticks<0?Math.ceil(-ticks*step):0;
+  if (count!==race.count) {
+    race.count=count;
+    display("countdown",count || "GO");
+    sound.beep(count?490:980,0.28);
+  }
+  const target=course.gates[car.next];
+  if (gate!==target) navigate(target);
+  const lost=offCourse(course,car);
+  const road=target.approach;
+  let cue=target.name, brake=false;
+  if (lost) cue="Off course · R to recover";
+  else if (road && car.road===road) {
+    const gap=road.length-car.along;
+    const entry=Math.sqrt(500/Math.abs(target.bend));
+    // Allow time to react before the braking point.
+    brake=car.speed>entry && gap<10+car.speed*0.9+(car.speed**2-entry**2)/24;
+    cue=(brake?"Brake · ":"")+(target.bend>0?"Right":"Left")+" · "+Math.round(gap)+" m";
+  } else if (!road) {
+    const rival=order[rank?rank-1:1];
+    const gap=Math.round(Math.abs(distance(car,target)-distance(rival,target)));
+    if (rival.next===car.next) cue=gap+" m "+(rank?"behind ":"ahead of ")+rivalNames[rival.model];
+    else if (rival.finish) cue="Finish · "+Math.round(distance(car,target))+" m";
+  }
+  el("turn").classList.toggle("warning",lost || brake);
+  display("turn",cue);
+}
+
+function setRace(event) {
+  race=event;
+  el("join").hidden=el("countdown").hidden=true;
+  el("race-hud").hidden=el("quit-race").hidden=!race;
+  el("restart").hidden=!race;
+  el("open-map").hidden=!!race;
+}
+
+function joinRace() {
+  cancelAnimationFrame(frameId);
+  finish.close();
+  result.close();
+  for(const key of keys) if (key!=="KeyW" && key!=="ArrowUp") keys.delete(key);
+  saveLog();
+  setRace(startSprint(course,engine,race?race.traffic:flow));
+  flow=race;
+  car=Object.assign(race.player,{showTime:car.showTime,s:car.s,longest:car.longest});
+  accumulator=0;
+  scene.reset(car);
+  state="running";
+  canvas.focus();
+  sound.open(false);
+  instruments(false);
+  run();
+}
+
+function addTime(list,label,time,highlight) {
+  const name=document.createElement("span"), value=document.createElement("b");
+  name.textContent=label;
+  value.textContent=time;
+  if (highlight) name.className=value.className="player";
+  list.append(name,value);
+}
+
+function showFinish() {
+  state="finished";
+  keys.clear();
+  sound.stop();
+  saveLog();
+  const order=sprintOrder(course,race);
+  const place=order.indexOf(car)+1;
+  el("race-hud").hidden=true;
+  display("outcome",["Victory","2nd place","3rd place","4th place"][place-1]+" · "+raceTime(car.finish));
+  const standings=el("standings");
+  standings.replaceChildren();
+  for(const [i,driver] of order.entries()) {
+    const name=driver===car?"You":rivalNames[driver.model];
+    const time=driver.finish?raceTime(driver.finish):Math.ceil(distance(driver,course.gates.at(-1)))+" m left";
+    addTime(standings,(i+1)+" · "+name,time,driver===car);
+  }
+  const key="dustline.kaiTak."+engine.id;
+  const best=JSON.parse(localStorage.getItem(key) || "[]");
+  const current={ticks:car.finish,place};
+  const delta=best.length?car.finish-best[0].ticks:0;
+  display("comparison",!best.length?"First finish":delta===0?"Matched personal best":
+    (delta<0?"New personal best · ":"Behind personal best · ")+(Math.abs(delta)*step).toFixed(3)+" s");
+  best.push(current);
+  best.sort((a,b)=>a.ticks-b.ticks);
+  best.splice(5);
+  localStorage.setItem(key,JSON.stringify(best));
+  display("personal","Your top 5 · "+stages[engines.indexOf(engine)].textContent);
+  el("times").replaceChildren();
+  for(const [i,run] of best.entries()) {
+    addTime(el("times"),(i+1)+" · Place "+run.place,raceTime(run.ticks),run===current);
+  }
+  finish.showModal();
+}
+
+function leaveRace() {
+  finish.close();
+  flow=race.traffic;
+  setRace(null);
+  navigate(null);
+  recoverCity(car);
+  scene.reset(car);
+  resume();
+}
+
+el("join").onclick=el("restart").onclick=el("retry").onclick=joinRace;
+el("quit-race").onclick=el("roam").onclick=leaveRace;
+finish.oncancel=leaveRace;
+
 function draw(dt=0,braking=false) {
+  flow.marker=state==="menu"?null:race?gate:course.start;
   scene.render(car,state==="menu",closeView,braking,dt,flow,keys.has("KeyB"),keys.has("KeyL"));
   if (closeView===2 && !cleanView && !keys.has("KeyB")) {
     el("hud").style.setProperty("--dial",car.dialX+"vh, "+car.dialY+"vh");
+    el("speed-needle").setAttribute("transform","rotate("+(Math.abs(car.speed)*3.6*260/320-130)+")");
+    display("trip-km",(car.s/1000).toFixed(1));
     el("turbo-needle").setAttribute("transform","rotate("+(car.spool*240-120)+")");
     el("hud").style.setProperty("--roof",enclosure(car));
   }
@@ -79,6 +203,7 @@ function tune(index) {
 }
 
 function garage() {
+  setRace(null);
   state = "menu";
   document.activeElement.blur();
   result.close();
@@ -139,7 +264,7 @@ function pause() {
   saveLog();
   display("pause-place",car.deck?.name || car.road.district+" / "+car.road.name);
   display("top",topSpeed+" km/h");
-  display("passes",flow.passes);
+  display("passes",race?race.traffic.passes:flow.passes);
   display("best-speed",driveLog.speed+" km/h");
   display("best-drift",driveLog.drift+" m");
   el("score").textContent = km(car.s);
@@ -172,7 +297,8 @@ function instruments(gas) {
   const spinning = rolling+car.burnout*(0.95+0.035*Math.sin(car.time*35));
   const revs = clamp(Math.max(spinning,launch+(1-launch)*rolling+wheelspin),0.13,1);
   sound.update(car,flow.cars,revs,gas);
-  checkPin();
+  if (!race) checkPin();
+  raceDisplay();
   if (cleanView) return;
   el("hud").classList.toggle("cockpit",closeView===2);
   el("hud").classList.toggle("rear",closeView===2 && keys.has("KeyB"));
@@ -209,8 +335,13 @@ function simulate(now) {
   };
   while (accumulator>=step) {
     accumulator -= step;
-    drive(city,car,input);
-    advanceTraffic(flow,car);
+    if (race) {
+      if (car.finish) break;
+      advanceSprint(city,course,race,input);
+    } else {
+      drive(city,car,input);
+      advanceTraffic(flow,car);
+    }
     topSpeed=Math.max(topSpeed,Math.round(car.speed*3.6));
     logDrive();
   }
@@ -223,6 +354,10 @@ function frame() {
   lastFrame = now;
   const input = simulate(now);
   car.showTime+=dt;
+  if (race && car.finish) {
+    draw(dt);
+    return showFinish();
+  }
   instruments(input.gas);
   draw(dt,input.brake||input.hand);
   frameId = requestAnimationFrame(frame);
@@ -295,6 +430,7 @@ atlas.oncancel = event=>{
 window.addEventListener("keydown",event=>{
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const code = event.code;
+  if (finish.open) return;
   if (atlas.open) {
     if (code==="Escape") return;
     if (code==="Tab" && event.shiftKey) {
@@ -364,14 +500,16 @@ window.addEventListener("keydown",event=>{
   }
   if (code==="Tab") {
     event.preventDefault();
-    openMap();
+    if (!race) openMap();
     return;
   }
+  if (code==="Enter" && !el("join").hidden) return joinRace();
   simulate(performance.now());
   keys.add(code);
   if (code==="KeyC") closeView = (closeView+1)%3;
-  if (code==="KeyR") {
-    recoverCity(car);
+  if (code==="KeyR" && (!race || race.ticks>0)) {
+    if (race) recoverSprint(course,car);
+    else recoverCity(car);
     scene.reset(car);
   }
 });
@@ -385,7 +523,8 @@ window.addEventListener("blur",()=>{if (state==="running") pause()});
 window.addEventListener("pagehide",saveLog);
 window.addEventListener("resize",resize);
 resize();
-tachometer();
+dialMarks("ticks",50,5,0.2,8);
+dialMarks("speed-scale",32,4,10,Infinity);
 paintOptions();
 setEngine(engine);
 tune(kitIndex);
