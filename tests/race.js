@@ -3,19 +3,21 @@
 const city=makeCity();
 planBlocks(city);
 const course=kaiTak(city);
-for(const [engine,limit] of [[stock,54],[stage1,45],[stage2,43]]) {
+for(const [engine,offset,limit] of [[stock,430,83],[stage1,430,69],[stage2,430,56],[stage2,800,56]]) {
   const traffic=makeTraffic(city), idle=cityCar(city,engine);
-  for(let i=0;i<430;i++) advanceTraffic(traffic,idle);
+  for(let i=0;i<offset;i++) advanceTraffic(traffic,idle);
   const race=startSprint(course,engine,traffic);
   for(let i=0;i<360;i++) advanceSprint(city,course,race,{turn:0,gas:true});
-  if (race.player.s || race.rivals.some(bot=>bot.s) || traffic.tick!==430) throw Error("False start");
+  if (race.player.s || race.rivals.some(bot=>bot.s) || traffic.tick!==offset) throw Error("False start");
 
   // A slow starter must leave enough room for both rows to pass.
-  while(race.ticks<60*120 && race.rivals.some(bot=>!bot.finish)) {
+  while(race.ticks<100*120 && race.rivals.some(bot=>!bot.finish)) {
     advanceSprint(city,course,race,{turn:0});
+    if (engine===stage2 && offset===430 && race.ticks===27*120 && race.rivals[0].next<6)
+      throw Error("Slow runway approach");
   }
   const order=sprintOrder(course,race);
-  if (race.player.s || order[0].finish*step>limit || race.rivals.some(bot=>!bot.finish))
+  if (race.player.s || order[0].finish*step>=limit || race.rivals.some(bot=>!bot.finish))
     throw Error("Race pace "+engine.id);
 }
 

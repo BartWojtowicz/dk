@@ -11,7 +11,7 @@ cat rally.js city.js waterfront.js hongkong.js traffic.js graphics.js signs.js s
 cat rally.js city.js waterfront.js hongkong.js tests/survey.js | osascript -l JavaScript
 ```
 
-The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune.
+The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in under 56 seconds. Run the test with 430 and 800 traffic steps before the countdown.
 
 For longer drives with traffic, see the [replay instructions](qa.md#reading-and-repeating-the-records) and [road checks](road-checks.md).
 

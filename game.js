@@ -44,23 +44,23 @@ function raceDisplay() {
     display("countdown",count || "GO");
     sound.beep(count?490:980,0.28);
   }
-  const target=course.gates[car.next];
-  if (gate!==target) navigate(target);
   const lost=offCourse(course,car);
-  const road=target.approach;
-  let cue=target.name, brake=false;
+  const leg=course.legs[sprintLeg(course,car)];
+  const {road,bend,entry}=leg;
+  const gap=road.length-car.along;
+  race.turn=!lost && car.road===road && Math.abs(bend)>0.1 && gap<310 ? leg : null;
+  let cue, brake=false;
   if (lost) cue="Off course · R to recover";
-  else if (road && car.road===road) {
-    const gap=road.length-car.along;
-    const entry=Math.sqrt(500/Math.abs(target.bend));
+  else if (race.turn) {
     // Allow time to react before the braking point.
-    brake=car.speed>entry && gap<10+car.speed*0.9+(car.speed**2-entry**2)/24;
-    cue=(brake?"Brake · ":"")+(target.bend>0?"Right":"Left")+" · "+Math.round(gap)+" m";
-  } else if (!road) {
+    brake=car.speed>entry && gap<10+car.speed*1.35+(car.speed**2-entry**2)/28;
+    cue=(brake?"Brake · ":"")+(bend>0?"Right":"Left")+" · "+Math.round(gap)+" m";
+  } else {
     const rival=order[rank?rank-1:1];
-    const gap=Math.round(Math.abs(distance(car,target)-distance(rival,target)));
-    if (rival.next===car.next) cue=gap+" m "+(rank?"behind ":"ahead of ")+rivalNames[rival.model];
-    else if (rival.finish) cue="Finish · "+Math.round(distance(car,target))+" m";
+    const remaining=sprintRemaining(course,car);
+    const delta=Math.round(Math.abs(remaining-sprintRemaining(course,rival)));
+    cue=rival.finish || remaining<200?"Finish · "+Math.round(remaining)+" m":
+      delta+" m "+(rank?"behind ":"ahead of ")+rivalNames[rival.model];
   }
   el("turn").classList.toggle("warning",lost || brake);
   display("turn",cue);
@@ -82,6 +82,7 @@ function joinRace() {
   saveLog();
   setRace(startSprint(course,engine,race?race.traffic:flow));
   flow=race;
+  navigate(course.finish);
   car=Object.assign(race.player,{showTime:car.showTime,s:car.s,longest:car.longest});
   accumulator=0;
   scene.reset(car);
@@ -113,10 +114,10 @@ function showFinish() {
   standings.replaceChildren();
   for(const [i,driver] of order.entries()) {
     const name=driver===car?"You":rivalNames[driver.model];
-    const time=driver.finish?raceTime(driver.finish):Math.ceil(distance(driver,course.gates.at(-1)))+" m left";
+    const time=driver.finish?raceTime(driver.finish):Math.ceil(sprintRemaining(course,driver))+" m left";
     addTime(standings,(i+1)+" · "+name,time,driver===car);
   }
-  const key="dustline.kaiTak."+engine.id;
+  const key="dustline.kaiTakRunway."+engine.id;
   const best=JSON.parse(localStorage.getItem(key) || "[]");
   const current={ticks:car.finish,place};
   const delta=best.length?car.finish-best[0].ticks:0;
@@ -149,7 +150,7 @@ el("quit-race").onclick=el("roam").onclick=leaveRace;
 finish.oncancel=leaveRace;
 
 function draw(dt=0,braking=false) {
-  flow.marker=state==="menu"?null:race?gate:course.start;
+  flow.marker=state==="menu"?null:race?course.finish:course.start;
   scene.render(car,state==="menu",closeView,braking,dt,flow,keys.has("KeyB"),keys.has("KeyL"));
   if (closeView===2 && !cleanView && !keys.has("KeyB")) {
     el("hud").style.setProperty("--dial",car.dialX+"vh, "+car.dialY+"vh");

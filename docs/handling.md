@@ -16,7 +16,7 @@ The atlas places labels in screen pixels when the view changes. It reserves spac
 
 The minimap rotates with the direction of travel and shows more of the road at speed. Symbols stay upright. The selected landmark takes priority when symbols overlap. Each clickable footprint keeps its own link to a road approach, even when two buildings share a block. During a slide the arrow shows the direction the car faces.
 
-On Hong Kong Island and in Kowloon the [traffic simulation](../traffic.js) places one vehicle on links shorter than 210 metres and one in each direction on longer links. Drivers queue for junctions, keep left and turn along quadratic curves. Opposing traffic can cross together when both drivers continue straight. Turning traffic waits for the previous vehicle to clear the junction. At junctions with three or more roads, approaching drivers use the player’s direction of travel to check for crossing traffic. They look 2.45 seconds ahead and extend this to 3.4 seconds at wide junctions and guided merges. Every 100 ms the simulation sorts traffic by position along one axis. Each driver checks only nearby vehicles when planning a move. Motion and contacts use the full simulation rate.
+On Hong Kong Island and in Kowloon the [traffic simulation](../traffic.js) places one vehicle on links shorter than 210 metres and one in each direction on longer links. Drivers queue for junctions, keep left and turn along quadratic curves. Opposing traffic can cross together when both drivers continue straight. Turning traffic waits for the previous vehicle to clear the junction. At junctions with three or more roads, approaching drivers use the direction of travel of the player and each rival to check for crossing traffic. They look 2.45 seconds ahead and extend this to 3.4 seconds at wide junctions and guided merges. Every 100 ms the simulation sorts traffic by position along one axis. Each driver checks only nearby vehicles when planning a move. Motion and contacts use the full simulation rate.
 
 Traffic uses the outside lane on wide roads. The starting driveway has extra space along the kerb. Trams stay on the rails. Private cars pick up speed on the runway, western highways and selected through roads. They still slow for bends, junctions and traffic ahead.
 
@@ -78,7 +78,7 @@ Crossings use dropped kerbs based on the [Transport Planning and Design Manual, 
 
 At a rail the game separates motion along the rail from motion into it. The inward speed sets the friction loss, rebound, sound and camera kick. The body turns towards the new path over several frames.
 
-During a sprint, press **R** off course to return to the last gate or the start. The race clock keeps running. To start over, pause and select **Restart race**.
+During a sprint, press **R** off course to return to the last checkpoint or the start. Rivals return to the last checkpoint after 1.5 seconds off course. The race clock keeps running. To start over, pause and select **Restart race**.
 
 Recovery puts the car in the left lane and preserves the distance, longest drift and nitrous charge. Traffic cannot hit the car for two seconds after recovery.
 

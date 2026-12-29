@@ -85,7 +85,7 @@ function createScene(canvas,city) {
     return gfx.upload(mesh);
   }
   const contactShadow=shadow(1.52,2.85), longShadow=shadow(1.76,6.21), vanShadow=shadow(1.54,3.8);
-  function raceMarker(start,finish) {
+  function raceMarker(start) {
     const mesh=new Mesh();
     if (start) {
       const point=(i,r,h)=>[r*Math.sin(i*Math.PI/48),h,r*Math.cos(i*Math.PI/48)];
@@ -94,17 +94,17 @@ function createScene(canvas,city) {
         if (i%4) mesh.quad(point(i,12,.15),point(i,12,.6),point(i+1,12,.6),point(i+1,12,.15),0xffd668);
       }
     }
-    const w=start?4:finish?8:10.5;
+    const w=start?4:8;
     const h=start?4:6;
     for(const side of [-w,w]) mesh.box(side,h/2,0,.26,h,.26,0xffbb27);
     mesh.box(0,h,0,w*2,.18,.26,0xffbb27);
-    if (start || finish) for(let i=-2*w;i<2*w;i++) {
+    for(let i=-2*w;i<2*w;i++) {
       mesh.box(i/2+.25,h+.35+Math.abs(i%2)*.5,0,.5,.5,.16,0xfff7ce);
     }
     if (!start) mesh.box(0,.06,0,w*2,.04,.65,0xffce63);
     return gfx.upload(mesh);
   }
-  const markers=[raceMarker(true,false),raceMarker(false,false),raceMarker(false,true)];
+  const startArch=raceMarker(true), finishArch=raceMarker(false);
   const chevrons=new Mesh();
   for(const x of [-4,0,4]) for(const side of [-1,1]) {
     const edge=(u,v)=>[x+u,side*v,0];
@@ -295,15 +295,14 @@ function createScene(canvas,city) {
         gfx.draw(ferry,[x,-2.04+0.09*Math.sin(1.2*t),z],[direction,0.012*Math.sin(2*car.time),0],1,0.0038);
       }
     }
+    if (flow.turn) {
+      const {b,ux,uz,yaw}=flow.turn.road;
+      gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(flow.turn.bend<0?Math.PI:0),0,0],.95,.001,true);
+    }
     const marker=flow.marker;
     if (marker && distance(car,marker)<320) {
-      const index=!flow.player?0:marker.approach?1:2;
-      if (marker.approach===car.road) {
-        const {b,ux,uz,yaw}=marker.approach;
-        gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(marker.bend<0?Math.PI:0),0,0],.95,.001,true);
-      }
-      const yaw=index?marker.road.yaw:marker.road.yaw+Math.PI/2;
-      gfx.draw(markers[index],[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
+      const yaw=flow.player?marker.road.yaw:marker.road.yaw+Math.PI/2;
+      gfx.draw(flow.player?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
     }
     for(const t of flow.cars) {
       const d = distance(t,car);

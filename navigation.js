@@ -21,7 +21,7 @@ function navigate(target) {
   el("walk").setAttribute("d",gate?.site?"M"+atlasPoint(gate)+"L"+atlasPoint(gate.site):"");
   routeStart=null;
   plotPath([]);
-  if (target) routeTo(city,target);
+  if (target && !race) routeTo(city,target);
 }
 
 function directions({road,along}=car) {
@@ -34,6 +34,14 @@ function directions({road,along}=car) {
 
 function routeLine() {
   if (!gate) return;
+  if (race) {
+    const leg=sprintLeg(course,car);
+    if (leg!==routeStart) {
+      routeStart=leg;
+      plotPath([car,...course.roads.slice(leg,-1).map(road=>road.b),course.finish]);
+    }
+    return;
+  }
   const start=car.deck || directions();
   if (start===routeStart) return;
   routeStart=start;

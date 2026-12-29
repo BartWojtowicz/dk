@@ -117,7 +117,7 @@ function extraLength(t) {
   return t.tram || t.model===6 ? 3 : t.model===7 ? 1 : 0;
 }
 
-function trafficPlan(flow,t,player) {
+function trafficPlan(flow,t,player,drivers) {
   if (t.road.length-t.s<70 && !t.next) {
     if (t.tram) t.next=t.to.tracks.find(r=>r!==t.road);
     else if (t.line) t.next=t.to.roads.find(r=>r!==t.road && t.line.includes(r)) || t.road;
@@ -141,14 +141,15 @@ function trafficPlan(flow,t,player) {
     target = Math.min(target,Math.sqrt(limit*limit+9*Math.max(0,gap-20)));
     const queue = t.to.queue;
     // Reserve the crossing while an approaching driver is inside braking distance.
-    if (gap>18 && player.speed>5 && player.road!==t.road && t.to.roads.length>=3) {
-      const x=t.to.x-player.x,z=t.to.z-player.z;
-      const travel=player.heading-player.slip;
+    if (gap>18 && t.to.roads.length>=3) for(const driver of drivers) {
+      if (driver.speed<=5 || driver.road===t.road) continue;
+      const x=t.to.x-driver.x,z=t.to.z-driver.z;
+      const travel=driver.heading-driver.slip;
       const sin=Math.sin(travel),cos=Math.cos(travel);
       const ahead=x*sin+z*cos;
       const fork=t.to.guide || t.to.trim>46;
       const seconds=fork ? 3.4 : 2.45;
-      if (ahead>0 && ahead<player.speed*seconds+7 && Math.abs(x*cos-z*sin)<(fork?17:13))
+      if (ahead>0 && ahead<driver.speed*seconds+7 && Math.abs(x*cos-z*sin)<(fork?17:13))
         target=Math.min(target,Math.sqrt(13*Math.max(0,gap-(fork?34:25)-extraLength(t))));
     }
     if (gap<39 && !queue.includes(t)) queue.push(t);
@@ -237,10 +238,11 @@ function advanceTraffic(flow,player,rivals) {
       t.last=last;
     }
   }
+  const drivers=rivals?[player,...rivals.filter(bot=>!bot.finish)]:[player];
   // Spread decisions over twelve ticks. Motion and contacts run at the physics rate.
   for(let i=0;i<flow.cars.length;i++) {
     const t = flow.cars[i];
-    if (flow.tick===0 || i%12===flow.tick%12) trafficPlan(flow,t,player);
+    if (flow.tick===0 || i%12===flow.tick%12) trafficPlan(flow,t,player,drivers);
     t.braking = t.speed>t.target+1;
     t.speed += clamp(t.target-t.speed,-8*step,2.7*step);
     t.s += t.speed*step;
@@ -253,7 +255,7 @@ function advanceTraffic(flow,player,rivals) {
     }
     trafficPose(t);
     if (rivals) for(const bot of rivals) {
-      if (bot.finish || Math.abs(bot.x-t.x)>9 || Math.abs(bot.z-t.z)>9) continue;
+      if (bot.finish || bot.time<bot.ghostUntil || Math.abs(bot.x-t.x)>9 || Math.abs(bot.z-t.z)>9) continue;
       hitTraffic(bot,t,bot.x-t.x,bot.z-t.z);
     }
     const dx = player.x-t.x, dz = player.z-t.z;
