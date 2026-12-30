@@ -77,6 +77,7 @@ function createScene(canvas,city) {
   const approachLights=gfx.upload(aircraft);
   const beacons=gfx.upload(lights);
   const water=gfx.upload(openWater()), ferry=gfx.upload(ferryBoat()), wake=gfx.upload(ferryWake());
+  const junk=gfx.upload(sailingJunk());
   const fireworks = harbourShow(gfx);
   function shadow(w,h) {
     const mesh=new Mesh();
@@ -298,13 +299,15 @@ function createScene(canvas,city) {
       const t=car.time%52/52;
       gfx.draw(approachLights,[-1480,180-172*t,-1880-1640*t],[Math.PI,0,0],0.88,0.001,true);
     }
-    for(const [x0,z0,x1,z1] of crossings) {
+    for(const route of crossings) {
+      const [x0,z0,x1,z1]=route;
       const t=car.time*0.038+z0*0.038, u=0.5+0.5*Math.sin(t);
       const x=mix(x0,x1,u), z=mix(z0,z1,u);
       if (Math.hypot(car.x-x,car.z-z)<650) {
-        const direction=Math.atan2(x1-x0,z1-z0)+(Math.cos(t)<0?Math.PI:0);
+        const turn=route===junkRoute?Math.atan2(0.13*Math.sin(t),Math.cos(t)):Math.cos(t)<0?Math.PI:0;
+        const direction=Math.atan2(x1-x0,z1-z0)+turn;
         gfx.draw(wake,[x,-2.015,z],[direction,0,0],0.7*Math.abs(Math.cos(t)),0.0038);
-        gfx.draw(ferry,[x,-2.04+0.09*Math.sin(1.2*t),z],[direction,0.012*Math.sin(2*car.time),0],1,0.0038);
+        gfx.draw(route===junkRoute?junk:ferry,[x,-2.04+0.09*Math.sin(1.2*t),z],[direction,0.012*Math.sin(2*car.time),0],1,0.0038);
       }
     }
     if (!camera.mirror && flow.turn) {

@@ -8,7 +8,9 @@ const quays = [
 
 const barges = [[-384,-415],[-320,-54],[-298,171],[-226,442],[-209,629],[-265,938]];
 
+const junkRoute=[-245,1810,-142,2360];
 const crossings = [
+  junkRoute,
   [-517,-165,-224,-165],[-181,21,-437,96],[-373,744,-107,744],
   [-510,1490,-166,1490],[-517,2480,-105,2480],
   [-1380,-2220,-1475,-1730],[-1670,-1800,-1695,-2360]
@@ -122,7 +124,30 @@ function promenadeWall(car) {
   return {gap,nx:nx/gap,nz:nz/gap};
 }
 
-// Subdivide only near the camera. Large tiles can cross the near clip plane.
+function sailingJunk() {
+  const mesh=new Mesh();
+  for(const side of [-1,1]) {
+    const p=(x,y,z)=>[x*side,y,z];
+    mesh.quad(p(3,-0.3,-11),p(3,-0.3,9),p(4,2.4,9),p(4,2.4,-12),0x6a2819);
+    mesh.quad(p(3,-0.3,9),p(4,2.4,9),p(0,3.8,16),p(0,-0.3,13),0x8e3720);
+    mesh.quad(p(4,2.4,-12),p(4,2.4,9),p(0,3.8,16),p(0,2.4,-12),0x754028);
+    windows(mesh,p(3.2,2.4,-10),p(3.2,2.4,6),2.3,9,1,0xff9635,350);
+  }
+  mesh.box(0,3.6,-2,6.3,2.2,16,0x55221c);
+  mesh.box(0,4.8,-2,7.3,0.28,17,0xe29b4d);
+  mesh.quad([-3,-0.3,-11],[3,-0.3,-11],[4,2.4,-12],[-4,2.4,-12],0x592517);
+  for(const [z,h,w] of [[-6,11,6],[4,19,8],[12,12,6]]) {
+    mesh.box(0,h/2+3,z,0.22,h+6,0.22,0x935027);
+    const sail=(u,v)=>[u*w*0.47,5.3+h*v+u*(1-5*v),z-u*w*(1-0.39*v*v)];
+    for(let i=0;i<7;i++) {
+      const t=i/7,b=(i+1)/7;
+      mesh.quad(sail(0,t+0.014),sail(1,t+0.014),sail(1,b),sail(0,b),rgb(0xff2912,1.14-0.09*i),rgb(0xff5418,1-0.08*i));
+      mesh.quad(sail(0,t),sail(1,t),sail(1,t+0.014),sail(0,t+0.014),0x601813);
+    }
+  }
+  return mesh;
+}
+
 function ferryWake() {
   const mesh=new Mesh();
   for(const side of [-1,1]) {
@@ -133,6 +158,7 @@ function ferryWake() {
   return mesh;
 }
 
+// Subdivide only near the camera. Large tiles can cross the near clip plane.
 function quayPaving(mesh,eye) {
   const n=eye?7:1;
   for(const {inland,edge} of quays) for(let i=1;i<edge.length;i++) {

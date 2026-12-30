@@ -473,6 +473,24 @@ function bankTower(mesh,{x,z,w,h}) {
   for(const s of [-1,1]) mesh.box(x-18,h+16,z+s*8,1.1,32,1.1,0xc0eaff);
 }
 
+// Tie the trunk to the sloping masonry without changing the tree distribution.
+function wallRoots(mesh,stone,s,height,trunk) {
+  if (height<2.4 || Math.sin(s*0.68)<0) return;
+  const root=(u,h)=>{
+    const [x,,z]=stone(s+u,h-0.64);
+    return [x,h,z];
+  };
+  mesh.quad(root(-0.49,height),root(0.49,height),[trunk[0],trunk[1]+0.62,trunk[2]],trunk,0x574029);
+  for(let i=-2;i<=2;i++) {
+    const x=i*(0.94+0.29*Math.sin(s+i)), y=height*(0.49+0.14*Math.sin(s-i));
+    const bend=x*0.42+0.25*Math.cos(s+2*i);
+    const a=root(bend-0.12,y),b=root(bend+0.12,y);
+    mesh.quad(root(i*0.16-0.2,height),root(i*0.16+0.2,height),b,a,i%2?0x503b28:0x72583d);
+    mesh.tri(a,b,root(x,0.12),0x554331);
+    mesh.tri(a,b,root(x-0.6,y*0.35),0x796141);
+  }
+}
+
 function banyan(mesh,x,y,z,r,rand,crowns=5) {
   const wind=0.15*Math.sin(x*0.9+z)+0.08;
   const trunk=(u,v,h)=>[x+u*r*0.05+r*wind*Math.max(0,h),y+r*h,z+v*r*0.05];

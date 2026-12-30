@@ -1,6 +1,23 @@
 # Neighbourhood survey
 
-## How to read the survey
+## Street comparison on 31 December 2026
+
+[Six matched views](night/city-survey.jpg) · [Results by road](city-survey.csv) · [Network and landmarks](city.md)
+
+The [automated driver](../tests/drives.js) ran for 129,607,660 physics steps at 120 Hz, or 300.02 simulated hours. Five batches covered about 25,200 km. Each trip used an approach, a target road and an exit. Each target had 135 to 141 attempts. The survey alternated directions, varied both turns and cycled through the three tunes. It scaled the target speed from 63% to 137%. The clear-road runs limited road lookup to a box 60 m beyond the trip nodes. There was no live rendering during these runs.
+
+The driver finished 57,790 of 57,831 trips. A repeat check on the eight affected links showed missed lines and stalls. The most common miss was the approach from node 176 through 104 onto Waterloo Road, link 85. These are limits of the driving test. In a separate check with moving traffic, the driver finished one trip per district and recorded six contacts across three trips.
+
+I reviewed a High Chase frame from each target road. Each pair uses the same recorded car position, the initial traffic layout and a 512 × 288 WebGL canvas. The CSV counts draw calls and vertices submitted across the whole frame. Across 419 pairs, calls went from 28,849 to 28,879 and vertices from 285,472,791 to 285,247,473. The junk and wake add two calls within 650 m. These counts do not measure frame time.
+
+| Area | Finding and change |
+| --- | --- |
+| Central and West Kowloon | The same dark glass filled both sides of the street. Central now has diagonal braces on selected lobbies and lit displays at shops. The [M+ façade](https://www.mplus.org.hk/en/mplus-facade/) inspired the moving light panels in West Kowloon. |
+| Wan Chai and Kowloon | Two balcony meshes overlapped at corners. Keep one and hang fabric above the signs. The [Blue House cluster](https://www.heritage.gov.hk/filemanager/heritage/en/content_101/ResourceKit_BlueHouseCluster.pdf#page=49) informed the blue verandas in Wan Chai. Warmer and greener window bays separate adjacent apartment blocks in Kowloon. |
+| Hill roads | Long walls hid the tree bases. [Stonewall trees](https://www.greening.gov.hk/filemanager/greening/en/content_91/UF_Pamphlet_3-Tree-Care_EN.pdf#page=13) inspired the roots that spread across the masonry on the island and Lantau. |
+| North Point | The coast had few moving landmarks between ferry crossings. A red-sailed junk inspired by [Dukling](https://dukling.com.hk/en/order/) now passes the Island Eastern Corridor. Its route is fictional. Keep the open views from the runway and bridges. |
+
+## How to read the earlier survey
 
 This survey records the 368 links in the city before the Kowloon expansion. See [City design](city.md) for the current network. The numbers below are comparison views. A minus sign means travel from junction B to A. Left and right in the street notes refer to travel from A to B. A shop on a substitute street represents a local trade. Its position and trading name are fictional.
 

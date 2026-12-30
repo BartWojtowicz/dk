@@ -78,6 +78,9 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     const rim=stone?[[0,10],[0,0],[13,0],[13,10]]:[[0,10],[0,3],[0.42,1.3],[1.3,0.3],[2.5,0],[10.5,0],[11.7,0.3],[12.58,1.3],[13,3],[13,10]];
     const sign=mall && rand()<(city==="Causeway Bay"?0.18:0.65);
     const plate=businessName(side);
+    const gallery=city==="West Kowloon" && (plate==="plaza" || plate==="books");
+    const retail=business && plate!=="bank" && plate!=="plaza" && !gallery;
+    const brace=city==="Central" && !stone && !retail;
     if ((city==="Central" && stone) || city==="Kai Tak" || arcade) {
       const color=arcade?0xb7e6dc:city==="Kai Tak"?0x96a6b0:0xd4a66a;
       for(let j=0;j<5;j++) {
@@ -96,7 +99,9 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
       const p=(y,d=0)=>face(x,y,a+d), q=(y,d=0)=>face(u,y,b+d);
       const band=(y,h,d,c)=>mesh.quad(p(y,d),q(y,d),q(y+h,d),p(y+h,d),c);
       const bays=Math.max(1,Math.round(Math.hypot((u-x)*width/13,b-a)/2.3));
-      windows(mesh,p(-1,1.5),q(-1,1.5),7,bays,1,rgb(glow,stone?0.82:0.51),mall?350:375);
+      const display=retail && u>x;
+      const light=display?(plate==="coffee" || plate==="bakery"?0xffad5b:glow):glow;
+      windows(mesh,p(-1,1.5),q(-1,1.5),7,bays,1,rgb(light,display?0.64:stone?0.82:0.51),mall || display?350:375);
       mesh.quad(p(5.5,1.6),q(5.5,1.6),q(5.5,-1.7),p(5.5,-1.7),0x433e35);
       band(5.5,0.64,-1.7,metal);
       band(5.6,0.15,-1.73,glow);
@@ -109,15 +114,27 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
         for(let y=6;y<roof-1;y+=4) band(y,1.04,setback-0.05,0x776b5c);
         band(6,1.8,-0.19,metal);
       }
+      if (gallery && u>x) {
+        const tile=(x,y,d)=>[...face(x,6.3+7*y,d-0.18),400+x*2.8,7*y];
+        mesh.quad(tile(x,0,a),tile(u,0,b),tile(u,1,b),tile(x,1,a),0x127c89);
+        band(13.3,0.12,-0.19,0x88e3ef);
+      }
       if (sign && i>1 && i<9) {
         const led=(t,y)=>[...face(t?u:x,6.3+10*y,(t?b:a)-0.16),400+(t?u:x)*2.8,10*y];
         mesh.quad(led(0,0),led(1,0),led(1,1),led(0,1),0xbc2923);
         band(16.3,0.15,-0.16,glow);
       }
     }
+    if (brace) {
+      for(const x of [2,11]) {
+        const beam=(u,h)=>face(u,Math.min(roof,h),-0.28);
+        mesh.quad(beam(x,6),beam(x+0.48,6),beam(6.98,14),beam(6.5,14),0xd7c5a6);
+        mesh.quad(beam(x,22),beam(x+0.48,22),beam(6.98,14),beam(6.5,14),0x9caab2);
+      }
+    }
     for(let i=2;i<=11;i+=3) {
       mesh.box(...face(i,2.7,0.67),0.58,5.6,0.58,metal);
-      if(!sign) mesh.quad(face(i,6,-0.1),face(i+(stone?0.52:0.12),6,-0.1),face(i+(stone?0.52:0.12),roof,-0.1),face(i,roof,-0.1),metal);
+      if(!sign && !brace && !gallery) mesh.quad(face(i,6,-0.1),face(i+(stone?0.52:0.12),6,-0.1),face(i+(stone?0.52:0.12),roof,-0.1),face(i,roof,-0.1),metal);
       halo(lamps,face(i,5.26,-1.4),rgb(glow,0.57),60);
     }
   }
@@ -205,9 +222,9 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     }
     const a = face(0,-1), b = face(13,-1), c = face(0,-1,8), d = face(13,-1,8);
     const rows = Math.round(height/2.6);
-    const facade = tenement ? (city==="Wan Chai"?[0x257f9f,0x964a33,0x3d7b87]:[0x55302a,0x8c694d,0x41695b])[Math.floor(rand()*3)] :
+    const facade = tenement ? (city==="Wan Chai"?[0x198fc3,0xe0a44c,0x419589]:[0x55302a,0x8c694d,0x41695b])[Math.floor(rand()*3)] :
       quarry ? [0xba775d,0x87744b,0x668681,0x856659][Math.floor(rand()*4)] :
-      estate ? [0x514139,0x394845,0x60594a][Math.floor(rand()*3)] : market ? [0x584c41,0x3e4943,0x59403b,0x3a424b][Math.floor(rand()*4)] : 0x272d30;
+      estate ? [0x936656,0x4f827d,0x9b865e][Math.floor(rand()*3)] : market ? [0x584c41,0x3e4943,0x59403b,0x3a424b][Math.floor(rand()*4)] : 0x272d30;
     windows(mesh,a,b,height,Math.round(width/(1.6+rand()*0.8)),rows,rgb(facade,0.55+rand()*0.62));
     windows(mesh,a,c,height,4,rows,0x0c100f);
     windows(mesh,b,d,height,4,rows,0x0a0c0c);
@@ -325,12 +342,21 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
       mesh.quad(post(-0.15,0),post(0.15,0),post(0.15,3.2),post(-0.15,3.2),0x72685a);
     }
     for (let y=4; y<height-1; y+=2.6) strip(y,0.13,0x080b0c);
-    if (market || tenement) {
-      for(let y=5;y<Math.min(19,height-3);y+=3.1) {
+    const corner=tenement && Math.min(near,far)<26;
+    if ((market || tenement) && !corner) {
+      for(let floor=0;5+floor*3.1<Math.min(19,height-3);floor++) {
+        const y=5+floor*3.1;
         const slab=(x,d,h)=>face(x,y+h,-d);
         mesh.quad(slab(0,0,0),slab(13,0,0),slab(13,1.28,0),slab(0,1.28,0),0x292a29);
         strip(y,tenement?0.48:0.23,tenement?facade:0x766256,-1.28);
-        strip(y+1,0.055,0x68828a,-1.28);
+        strip(y+1,0.075,tenement?0xffdda8:0x68828a,-1.28);
+        if (service && floor===1 && street!=="Model Lane") {
+          const rail=(x,h)=>slab(x+service*2,1.35,h);
+          for(let j=0;j<3;j++) {
+            const x=j*1.35, hem=-0.26-0.19*((service+j)%3);
+            mesh.quad(rail(x,1),rail(x+1.1,1),rail(x+1,hem),rail(x,hem),[0xe9c89a,0x337892,0xba5244][(service+j)%3]);
+          }
+        }
         if (tenement) for(const x of [0,6.36,12.74]) {
           mesh.quad(slab(x,1.26,0),slab(x+0.26,1.26,0),slab(x+0.26,1.26,3.1),slab(x,1.26,3.1),facade);
         }
@@ -350,9 +376,9 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
         mesh.quad(face(x-0.2,4,-0.11),face(x-0.11,4,-0.11),face(x-0.11,roof,-0.11),face(x-0.2,roof,-0.11),0x998675);
       }
     }
-    if (tenement && Math.min(near,far)<26) for(let y=5;y<roof-1;y+=3.2) {
+    if (corner) for(let y=5;y<roof-1;y+=3.2) {
       mesh.quad(face(0,y),face(13,y),face(13,y,-1.75),face(0,y,-1.75),0x514339);
-      strip(y,0.4,0xb19c79,-1.75);
+      strip(y,0.53,facade,-1.75);
       strip(y+1,0.16,0xd1bb93,-1.75);
       for(let u=0;u<=13;u+=2.6) mesh.quad(face(u,y,-1.72),face(u+0.25,y,-1.72),face(u+0.25,Math.min(roof,y+3.2),-1.72),face(u,Math.min(roof,y+3.2),-1.72),0x968163);
     }

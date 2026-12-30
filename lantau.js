@@ -60,7 +60,11 @@ function islandVerge(road,mesh,lamps,edge,side,start,end,rand,lantern) {
       mesh.quad(stone(s,h(s)).slice(0,3),stone(t,h(t)).slice(0,3),bank(t,h(t)),bank(s,h(s)),0x31422c);
       mesh.quad(bank(s,h(s)),bank(t,h(t)),bank(t,-10),bank(s,-10),0x21342b);
       const wooded=road.district==="Pak Kung Au" || road.name==="Keung Shan Road";
-      if (rand()<(wooded?0.68:0.43)) banyan(mesh,...edge(s,wall+4,h(s)),3+rand()*(wooded?8:4),rand,4);
+      if (rand()<(wooded?0.68:0.43)) {
+        const trunk=edge(s,wall+4,h(s));
+        if (s>start+3 && t<end-3) wallRoots(mesh,stone,s,h(s),trunk);
+        banyan(mesh,...trunk,3+rand()*(wooded?8:4),rand,4);
+      }
     } else if (reservoir) {
       if (road.a.id===202 && side===1 && s>50 && s<135) continue;
       mesh.quad(edge(s,wall+0.2,0),edge(t,wall+0.2,0),edge(t,wall+0.2,0.8),edge(s,wall+0.2,0.8),0x8c8772);

@@ -868,8 +868,11 @@ function boulevard(road) {
             mesh.quad(cap(s),cap(t),bank(t,height(t)),bank(s,height(s)),0x233d28);
             mesh.quad(bank(s,height(s)),bank(t,height(t)),bank(t,-14),bank(s,-14),0x1b2c26);
             const gapView=road.name==="Lugard Drive" && Math.abs(s-gap)<28;
-            if (!gapView && s>start+6 && t<end-6 && rand()<0.67)
-              banyan(mesh,...edge(s,wall+2.7+rand()*2.5,height(s)),2.3+rand()*5.6,rand,4);
+            if (!gapView && s>start+6 && t<end-6 && rand()<0.67) {
+              const trunk=edge(s,wall+2.7+rand()*2.5,height(s));
+              wallRoots(mesh,stone,s,height(s),trunk);
+              banyan(mesh,...trunk,2.3+rand()*5.6,rand,4);
+            }
             continue;
           }
           const ledge=u=>cut?5:3.6+1.4*Math.cos(u*0.043+a.id);
@@ -883,7 +886,11 @@ function boulevard(road) {
             mesh.box(...edge(s,wall+1.2,5.5),0.12,1.5,0.12,0x445c53);
             mesh.quad(edge(s,wall+1.2,6.1),edge(t,wall+1.2,6.1),edge(t,wall+1.2,6.22),edge(s,wall+1.2,6.22),0x9ba99e);
           }
-          if (s>start+6 && t<end-6) banyan(mesh,...edge(s,wall+3+rand()*3,ledge(s)),2.3+rand()*4,rand);
+          if (s>start+6 && t<end-6) {
+            const trunk=edge(s,wall+3+rand()*3,ledge(s));
+            if (!cut) wallRoots(mesh,stone,s,ledge(s),trunk);
+            banyan(mesh,...trunk,2.3+rand()*4,rand);
+          }
         }
         if (!uphill) for(let s=start;s<end;s+=6) {
           const t=Math.min(end,s+6);
