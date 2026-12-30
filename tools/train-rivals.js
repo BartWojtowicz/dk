@@ -1,74 +1,87 @@
 "use strict";
 
-const city=makeCity(), course=kaiTak(city);
-const random=randomSource(Number(process.argv[2]));
+const city=makeCity(), courses=[kaiTak(city),centralRush(city)];
+const model=Number(process.argv[2]);
+const random=randomSource(117+model);
 planBlocks(city);
-// Limit the nearest-road search to the course and its intersecting streets.
-const nodes=new Set(course.legs.map(l=>l.b));
+const nodes=new Set(courses.flatMap(course=>course.legs.map(l=>l.b)));
 city.roads=city.roads.filter(r=>nodes.has(r.a) || nodes.has(r.b));
-const choices=new Map();
-// Each action sets entry speed, steering preview in seconds and metres to link before catching the slide.
-for(const [leg,speed,look] of [
-  [6,56,1],[7,67,1],[8,76,1],[11,36,1.35],[13,66,1.2],[14,82,1],
-  [18,57,1],[19,48,1.1],[20,75,1],[21,82,1],[28,82,1]
-]) {
-  const options=[];
-  for(const entry of [speed-6,speed,speed+6]) for(const preview of [look-.1,look+.1]) {
-    for(const link of [-1,0,180,500]) options.push({action:[entry,+preview.toFixed(2),link],value:0,count:0});
-  }
-  choices.set(leg,options);
-}
 
-function best(options) {
-  return options.reduce((a,b)=>a.value>b.value?a:b);
-}
+// Start with slower entry and a shorter look ahead as the turn gets tighter.
+const initial=[
+  1.35,-1.05,.35,0,0,0,0,0,0,0,
+  0,0,1.5,0,0,0,0,0,0,0,
+  -.65,1,0,0,0,0,0,0,0,0,
+  0,0,0,0,1,0,0,0,0,0,
+  0,0,0,1,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0,1.5,
+  0,1,0,0,0,0,0,
+  0,.52,.9,0,0,0,0,
+  .27,0,0,.8,0,0,0,
+  0,0,0,0,0,0,-.8
+];
 
-// Vary the queue on the approach and the cross streets between runs.
-function queue(node) {
-  const cars=[];
-  for(const road of node.roads) if (random()<.25) {
-    const t={road,to:node,model:0,speed:0,s:road.length-20-random()*26};
-    trafficPose(t);
-    cars.push(t);
-  }
-  return cars;
-}
-
-for(let episode=0;episode<360;episode++) {
-  const bot=startSprint(course,stage2,{cars:[]}).rivals[episode%3];
-  const picks=new Map();
-  for(const [leg,options] of choices) {
-    const pool=options.filter(o=>o.count<3);
-    const explore=pool.length?pool:options;
-    const pick=pool.length || random()<.45 ? explore[Math.floor(random()*explore.length)] : best(options);
-    picks.set(leg,pick);
-    cornerPolicy[leg][bot.model]=pick.action;
-  }
-  const rewards=[];
-  let start=0, traffic=[];
-  for(let tick=1;tick<=30000 && !bot.finish;tick++) {
+// Compare both perturbations with the same junction queues and starting lane.
+function episode(course,weights,seed,engine) {
+  const rand=randomSource(seed);
+  const bot=startSprint(course,engine,{cars:[]}).rivals[model];
+  driverNets[model]=weights;
+  let traffic=[],contacts=0,resets=0,drift=0,lastHit=-2;
+  for(let tick=1;tick<=30000;tick++) {
     const before=bot.next;
-    raceStep(city,course,bot,rivalInput(course,bot),tick);
-    if (bot.next>before) {
-      rewards.push(start-bot.time);
-      start=bot.time;
-      traffic=queue(course.legs[bot.next].b);
-    } else {
-      if (bot.time>=bot.ghostUntil) for(const t of traffic) {
-        if (Math.abs(bot.x-t.x)<9 && Math.abs(bot.z-t.z)<9) hitTraffic(bot,t,bot.x-t.x,bot.z-t.z);
-      }
-      bot.offTime=offCourse(course,bot)?bot.offTime+step:0;
-      if (bot.offTime>1.5) {
-        recoverSprint(course,bot);
-        bot.leg=bot.next;
-        bot.offTime=0;
+    raceStep(city,course,bot,rivalInput(course,bot,traffic),tick);
+    if (bot.finish) break;
+    if (bot.next!==before) {
+      traffic=[];
+      for(const road of course.legs[bot.next].b.roads) if (seed && rand()<.22) {
+        const t={road,to:course.legs[bot.next].b,model:0,speed:0,s:road.length-20-rand()*26};
+        trafficPose(t);
+        traffic.push(t);
       }
     }
+    if (bot.time>=bot.ghostUntil) for(const t of traffic) {
+      if (Math.abs(bot.x-t.x)<9 && Math.abs(bot.z-t.z)<9) hitTraffic(bot,t,bot.x-t.x,bot.z-t.z);
+    }
+    if (bot.hitTime>lastHit+1) {
+      contacts++;
+      lastHit=bot.hitTime;
+    }
+    if (bot.drift) drift+=step;
+    bot.offTime=offCourse(course,bot)?bot.offTime+step:0;
+    if (bot.offTime>1.5) {
+      recoverSprint(course,bot);
+      bot.leg=bot.next;
+      bot.offTime=0;
+      resets++;
+    }
   }
-  // Include the next checkpoint so a poor exit costs time.
-  for(const [leg,pick] of picks) {
-    const reward=rewards.length>leg+1?rewards[leg]+rewards[leg+1]:-250;
-    pick.value+=(reward-pick.value)/++pick.count;
+  // Mei favours clean lines, Kai carries slides and Jun prioritises time.
+  return -bot.time-7*resets-[3.2,1.8,1.1][model]*contacts+(model===1?.09*drift:0);
+}
+
+// Retain the best checkpoint across clear roads and a fixed queue on both courses.
+let weights=initial, selected, high=-Infinity;
+for(let round=0;round<60;round++) {
+  const seed=round%3===2?0:Math.floor(random()*2**32);
+  const engine=round%6===0?stock:round%6===1?stage1:stage2;
+  const delta=weights.map(()=>random()<.38?(random()-.5)*(.24-.002*round):0);
+  const score=w=>courses.reduce((sum,c)=>sum+episode(c,w,seed,engine),0);
+  let value=score(weights), winner=weights;
+  for(const sign of [-1,1]) {
+    const candidate=weights.map((w,i)=>+(w+sign*delta[i]).toFixed(4));
+    const reward=score(candidate);
+    if (reward>value) {
+      winner=candidate;
+      value=reward;
+    }
+  }
+  weights=winner;
+  if (round%6===5) {
+    const validation=courses.reduce((total,c)=>total+episode(c,weights,0,stage2)+episode(c,weights,91,stage2),0);
+    if (validation>high) {
+      selected=weights;
+      high=validation;
+    }
   }
 }
-for(const [leg,options] of choices) console.log(leg,JSON.stringify(best(options).action));
+console.log(JSON.stringify(selected));

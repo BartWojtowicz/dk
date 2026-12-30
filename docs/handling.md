@@ -38,7 +38,7 @@ Each pattern reuses one mesh. The flowers and rings open along the harbour axis 
 
 The show lasts 23 minutes. It changes the order and timing of volleys on later cycles. The show runs throughout the drive. The clock stops when the game pauses. Drive through a green gate to either harbour promenade. Slow to walking speed and hold **L** to look towards the barges.
 
-[Art director Habib Zargarpour](https://www.cgw.com/Publications/CGW/2004/Volume-27-Issue-9-September-2004-/Like-in-the-Movies.aspx) describes how the Underground team used pools of light, wet roads and camera motion to make a dark course easy to read at speed. Drift King stretches the lamp halos as they pass the camera. The asphalt shader projects broken reflections from shops, lamps and tail lights. A circular buffer records the path of the rear tyres during a slide. The headlights and the light under the car turn with the body. The paint and windows use separate highlights that move as the car passes each lamp. The chase view draws a short trail of mist behind the rear tyres during a slide. The camera follows the path through a slide. Press **C** to cycle through chase, close, cockpit and high chase. High chase moves the camera 1.5 m farther back and 1.1 m higher than chase. Both chase views and the close view lower and widen as speed increases.
+[Art director Habib Zargarpour](https://www.cgw.com/Publications/CGW/2004/Volume-27-Issue-9-September-2004-/Like-in-the-Movies.aspx) describes how the Underground team used pools of light, wet roads and camera motion to make a dark course easy to read at speed. Drift King stretches the lamp halos as they pass the camera. The asphalt shader projects broken reflections from shops, lamps and tail lights. A circular buffer records the path of the rear tyres during a slide. The headlights and the light under the car turn with the body. The paint and windows use separate highlights that move as the car passes each lamp. The chase view draws a short trail of mist behind the rear tyres during a slide. The camera follows the path through a slide. Each drive starts in high chase. Press **C** to switch to chase, close, cockpit and back to high chase. High chase moves the camera 1.5 m farther back and 1.1 m higher than chase. Both chase views and the close view lower and widen as speed increases.
 
 The [vehicle models](../car.js) share a cabin profile with separate dimensions for each body style. The Kestrel uses separate wheel and brake light meshes. Traffic uses four car models, two buses and two versions of the tram with different destination boards. Within 48 metres of the player, a soft shadow anchors each traffic car to the road.
 
@@ -72,9 +72,9 @@ All three cameras take the road height from the same physics step as the car. Th
 
 [Box2D’s simulation guide](https://box2d.org/documentation/md_simulation.html) explains friction, the effect of off-centre impulses and why slow impacts should have little rebound. [Forza Horizon 4’s wall contact changes](https://www.gtplanet.net/forza-horizon-4-series-9-preview-apollo-ie-maserati-mc12-four-minis-and-more/) address the time advantage of riding a wall. A side scrape redirects the car along the other vehicle. This prevents a single scrape from applying a new impact on each simulation step. A bumper impact transfers speed between vehicles. There is no separate time penalty for a crash.
 
-The [Kai Tak Sprint](../race.js) keeps the current traffic when the cars line up. Traffic and racers wait for the countdown. Racers can hit each other and ordinary vehicles. Two racers share the displacement from a collision. Traffic continues from its current position after the race.
+Both [races](../race.js) keep the current traffic when the cars line up. Traffic and racers wait for the countdown. Racers can hit each other and ordinary vehicles. Two racers share the displacement from a collision. Traffic continues from its current position after the race.
 
-The rivals use the same car physics and nitrous limits as the player. At 11 turns, each driver uses a [policy trained on Stage 2](visual-checks.md#train-the-sprint-rivals) to select entry speed, how far ahead to steer and when to catch a slide. They can keep grip, drift through a turn or link slides to earn more charge. They release and press boost again after a cutout.
+The rivals use the same car physics and nitrous limits as the player. Each rival uses a separate [neural network](visual-checks.md#train-the-sprint-rivals) on both courses. It selects a target speed, steering distance, driving line and when to catch a slide. They can keep grip, drift through a turn or link slides to earn more charge. They release and press boost again after a cutout.
 
 Gold arrows on the road trace the turn shown on the minimap. At a junction with several exits, drive between the gold posts under the downward arrow. The posts mark the route. You can use any lane. On the minimap, the white arrow is your car. White dots show traffic. Red markers identify Mei (M), Kai (K) and Jun (J). When cars are close together, a line connects each marker to its car.
 
@@ -86,7 +86,7 @@ At a rail the game separates motion along the rail from motion into it. The inwa
 
 During a sprint, press **R** off course to return to the last checkpoint or the start. Rivals return to the last checkpoint after 1.5 seconds off course. The race clock keeps running. To start over, pause and select **Restart race**.
 
-The race records splits at the exit from the runway and the exit from the Eastern Harbour Crossing. Only the timer appears below the mirror during the race. The result screen shows the sector with the largest time difference from your personal best. A negative time means you were faster. Place and time lock at the line. During the short coast press **Space** for standings, **Enter** for a retry or **Esc** for free roam.
+Kai Tak Sprint records splits at the runway exit and the exit from the Eastern Harbour Crossing. Central Rush records splits as you turn from Pedder Street onto Des Voeux Road Central and from Arsenal Street onto Hennessy Road. Only the timer appears below the mirror during the race. The result screen shows the sector with the largest time difference from your personal best. A negative time means you were faster. Place and time lock at the line. During the short coast press **Space** for standings, **Enter** for a retry or **Esc** for free roam.
 
 Recovery puts the car in the left lane and preserves the distance, longest drift and nitrous charge. Traffic cannot hit the car for two seconds after recovery.
 
@@ -103,6 +103,14 @@ Select a challenge on the map to start with fresh traffic. Each challenge stores
 - **Drift practice.** Approach Prince Edward Road at about 100 km/h. At the left cue, turn and tap **Space**. Hold the throttle through the slide. Cross the line with a drift of at least 15 m and no contact. The longest slide counts. The gauge shows the charge you banked or why you lost it.
 - **Cable Ridge descent.** Follow the route for 1.8 km on gravel. The clock starts when the car moves. Brake before the tight bends. The fastest time counts.
 - **Ngong Ping Climb.** Follow Cable Ridge Trail uphill, cross the village and finish on the Buddha Steps. The clock starts when you move. Drift for at least 15 m of new uphill progress in one slide or linked chain. Each 100 m takes one second off your time, including partial credit between hundreds. Finish a slide cleanly or cross the line to bank it. Contact costs the current slide. Driving back over the same ground earns nothing. The lowest adjusted time wins.
+
+To earn a climb medal, meet both limits in one run. The time limit includes the drift bonus. The game saves the highest medal and the fastest adjusted time separately for each tune. Earlier records contain only the time.
+
+| Medal | Minimum drift | Stock | Stage 1 | Stage 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Bronze | 500 m | 1:30 | 1:25 | 1:22 |
+| Silver | 1,000 m | 1:12 | 1:05 | 1:02 |
+| Gold | 1,500 m | 1:00 | 0:53 | 0:50 |
 
 ## Checks
 

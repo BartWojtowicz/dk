@@ -296,7 +296,7 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
 #countdown {top:26%; font:italic 900 14vh Arial; color:var(--accent); text-shadow:0 4px 16px #000; pointer-events:none}
 #finish button {width:100%; margin-top:10px}
 #finish .player,#personal {color:var(--accent)}
-#race-pin {cursor:pointer}
+[data-race] {cursor:pointer}
 
 .clean #hud > :not(.dial) {display:none}
 #countdown.crossed {font-size:clamp(22px,4vw,70px); background:var(--panel); padding:.3em .6em}
@@ -310,8 +310,17 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
   top:auto; bottom:5vh; padding:.75em 1.1em; background:#071922ef;
   text-transform:none; letter-spacing:0;
 }
+#trial.summit[data-medal="Bronze"] {--accent:#ffa970}
+#trial.summit[data-medal="Silver"] {--accent:#d1e6ff}
+#trial.summit[data-medal="Gold"] {--accent:#ffd35c}
+#trial.summit[data-medal]:not([data-medal=""]) strong::before {
+  content:""; display:inline-block; width:.74em; height:.74em; margin-right:.32em;
+  border-radius:50%; background:linear-gradient(135deg,white,var(--accent) 50%,#0005),var(--accent);
+  box-shadow:inset 0 0 0 .07em var(--accent),inset 0 0 0 .11em #0005
+}
 #trial.summit strong {font-size:1.45em; font-style:italic}
 #trial strong {color:var(--accent)}
+#climb-target:not(:empty) {display:block; font-size:.8em; margin-top:.5em; color:#ffedc5}
 #climb-info:not(:empty) {display:block; font-size:.85em; margin-top:.4em}
 #trial-best {display:block; font:700 13px Arial; color:var(--mint); margin-top:.4em}
 #sector {font-size:.85em; color:#ffedc5}

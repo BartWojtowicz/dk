@@ -11,23 +11,25 @@ cat rally.js city.js waterfront.js hongkong.js traffic.js graphics.js signs.js s
 cat rally.js city.js waterfront.js hongkong.js tests/survey.js | osascript -l JavaScript
 ```
 
-The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in at least 145 seconds and under 152 or 165 seconds for traffic starts of 430 or 800 steps respectively. All three must drift at least 100 m and use nitrous after the stadium exit.
+The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in at least 145 seconds and under 152 or 165 seconds for traffic starts of 430 or 800 steps respectively. All three must drift at least 100 m and use nitrous after the stadium exit. The test also checks that all three drivers finish Central Rush with traffic and a separate Kowloon route without traffic or checkpoint resets.
 
 For longer drives with traffic, see the [replay instructions](qa.md#reading-and-repeating-the-records) and [road checks](road-checks.md).
 
 ## Train the sprint rivals
 
-Run the [trainer](../tools/train-rivals.js) from the project root with Node.js. The seeds correspond to Mei, Kai and Jun in order.
+Run the [trainer](../tools/train-rivals.js) from the project root with Node.js. Select 0 for Mei, 1 for Kai or 2 for Jun.
 
 ```sh
-for seed in 117 118 119; do
-  cat rally.js city.js waterfront.js hongkong.js traffic.js navigation.js race.js tools/train-rivals.js | node - "$seed"
+for driver in 0 1 2; do
+  cat rally.js city.js waterfront.js hongkong.js traffic.js navigation.js race.js tools/train-rivals.js | node - "$driver"
 done
 ```
 
-Each run simulates 360 solo races with different starting positions and queues of stopped cars. The trainer tries each action at least three times. It then explores at random on 45% of choices and otherwise uses the best mean reward. The reward is the negative time to clear the turn and the following checkpoint. Drifts and stored charge have no separate reward.
+Each driver starts with the same weights. The inputs are bend magnitude, junction size, road width, speed, slip relative to the bend, the next bend relative to the current turn, approach distance, nitrous level and the side of the nearest traffic ahead. Six hidden units feed four outputs. The game evaluates the network at each change of leg and about ten times per second. A steering controller follows the selected line and operates the throttle, brake, handbrake and boost.
 
-Each output row gives a leg number and an action. Copy the three actions for each leg into `cornerPolicy` in [race.js](../race.js). Rerun the sprint test with moving traffic and all three rivals. The browser uses the saved choices without training during play.
+The trainer uses reinforcement learning by direct policy search. Each of 60 rounds tests the current weights and two opposite changes on both races with the same tune and traffic for each candidate. The highest total reward wins. The reward favours short times and penalises contact and checkpoint resets. Mei pays the most for contact, Kai earns a small bonus for time in a drift and Jun pays the least for contact. The trainer uses clear roads and random queues at junctions. Every six rounds it scores the weights on clear roads and a fixed queue. It keeps the best combined score. Test the saved policies together with moving traffic.
+
+Copy the three arrays in order into `driverNets` in [race.js](../race.js). Each row starts with a bias. Run the race tests above before you use the new weights.
 
 ## Compare night drives
 
@@ -48,7 +50,7 @@ At 960 × 540, call `captureTraffic(185)` to check the red brake lights and onco
 
 Open the garage in a disposable profile. Run [interface.js](../tests/interface.js) as a console snippet. It writes a drive log, silences audio and stops the frame loop. Expect `54 sights and free roam passed`. Reload to play. Repeat at 800 × 600, 1280 × 720 and 1920 × 1080.
 
-The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests the five destination shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam. It checks held throttle across the map, a drift practice finish and retry, the Cable Ridge route and cockpit gauges with the HUD hidden. It checks the Ngong Ping Climb route, drift credit, finish direction and retry.
+The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests the six destination shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam. It checks the Central Rush grid and the next turn on Cotton Tree Drive. It checks held throttle across the map, a drift practice finish and retry, the Cable Ridge route and cockpit gauges with the HUD hidden. It checks the Ngong Ping Climb route, drift credit, finish direction, medal limits and separate medal and time records on retry.
 
 Compare the [driving view](night/ui-drive.jpg) with the same junction after you set a pin. Only a selected route should draw a gold line. Check that the area above the minimap stays clear as you enter and leave the junction. See the [interface study](interface-study.md) for the layout comparisons.
 

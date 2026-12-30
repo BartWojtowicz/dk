@@ -67,3 +67,19 @@ for(const next of [11,19]) {
   advanceSprint(city,course,timed,{turn:0});
 }
 if (timed.splits.join()!=="121,122") throw Error("Sprint split times");
+
+const central=centralRush(city);
+const rush=startSprint(central,stage2,makeTraffic(city));
+while (rush.ticks<180/step && rush.rivals.some(bot=>!bot.finish)) {
+  advanceSprint(city,central,rush,{turn:0});
+}
+if (rush.rivals.some(bot=>!bot.finish || bot.next!==central.gates.length || bot.longest<15))
+  throw Error("Central Rush rivals");
+
+// These Kowloon streets do not appear in the training routes.
+const unseen=sprintCourse(city,23,[24,51,50,29,55,56,36,150,58,57,31,53,26,27],"Kowloon","test",[],[]);
+for(const bot of startSprint(unseen,stage2,{cars:[]}).rivals) {
+  for(let tick=1;tick<=90/step && !bot.finish;tick++)
+    raceStep(city,unseen,bot,rivalInput(unseen,bot,[]),tick);
+  if (!bot.finish) throw Error("Missed gate on unseen route");
+}

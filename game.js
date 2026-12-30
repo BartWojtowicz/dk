@@ -27,7 +27,7 @@ let topSpeed, garageYaw, cleanView=false;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let car, flow, state, frameId, lastFrame, lastInput, accumulator, closeView;
 
-const course=kaiTak(city), finish=el("finish");
+const courses=[kaiTak(city),centralRush(city)], finish=el("finish");
 const rivalNames=["Mei","Kai","Jun"];
 const rivalIcons=rivalNames.map(name=>{
   const group=el("mini-rivals");
@@ -35,17 +35,23 @@ const rivalIcons=rivalNames.map(name=>{
     '<circle r="11" fill="#190c16"/><circle r="9" stroke="#ffb5af" fill="#cd1639"/><text y="4.5">'+name[0]+'</text></g>');
   return group.lastElementChild;
 });
-let race;
-const splitNames=["Runway exit","Harbour crossing","Lung Wo Road"];
-const boardKey=()=>"dustline.kaiTakHarbour."+engine.id;
-const readBoard=()=>JSON.parse(localStorage.getItem(boardKey()) || "[]");
+let race,course;
+const boardKey=event=>"dustline."+event.id+"."+engine.id;
+const readBoard=event=>JSON.parse(localStorage.getItem(boardKey(event)) || "[]");
 const seconds=ticks=>(ticks>0?"+":"")+(ticks*step).toFixed(3)+" s";
 
 function raceDisplay() {
-  el("join").hidden=!!race || !!challenge || !atSprint();
-  if (!race) return;
+  if (!race) {
+    const event=!challenge && atSprint();
+    el("join").hidden=!event;
+    if (event) display("join-name",event.start.name);
+    return;
+  }
   const {ticks}=race;
-  const leg=course.legs[car.next];
+  let leg=course.legs[car.next];
+  // On short blocks, show the next turn as soon as the car clears the junction.
+  if (leg.exit.sharp && leg.exit.road.length<180 && car.road===leg.exit.road &&
+      (car.x-leg.b.x)*leg.exit.ux+(car.z-leg.b.z)*leg.exit.uz>leg.b.trim) leg=leg.exit;
   const gap=(leg.b.x-car.x)*leg.ux+(leg.b.z-car.z)*leg.uz;
   race.turn=gap<310 && (Math.abs(leg.bend)>.1 || leg.b.roads.length>2) && !offCourse(course,car) ? leg : null;
   display("timer",raceTime(Math.max(0,ticks)));
@@ -74,8 +80,9 @@ function joinRace() {
   result.close();
   for(const key of keys) if (key!=="KeyW" && key!=="ArrowUp") keys.delete(key);
   saveLog();
+  if (!race) course=atSprint();
   setRace(startSprint(course,engine,race?race.traffic:flow));
-  race.reference=readBoard()[0]?.splits;
+  race.reference=readBoard(course)[0]?.splits;
   flow=race;
   navigate(course.finish);
   car=Object.assign(race.player,{showTime:car.showTime,s:car.s,longest:car.longest});
@@ -105,6 +112,7 @@ function showFinish() {
   const order=sprintOrder(course,race);
   const place=order.indexOf(car)+1;
   el("timer").hidden=true;
+  display("race-name",course.start.name);
   display("outcome",["Victory","2nd place","3rd place","4th place"][place-1]+" · "+raceTime(car.finish));
   const standings=el("standings");
   standings.replaceChildren();
@@ -113,14 +121,14 @@ function showFinish() {
     const time=driver.finish?raceTime(driver.finish):Math.ceil(sprintRemaining(course,driver))+" m left";
     addTime(standings,(i+1)+" · "+name,time,driver===car);
   }
-  const best=readBoard();
+  const best=readBoard(course);
   const current={ticks:car.finish,place,splits:race.splits};
   let segment="";
   if (race.reference) {
     const previous=[0,...race.reference,best[0].ticks], now=[0,...race.splits,car.finish];
-    const differences=splitNames.map((name,i)=>now[i+1]-now[i]-(previous[i+1]-previous[i]));
+    const differences=course.sectors.map((name,i)=>now[i+1]-now[i]-(previous[i+1]-previous[i]));
     const largest=differences.reduce((x,y)=>Math.abs(x)>Math.abs(y)?x:y);
-    segment=splitNames[differences.indexOf(largest)]+" sector · "+seconds(largest);
+    segment=course.sectors[differences.indexOf(largest)]+" sector · "+seconds(largest);
   }
   display("sector",segment);
   const delta=best.length?car.finish-best[0].ticks:0;
@@ -129,7 +137,7 @@ function showFinish() {
   best.push(current);
   best.sort((a,b)=>a.ticks-b.ticks);
   best.splice(5);
-  localStorage.setItem(boardKey(),JSON.stringify(best));
+  localStorage.setItem(boardKey(course),JSON.stringify(best));
   display("personal","Your top 5 · "+stages[engines.indexOf(engine)].textContent);
   el("times").replaceChildren();
   for(const [i,run] of best.entries()) {
@@ -169,7 +177,7 @@ el("quit-race").onclick=el("roam").onclick=leaveRace;
 finish.oncancel=leaveRace;
 
 function draw(dt=0,braking=false) {
-  flow.marker=state==="menu" || challenge?.result?null:race?course.finish:challenge?gate:course.start;
+  flow.marker=state==="menu" || challenge?.result?null:race?course.finish:challenge?gate:courses.find(c=>distance(car,c.start)<320)?.start;
   flow.finishLine=!!race || !!challenge;
   const rear=keys.has("KeyB");
   const reflect=state==="running" && !cleanView && !rear && !challenge?.result;
@@ -240,7 +248,7 @@ function garage() {
   car = {...newCar(),x:-1.7,z:207,heading:-Math.PI/2};
   locate(city,car);
   flow = {cars:[]};
-  closeView = 0;
+  closeView = 3;
   garageYaw = car.heading;
   draw();
   lastFrame = performance.now();

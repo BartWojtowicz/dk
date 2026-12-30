@@ -3,7 +3,21 @@
 const practice={id:"practice",name:"Drift practice",start:214,from:49,offset:-7.4,finish:210,to:60};
 const downhill={id:"ridge",name:"Cable Ridge descent",start:349,from:112,offset:0,finish:337,to:32};
 const climb={id:"climb",name:"Ngong Ping Climb",start:337,from:26,offset:0,finish:395,to:70};
+const climbMedals=[
+  {name:"Bronze",metres:500,seconds:{stock:90,stage1:85,stage2:82}},
+  {name:"Silver",metres:1000,seconds:{stock:72,stage1:65,stage2:62}},
+  {name:"Gold",metres:1500,seconds:{stock:60,stage1:53,stage2:50}}
+];
 let challenge;
+
+function climbRank(tune,score,metres) {
+  return climbMedals.filter(m=>metres>=m.metres && score<=m.seconds[tune]/step).length;
+}
+
+function climbTarget(tune,rank) {
+  const next=climbMedals[rank];
+  return next?next.name+" · "+raceTime(next.seconds[tune]/step)+" · "+next.metres+" m drift":"";
+}
 
 function beginChallenge(event) {
   cancelAnimationFrame(frameId);
@@ -17,6 +31,7 @@ function beginChallenge(event) {
   const key="dustline."+event.id+"."+engine.id;
   challenge={event,key,best:Number(localStorage.getItem(key)),ticks:0};
   if (event===climb) {
+    challenge.bestRank=Number(localStorage.getItem(key+".medal"));
     const roads=[...city.roads.filter(r=>r.trail),...city.roads.filter(r=>r.procession),city.roads[climb.finish]];
     Object.assign(challenge,{roads,leg:0,furthest:climb.from,slide:0,previous:0,metres:0});
   }
@@ -76,23 +91,41 @@ function challengeStep() {
     c.best=score;
     localStorage.setItem(c.key,score);
   }
+  if (c.event===climb) {
+    c.rank=climbRank(car.engine.id,score,c.metres);
+    if (c.rank>c.bestRank) localStorage.setItem(c.key+".medal",c.rank);
+    const medal=climbMedals[c.rank-1];
+    c.result=(medal?medal.name:"Finish")+" · "+raceTime(score);
+    return;
+  }
   c.result=(c.record?"New best · ":"Finish · ")+(drift?score+" m":raceTime(score));
 }
 
-function climbDisplay({ticks,best,result,record,metres,slide}) {
+function climbDisplay({ticks,best,result,record,metres,slide,rank,bestRank}) {
   const clock=raceTime(ticks);
   const bonus=(climbBonus(metres)*step).toFixed(result?3:2)+" s";
   const distance=Math.floor(metres)+" m drift";
-  const bestTime=best && !record?"Best "+raceTime(best):"";
+  const bestTime=record?"New best":best?"Best "+raceTime(best):"";
+  const tune=car.engine.id;
   if (result) {
+    el("trial").dataset.medal=climbMedals[rank-1]?.name || "";
     display("trial-cue",result);
     display("trial-best",clock+" − "+bonus+" · "+distance);
-    display("climb-info",bestTime?bestTime+" · R retry · Esc menu":"R retry · Esc menu");
+    const next=climbMedals[rank];
+    const gaps=[];
+    if (next) {
+      const over=ticks-climbBonus(metres)-next.seconds[tune]/step;
+      if (over>0) gaps.push("Cut "+(over*step).toFixed(3)+" s");
+      if (metres<next.metres) gaps.push("Drift "+Math.ceil(next.metres-metres)+" m more");
+    }
+    display("climb-target",next?next.name+" · "+gaps.join(" · "):"");
+    display("climb-info",bestTime+" · R retry · Esc menu");
   } else {
     display("trial-cue",ticks?clock+" · "+distance:climb.name);
     const earned=metres?"−"+bonus:"15 m minimum";
     display("trial-best",slide>=1?earned+" · "+Math.floor(slide)+" m pending":metres?earned:"15 m minimum · −1 s per 100 m");
-    display("climb-info",ticks?"":bestTime);
+    display("climb-target",ticks?"":climbTarget(tune,bestRank));
+    display("climb-info",ticks?"":bestTime+(bestRank?" · "+climbMedals[bestRank-1].name:""));
   }
 }
 
@@ -100,6 +133,7 @@ function challengeDisplay() {
   const {event,ticks,best,result}=challenge;
   el("trial").classList.toggle("summit",event===climb && !!result);
   if (event===climb) return climbDisplay(challenge);
+  display("climb-target","");
   display("climb-info","");
   const drift=event===practice;
   const gap=car.road.length-car.along;

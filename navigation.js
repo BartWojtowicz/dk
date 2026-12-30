@@ -78,22 +78,22 @@ function tripText() {
     return "R to checkpoint · "+(remaining/1000).toFixed(1)+" km";
   }
   const m=distance(car,route[1])+routeTail;
-  if (gate===course.start && state==="running") {
+  if (!race && courses.some(c=>gate===c.start) && state==="running") {
     if (atSprint()) return "Arrived · Enter to race";
     if (m<100 && car.road===gate.road) {
-      if ((gate.s-car.along)*Math.cos(car.heading-car.road.yaw)<0) return "Turn back · Kai Tak Sprint";
-      if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Sprint in "+Math.round(m)+" m";
+      if ((gate.s-car.along)*Math.cos(car.heading-car.road.yaw)<0) return "Turn back · "+gate.name;
+      if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Race in "+Math.round(m)+" m";
     }
   }
   return gate.name+"  ·  "+(m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1)+" km");
 }
 
 function atSprint() {
-  return !car.deck && car.road===course.start.road && distance(car,course.start)<=12;
+  return !car.deck && courses.find(c=>car.road===c.start.road && distance(car,c.start)<=12);
 }
 
 function checkPin() {
-  if (gate===course.start) return;
+  if (gate && courses.some(c=>gate===c.start)) return;
   if (gate && !car.deck && distance(car,gate)<22 && Math.abs(roadHeight(car.road,car.x,car.z)-altitude(gate.road,gate.s))<6) {
     car.arrived=gate.name;
     car.arrivedAt=car.time;

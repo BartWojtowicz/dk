@@ -5,6 +5,7 @@
   const check=(ok,message)=>{if (!ok) throw Error(message)};
   sound.open=sound.stop=sound.beep=sound.boom=sound.update=()=>{};
   start();
+  check(closeView===3,"Start in high chase");
   check(!gate && !route.length,"Free roam");
   cancelAnimationFrame(frameId);
   const position=()=>[car.x,car.z,car.time].join();
@@ -17,8 +18,8 @@
   check(!sights.some(p=>p.kind==="degrees") && !aim.site,"Unmarked driveway");
   check(el("location").textContent==="To Kwa Wan / Kowloon City Road","Start location");
   // Use only positions that the arrow keys can reach from the start.
-  const step=zoomWidths[zoomed]*.023;
-  const grid=(origin,value)=>origin+Math.round((value-origin)/step)*step;
+  const gridStep=zoomWidths[zoomed]*.023;
+  const grid=(origin,value)=>origin+Math.round((value-origin)/gridStep)*gridStep;
   for(const site of sights) {
     mapKey("KeyC");
     mapX=grid(car.z,site.z);
@@ -47,7 +48,7 @@
   }
   mapKey("Digit5");
   check(!el("board").hidden,"Sprint board");
-  check(gate===course.start,"Race shortcut");
+  check(gate===courses[0].start,"Race shortcut");
   mapKey("Digit1");
   mapKey("Tab");
   cancelAnimationFrame(frameId);
@@ -101,6 +102,25 @@
   el("quit-race").click();
   cancelAnimationFrame(frameId);
   check(!race && !gate && state==="running" && el("timer").hidden && !el("mini-rivals").getClientRects().length,"Leave race");
+  openMap();
+  mapKey("Digit9");
+  const central=courses[1];
+  check(gate===central.start && !el("board").hidden && boardKey(central)!==boardKey(courses[0]),"Central Rush route and board");
+  mapKey("Tab");
+  Object.assign(car,gridCar(central,engine,-1.7,0));
+  instruments(false);
+  check(!el("join").hidden && el("join-name").textContent===central.start.name,"Central Rush entrance");
+  el("join").click();
+  check(course===central && gate===central.finish && routeTail>5800 && routeTail<6200,"Central Rush grid");
+  const short=central.legs.findIndex(l=>l.b.id===8);
+  const exitLeg=central.legs[short].exit;
+  const s=exitLeg.a.trim+5;
+  Object.assign(car,roadPoint(exitLeg.road,s),{next:short,along:s,heading:exitLeg.yaw});
+  raceDisplay();
+  check(race.turn===exitLeg,"Next turn on Cotton Tree Drive");
+  pause();
+  el("quit-race").click();
+  cancelAnimationFrame(frameId);
   keys.add("KeyW");
   openMap();
   mapKey("Tab");
@@ -148,6 +168,10 @@
   mapKey("Digit8");
   cancelAnimationFrame(frameId);
   check(challenge.event===climb && car.road.trail && gate.road.name==="Buddha Steps" && routeTail>2200,"Climb route");
+  check(climbRank("stage2",50/step,1500)===3,"Gold at both limits");
+  check(climbRank("stage2",50/step+1,1500)===2,"Gold time limit");
+  check(climbRank("stage2",50/step,1499)===2,"Gold drift minimum");
+  check(climbRank("stock",60/step,1500)===3,"Stock gold time");
   const attempt=challenge;
   car.speed=30;
   function slideTo(s,metres,reason) {
@@ -173,9 +197,22 @@
   car.along=gate.s;
   challengeStep();
   check(attempt.result && attempt.best===attempt.ticks-120,"Adjusted summit time");
+  challengeDisplay();
+  check(!attempt.rank && el("climb-target").textContent.includes("400 m more"),"No medal for a short drift");
   beginChallenge(climb);
   cancelAnimationFrame(frameId);
   check(challenge.best===attempt.best && !challenge.metres && !challenge.ticks,"Climb retry");
+  challenge.leg=challenge.roads.length-1;
+  car.road=gate.road;
+  car.along=gate.s;
+  challenge.metres=500;
+  challenge.ticks=85/step-1;
+  challengeStep();
+  challengeDisplay();
+  check(!challenge.record && el("trial").dataset.medal==="Bronze","Medal without a faster time");
+  beginChallenge(climb);
+  cancelAnimationFrame(frameId);
+  check(challenge.bestRank===1 && challenge.best===attempt.best,"Separate medal and time records");
   pause();
   el("quit-challenge").click();
   cancelAnimationFrame(frameId);
