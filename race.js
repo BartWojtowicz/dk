@@ -111,13 +111,28 @@ function startSprint(course,engine,traffic) {
   const player=gridCar(course,engine,-1.7,0);
   const rivals=[1.7,-4.7,4.7].map((offset,i)=>({
     ...gridCar(course,engine,offset,i===0?0:7),rival:true,model:i,braking:false,yaw:course.start.road.yaw,
-    leg:0,offTime:0,grid:offset,line:[1.5,-1.5,0][i],boostDelay:i*2,cornerSpeeds:[51-i,67-i,71-i],
+    leg:0,offTime:0,linkTo:0,grid:offset,line:[1.5,-1.5,0][i],boostDelay:i*2,
     // Look ahead in seconds. Stagger turn-in to leave space for other cars.
-    preview:[1.18-i*0.03,[0.76,0.64,0.56][i],1.05,i===1?1.05:1.18,
-      1.05,1.05,1.12-0.06*i,1.1,1.04,1.05,0.68,1.45]
+    preview:[1.18-i*0.03,[0.76,0.64,0.56][i],1.05,i===1?1.05:1.18]
   }));
   return {player,rivals,traffic,splits:[],cars:traffic.cars.concat(rivals),ticks:-360};
 }
+
+// Per driver: entry m/s, preview seconds, and drift distance before lifting.
+// -1 skips the handbrake. Zero catches the first slide on exit.
+const cornerPolicy={
+  6:[[62,1.1,180],[62,0.9,0],[62,1.1,500]],
+  7:[[73,0.9,-1],[73,0.9,180],[73,1.1,-1]],
+  8:[[82,0.9,0],[70,0.9,0],[82,0.9,0]],
+  11:[[42,1.45,180],[42,1.45,180],[42,1.45,180]],
+  13:[[72,1.3,0],[72,1.3,180],[72,1.3,500]],
+  14:[[88,1.1,0],[88,1.1,500],[82,0.9,-1]],
+  18:[[63,0.9,180],[63,0.9,180],[63,0.9,180]],
+  19:[[54,1,500],[54,1,180],[54,1,180]],
+  20:[[75,1.1,-1],[69,0.9,-1],[75,0.9,-1]],
+  21:[[88,0.9,-1],[82,0.9,-1],[82,0.9,-1]],
+  28:[[88,0.9,-1],[88,0.9,180],[88,0.9,-1]],
+};
 
 function rivalInput(course,bot) {
   const {speed,leg}=bot;
@@ -132,17 +147,24 @@ function rivalInput(course,bot) {
   const gap=dx*current.ux+dz*current.uz;
   // A tight turn can leave the car short of the incoming road's end plane.
   if (next && (gap<=0 || Math.abs(current.bend)>Math.PI/2 && gap<25 && dx*next.ux+dz*next.uz<=-10)) bot.leg++;
-  const look=10+speed*(leg<12?bot.preview[leg]:1.05);
+  const action=cornerPolicy[leg]?.[bot.model];
+  const preview=leg<4?bot.preview[leg]:leg===10?0.68:1.05;
+  const look=10+speed*(action?action[1]:preview);
   const out=next && gap<look;
   const target=out?next:current;
   const reach=look-gap;
   const angle=Math.atan2(dx+target.ux*reach+target.uz*line,dz+target.uz*reach-target.ux*line);
   const error=wrapAngle(angle-bot.heading+bot.slip)-0.1*bot.yawRate;
   const turn=clamp(error*16,-1,1);
-  const entry=leg>=6 && leg<=8?bot.cornerSpeeds[leg-6]:current.entry;
+  const entry=action?action[0]:current.entry;
   // On the return route, steer into the bend before reaching the target speed.
   const brake=leg>=3 && speed**2>entry**2+30*Math.max(0,gap-(leg>=6?34:look));
-  return {turn,gas:!brake,brake,boost:bot.time>bot.boostDelay};
+  const hand=action && action[2]>=0 && out && gap>0 && !brake && turn*current.bend>0.15 && Math.abs(bot.slide)<0.5;
+  const boost=bot.time>bot.boostDelay && !brake && !hand && !bot.drift && speed<bot.engine.redline[4]-1 &&
+    (bot.boosting || !bot.pressed && (!out || leg===0));
+  if (hand) bot.linkTo=action[2];
+  const catchSlide=bot.drift && bot.drift>=bot.linkTo && !out && turn*bot.slip<0;
+  return {turn,gas:!brake && !catchSlide,brake,hand,boost};
 }
 
 function raceStep(city,course,driver,input,ticks) {

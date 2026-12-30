@@ -11,9 +11,23 @@ cat rally.js city.js waterfront.js hongkong.js traffic.js graphics.js signs.js s
 cat rally.js city.js waterfront.js hongkong.js tests/survey.js | osascript -l JavaScript
 ```
 
-The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in 150 to 180 seconds for both traffic starts (430 and 800 steps before the countdown).
+The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in at least 145 seconds and under 152 or 165 seconds for traffic starts of 430 or 800 steps respectively. All three must drift at least 100 m and use nitrous after the stadium exit.
 
 For longer drives with traffic, see the [replay instructions](qa.md#reading-and-repeating-the-records) and [road checks](road-checks.md).
+
+## Train the sprint rivals
+
+Run the [trainer](../tools/train-rivals.js) from the project root with Node.js. The seeds correspond to Mei, Kai and Jun in order.
+
+```sh
+for seed in 117 118 119; do
+  cat rally.js city.js waterfront.js hongkong.js traffic.js navigation.js race.js tools/train-rivals.js | node - "$seed"
+done
+```
+
+Each run simulates 360 solo races with different starting positions and queues of stopped cars. The trainer tries each action at least three times. It then explores at random on 45% of choices and otherwise uses the best mean reward. The reward is the negative time to clear the turn and the following checkpoint. Drifts and stored charge have no separate reward.
+
+Each output row gives a leg number and an action. Copy the three actions for each leg into `cornerPolicy` in [race.js](../race.js). Rerun the sprint test with moving traffic and all three rivals. The browser uses the saved choices without training during play.
 
 ## Compare night drives
 
