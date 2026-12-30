@@ -66,7 +66,7 @@
   <button id="join" class="primary" hidden>Kai Tak Sprint · Race <kbd>Enter</kbd></button>
   <div id="mirror" aria-hidden="true"></div>
   <div id="timer" hidden></div>
-  <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small></div>
+  <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small><small id="climb-info"></small></div>
   <div id="countdown" hidden></div>
   <div id="hud" hidden>
     <div id="volume" role="status" hidden></div>
@@ -193,6 +193,7 @@
       <button id="find-race"><kbd>5</kbd> Kai Tak Sprint</button>
       <button id="practice"><kbd>6</kbd> Drift practice</button>
       <button id="descent"><kbd>7</kbd> Cable Ridge</button>
+      <button id="climb"><kbd>8</kbd> Ngong Ping Climb</button>
       <button id="clear-route"><kbd>X</kbd> Clear</button>
     </div>
     <div id="board" hidden></div>
@@ -316,7 +317,7 @@
           <span>Handbrake</span><b>Space</b>
           <span>Burnout at rest</span><b>W + S / ↑ + ↓</b>
           <span>Nitrous</span><b>Shift + throttle</b>
-          <span>Chase, close, cockpit</span><b>C</b>
+          <span>Chase, close, cockpit, high</span><b>C</b>
           <span>Look back / at landmark</span><b>Hold B / L</b>
           <span>Toggle HUD / Recover</span><b>V / R</b>
           <span>Pause / Controls</span><b>Esc or P / H</b>
@@ -337,7 +338,7 @@
           <span>Aim / Set</span><b>Arrows or WASD / Space</b>
           <span>Quick trips / Clear</span><b>1–5 / X</b>
         </div>
-        <p>5 shows sprint times. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. R retries either event. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
+        <p>5 shows sprint times. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. 8 starts Ngong Ping Climb. Drift uphill to cut your time. R retries a challenge. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
         <h3>Audio and display</h3>
         <div id="mixer">
           <label>Music <span>− / +</span><input type="range" id="music-level"><output id="music-value"></output></label>

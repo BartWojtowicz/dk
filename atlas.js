@@ -157,6 +157,7 @@ function mapEvents() {
     showMap();
   };
   el("practice").onclick=()=>beginChallenge(practice);
+  el("climb").onclick=()=>beginChallenge(climb);
   el("descent").onclick=()=>beginChallenge(downhill);
   el("find-race").onclick=()=>chooseTarget(course.start);
   el("clear-route").onclick=()=>chooseTarget(null);
@@ -301,6 +302,7 @@ function mapKey(code) {
   if (code==="KeyX") return chooseTarget(null);
   if (code==="Space") return chooseTarget(aim);
   if (code==="Digit6") return beginChallenge(practice);
+  if (code==="Digit8") return beginChallenge(climb);
   if (code==="Digit7") return beginChallenge(downhill);
   if (code==="Digit5") return el("find-race").click();
   if (code.startsWith("Digit")) return shortcuts[Number(code.at(-1))-1]?.button.click();

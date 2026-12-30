@@ -135,9 +135,49 @@
   window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyV"}));
   instruments(false);
   check(!el("hud").hidden && el("speedometer").getClientRects().length,"Cockpit gauges");
+  for (const view of [3,0]) {
+    window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyC"}));
+    window.dispatchEvent(new KeyboardEvent("keyup",{code:"KeyC"}));
+    check(closeView===view,"Cycle through high chase to chase");
+  }
   pause();
   el("quit-challenge").click();
   cancelAnimationFrame(frameId);
   check(!challenge && !gate && !el("open-map").hidden,"End challenge");
+  openMap();
+  mapKey("Digit8");
+  cancelAnimationFrame(frameId);
+  check(challenge.event===climb && car.road.trail && gate.road.name==="Buddha Steps" && routeTail>2200,"Climb route");
+  const attempt=challenge;
+  car.speed=30;
+  function slideTo(s,metres,reason) {
+    car.along=s;
+    car.drift=car.slideMetres=metres;
+    challengeStep();
+    car.drift=0;
+    endSlide(car,reason);
+    challengeStep();
+  }
+  slideTo(46,20,"Contact");
+  slideTo(30,16,"Tank full");
+  slideTo(46,16,"Tank full");
+  check(!attempt.metres,"Contact and repeated ground");
+  slideTo(146,100,"Tank full");
+  attempt.ticks=7200;
+  for(const road of attempt.roads.slice(1)) {
+    car.road=road;
+    car.along=road===gate.road?gate.s-1:road.length/2;
+    challengeStep();
+  }
+  check(!attempt.result && attempt.metres===100,"Uphill drift credit");
+  car.along=gate.s;
+  challengeStep();
+  check(attempt.result && attempt.best===attempt.ticks-120,"Adjusted summit time");
+  beginChallenge(climb);
+  cancelAnimationFrame(frameId);
+  check(challenge.best===attempt.best && !challenge.metres && !challenge.ticks,"Climb retry");
+  pause();
+  el("quit-challenge").click();
+  cancelAnimationFrame(frameId);
   return sights.length+" sights and free roam passed";
 })()

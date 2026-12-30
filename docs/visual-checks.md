@@ -40,13 +40,13 @@ captureView(6, 0.28, 22, 2, true)
 captureView(6, 0.28, 22, 2, false)
 ```
 
-The arguments give link, fraction along the drive, speed in m/s, camera (0 chase, 1 close, 2 cockpit), instrument visibility and seconds into the show. Traffic starts at its initial positions. Compare the same twenty views [before](night/visual-baseline.jpg) and [after](night/visual-after.jpg). Compare the dashboard on [Des Voeux Road](night/cockpit.jpg) and the [Buddha Steps](night/summit.jpg). Use [the moving driver](../tests/drives.js) separately for traffic interactions.
+The arguments give link, fraction along the drive, speed in m/s, camera (0 chase, 1 close, 2 cockpit, 3 high chase), instrument visibility and seconds into the show. Traffic starts at its initial positions. Compare the same twenty views [before](night/visual-baseline.jpg) and [after](night/visual-after.jpg). Compare the dashboard on [Des Voeux Road](night/cockpit.jpg) and the [Buddha Steps](night/summit.jpg). Use [the moving driver](../tests/drives.js) separately for traffic interactions.
 
 ## Check the interface
 
 Open the garage in a disposable profile. Run [interface.js](../tests/interface.js) as a console snippet. It writes a drive log, silences audio and stops the frame loop. Expect `54 sights and free roam passed`. Reload to play. Repeat at 800 × 600, 1280 × 720 and 1920 × 1080.
 
-The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests the five destination shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam. It checks held throttle across the map, a drift practice finish and retry, the Cable Ridge route and cockpit gauges with the HUD hidden.
+The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests the five destination shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam. It checks held throttle across the map, a drift practice finish and retry, the Cable Ridge route and cockpit gauges with the HUD hidden. It checks the Ngong Ping Climb route, drift credit, finish direction and retry.
 
 Compare the [driving view](night/ui-drive.jpg) with the same junction after you set a pin. Only a selected route should draw a gold line. Check that the area above the minimap stays clear as you enter and leave the junction. See the [interface study](interface-study.md) for the layout comparisons.
 
@@ -114,7 +114,7 @@ Two scripted Stage 2 runs finished in 2:37.342 and 2:41.900. The results stayed 
 
 For practice, start at 49 m on Kowloon City Road. Hold 100 km/h, steer left 35 m before the junction and tap the handbrake for 19 ticks. Release steering at a heading of −2.43 radians. Stock, Stage 1 and Stage 2 reached the exit without contact with slides of 58, 69 and 71 m. Two scripted descents on Stage 2 finished in 1:21.242 and 1:21.217.
 
-To check the shop clearance, repeat the [Prince Edward Road input sequence](../tests/city.js) on Stage 2 in cockpit view. It takes the car into the Sa Po Road kerb. At ticks 940 and 1000 the market counters must stay outside the dashboard. For reduced motion, replay the stadium collision at 0:54 in all three views. Check the horizon through the impact.
+To check the shop clearance, repeat the [Prince Edward Road input sequence](../tests/city.js) on Stage 2 in cockpit view. It takes the car into the Sa Po Road kerb. At ticks 940 and 1000 the market counters must stay outside the dashboard. For reduced motion, replay the stadium collision at 0:54 in all four views. Check the horizon through the impact.
 
 ## December 30 drive comparison
 

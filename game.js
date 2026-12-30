@@ -169,10 +169,10 @@ el("quit-race").onclick=el("roam").onclick=leaveRace;
 finish.oncancel=leaveRace;
 
 function draw(dt=0,braking=false) {
-  flow.marker=state==="menu"?null:race?course.finish:challenge?gate:course.start;
+  flow.marker=state==="menu" || challenge?.result?null:race?course.finish:challenge?gate:course.start;
   flow.finishLine=!!race || !!challenge;
   const rear=keys.has("KeyB");
-  const reflect=state==="running" && !cleanView && !rear;
+  const reflect=state==="running" && !cleanView && !rear && !challenge?.result;
   mirror.classList.toggle("active",reflect);
   scene.render(car,state==="menu",closeView,braking,dt,flow,rear,keys.has("KeyL"),reflect && mirrorRect);
   if (closeView===2 && !keys.has("KeyB")) {
@@ -581,7 +581,7 @@ window.addEventListener("keydown",event=>{
   if (code==="Enter" && !el("join").hidden) return joinRace();
   simulate(performance.now());
   keys.add(code);
-  if (code==="KeyC") closeView = (closeView+1)%3;
+  if (code==="KeyC") closeView = (closeView+1)%4;
   if (code==="KeyR" && challenge) return beginChallenge(challenge.event);
   if (code==="KeyR" && (!race || race.ticks>0)) {
     if (race) recoverSprint(course,car);

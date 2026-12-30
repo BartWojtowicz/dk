@@ -306,7 +306,13 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
   padding:.55em .9em; border-top:3px solid var(--accent); background:var(--panel);
   font:bold clamp(14px,1.4vw,23px) Arial; text-align:center; font-variant-numeric:tabular-nums; pointer-events:none
 }
+#trial.summit {
+  top:auto; bottom:5vh; padding:.75em 1.1em; background:#071922ef;
+  text-transform:none; letter-spacing:0;
+}
+#trial.summit strong {font-size:1.45em; font-style:italic}
 #trial strong {color:var(--accent)}
+#climb-info:not(:empty) {display:block; font-size:.85em; margin-top:.4em}
 #trial-best {display:block; font:700 13px Arial; color:var(--mint); margin-top:.4em}
 #sector {font-size:.85em; color:#ffedc5}
 .banked #charge {box-shadow:0 0 9px var(--mint); background:white}

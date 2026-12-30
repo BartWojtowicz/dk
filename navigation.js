@@ -251,7 +251,7 @@ function cityHud() {
   let nearby=gate?tripText():sight && sight.name!==car.deck?.name?"Near "+sight.name:"Tab / Map";
   if (arrived && !gate) nearby="Arrived  ·  "+car.arrived;
   const lookout=car.deck?.lookout?.name || car.road.lookout?.name || ((car.road.temple || car.road.name==="Lotus Terrace") && "Tian Tan Buddha");
-  el("look").hidden=!lookout || !!race || (car.deck?.lookout && Math.abs(car.speed)>6) || arrived || keys.has("KeyB") || keys.has("KeyL");
+  el("look").hidden=!lookout || !!race || !!challenge?.result || (car.deck?.lookout && Math.abs(car.speed)>6) || arrived || keys.has("KeyB") || keys.has("KeyL");
   if (!el("look").hidden && !gate) nearby="";
   el("nearby").hidden=!nearby;
   display("nearby",nearby);

@@ -356,8 +356,8 @@ function createScene(canvas,city) {
     return nearby;
   }
 
-  function render(car,menu,close,braking,dt,flow,rear,look,mirror) {
-    const driver=close===2;
+  function render(car,menu,mode,braking,dt,flow,rear,look,mirror) {
+    const driver=mode===2, close=mode===1 || driver, high=mode===3;
     const aspect = canvas.width/canvas.height;
     const {road,heading:yaw} = car;
     const target=car.deck?.lookout || road.lookout || ((road.temple || road.name==="Lotus Terrace") && buddha);
@@ -412,13 +412,13 @@ function createScene(canvas,city) {
       const channel=road.name==="Tai O Market Street"?clamp((132-Math.abs(car.x-226))/55,0,1):0;
       overlook=mix(overlook,viewing && (target.kind==="stilts" || target.kind==="pond") ? 6 : close || still ? 0 : channel*1.72,1-Math.exp(-dt*3));
       const pullback=Math.max(0,overlook-1.72);
-      const range = close ? 0 : 6.8-0.92*pace+0.35*rush+1.65*pullback;
+      const range = close ? 0 : (high?8.3:6.8)-0.92*pace+0.35*rush+1.65*pullback;
       const kick = still?0:car.impact*Math.cos((car.time-car.hitTime)*42);
       const damping = 1-Math.exp(-dt*12);
       cameraGrade = mix(cameraGrade,slopeAt(car,cameraYaw),damping);
       const slopeView=(rear ? -cameraGrade : cameraGrade)*Math.cos(orbit);
       const crest = close ? 0 : Math.max(0,level-roadHeight(road,pos.x+26*Math.sin(view),pos.z+26*Math.cos(view)))/26;
-      const height = overlook+(close?1.26-0.26*pace:2.18-0.23*pace+2.6*crest)+kick*0.065;
+      const height = overlook+(close?1.26-0.26*pace:(high?3.28:2.18)-0.23*pace+2.6*crest)+kick*0.065;
       // Pull in before the wall. Ease the vertical movement and the return.
       const back = Math.sin(view)*car.wallX+Math.cos(view)*car.wallZ;
       const limit = back>0 ? range-(car.clearance-0.35)/back : 0;
@@ -429,7 +429,7 @@ function createScene(canvas,city) {
         height,
         eye:[pos.x-behind*Math.sin(view),level+height-slopeView*behind+boomLift*0.32,pos.z-behind*Math.cos(view)],
         yaw:view+(close?0:0.06*car.yawRate), bank:still?0:-car.roll*0.37+car.hitSide*kick*0.032,
-        pitch:(close?-0.093+pace*0.05:-0.096+pace*0.066)+slopeView*0.79-crest*0.21-kick*0.018-boomLift*0.068-0.095*Math.min(1.72,overlook),
+        pitch:(close?-0.093+pace*0.05:(high?-0.18:-0.096)+pace*0.066)+slopeView*0.79-crest*0.21-kick*0.018-boomLift*0.068-0.095*Math.min(1.72,overlook),
         zoom:(close?1.79:1.99-0.14*pullback)-pace*0.58-rush*0.17,shift:[0,-0.032*pace]
       };
     }
