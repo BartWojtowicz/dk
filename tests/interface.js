@@ -68,6 +68,15 @@
   el("join").click();
   check(race && gate===course.finish && route.at(-1)===gate && routeTail>10900,"Full sprint route");
   check(keys.has("KeyW"),"Hold throttle through countdown");
+  draw();
+  check(mirror.classList.contains("active") && el("timer").textContent==="0:00.000","Mirror and sprint clock");
+  const points=rivalIcons.map(icon=>icon.transform.baseVal.getItem(0).matrix);
+  check(points.every((p,i)=>rivalIcons[i].getClientRects().length &&
+    Math.hypot(p.e-100,p.f-126)>25 && points.slice(0,i).every(q=>Math.hypot(p.e-q.e,p.f-q.f)>20)),"Separate grid markers");
+  keys.add("KeyB");
+  draw();
+  check(!mirror.classList.contains("active"),"Full rear view");
+  keys.delete("KeyB");
   const stadium=course.legs.findIndex(leg=>leg.b.id===117);
   const {b,road,exit}=course.legs[stadium];
   Object.assign(car,{next:stadium,x:b.x,z:b.z,speed:30});
@@ -75,14 +84,15 @@
     car.road=street;
     car.along=street.a===b?0:street.length;
     routeLine();
-    check(sprintCue()==="Right · Shing Kai Road" && race.turn===course.legs[stadium],"Stable stadium turn");
+    raceDisplay();
+    check(race.turn===course.legs[stadium],"Stable stadium turn");
     check(junctionProgress(race.turn,route[1])>0,"Route leads out of the junction");
   }
   car.x+=50*exit.ux;
   car.along+=50*exit.dir;
   car.z+=50*exit.uz;
   routeLine();
-  check(sprintCue()==="Follow Shing Kai Road" && distance(route[1],b)>50,"Clear stadium exit");
+  check(distance(route[1],b)>50,"Clear stadium exit");
   const firstRace=race;
   pause();
   el("restart").click();
@@ -90,7 +100,7 @@
   pause();
   el("quit-race").click();
   cancelAnimationFrame(frameId);
-  check(!race && !gate && state==="running","Leave race");
+  check(!race && !gate && state==="running" && el("timer").hidden && !el("mini-rivals").getClientRects().length,"Leave race");
   keys.add("KeyW");
   openMap();
   mapKey("Tab");

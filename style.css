@@ -274,19 +274,24 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
   #hud {--dial-size:30vw}
 }
 
-#join,#race-hud,#countdown {
+#join,#timer,#countdown {
   position:absolute; z-index:2; left:50%; translate:-50% 0; white-space:nowrap;
 }
 #join {bottom:12vh; width:auto}
 #join kbd {border-color:currentColor}
-#race-hud {
+#timer {
   top:var(--pad); background:var(--panel); text-align:center; pointer-events:none;
   font:italic 900 clamp(18px,1.8vw,32px) Arial; font-variant-numeric:tabular-nums;
   letter-spacing:0; padding:.4em .8em; border-top:3px solid var(--accent);
 }
-#place {color:var(--accent); margin-right:.75em}
-#turn {display:block; font:700 .68em Arial; color:var(--mint); margin-top:.4em}
-#turn.warning {color:#ff986e}
+#mirror {
+  position:absolute; z-index:2; left:50%; translate:-50% 0; top:1.8vh;
+  width:min(24vw,40vh,420px); aspect-ratio:4; pointer-events:none; visibility:hidden;
+  border-radius:8px; border:2px solid #131c22;
+  box-shadow:0 0 0 1px #68747b,0 3px 9px #000b,inset 0 0 12px #06141c88;
+}
+#mirror.active {visibility:visible}
+#mirror.active ~ :is(#timer,#trial) {top:calc(1.8vh + min(6vw,10vh,105px) + 6px)}
 #comparison {color:var(--mint); margin:.4em 0 .8em}
 #countdown {top:26%; font:italic 900 14vh Arial; color:var(--accent); text-shadow:0 4px 16px #000; pointer-events:none}
 #finish button {width:100%; margin-top:10px}
@@ -302,6 +307,6 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
   font:bold clamp(14px,1.4vw,23px) Arial; text-align:center; font-variant-numeric:tabular-nums; pointer-events:none
 }
 #trial strong {color:var(--accent)}
-#trial-best,#split {display:block; font:700 13px Arial; color:var(--mint); margin-top:.4em}
+#trial-best {display:block; font:700 13px Arial; color:var(--mint); margin-top:.4em}
 #sector {font-size:.85em; color:#ffedc5}
 .banked #charge {box-shadow:0 0 9px var(--mint); background:white}

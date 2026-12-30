@@ -227,6 +227,7 @@ function createScene(canvas,city) {
       const dx=x-camera.eye[0], dz=z-camera.eye[2];
       return front<=0 || Math.abs(dx*uz-dz*ux)*front <= (dx*ux+dz*uz)*side+radius*scale;
     }
+    const range=camera.mirror?155:290;
     const nearby = [];
     for(const node of city.nodes) {
       const d = distance(node,car);
@@ -234,7 +235,7 @@ function createScene(canvas,city) {
         gfx.remove(node.mesh);
         node.mesh = null;
       }
-      if (d>290 || !visible(node.x,node.z,node.trim+8)) continue;
+      if (d>range || !visible(node.x,node.z,node.trim+8)) continue;
       if (!node.mesh) node.mesh = gfx.upload(junction(node));
       scenery(node.mesh,node.y);
     }
@@ -250,7 +251,7 @@ function createScene(canvas,city) {
       }
       // Keep side streets in the cache through a turn. Include the buildings and lamp halos.
       const {a,b}=road;
-      if (d>290 || !visible((a.x+b.x)/2,(a.z+b.z)/2,road.length/2+42)) continue;
+      if (d>range || !visible((a.x+b.x)/2,(a.z+b.z)/2,road.length/2+42)) continue;
       if (!road.mesh) {
         const {mesh,lamps} = boulevard(road);
         road.mesh = gfx.upload(mesh);
@@ -260,8 +261,8 @@ function createScene(canvas,city) {
       if (road.coast===3) cutRoad=road;
       nearby.push(road);
     }
-    for(const tile of blocks) if (distance(tile,car)<tile.range+tile.radius && visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
-    for(const tile of west) if (distance(tile,car)<1550+tile.radius && visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
+    for(const tile of blocks) if (distance(tile,car)<(camera.mirror?220:tile.range)+tile.radius && visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
+    for(const tile of west) if (distance(tile,car)<(camera.mirror?220:1550)+tile.radius && visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
     if (car.deck && !car.deck.start) {
       const {eye}=camera;
       if (!pavingEye || Math.hypot(eye[0]-pavingEye[0],eye[2]-pavingEye[2])>8) {
@@ -303,7 +304,7 @@ function createScene(canvas,city) {
         gfx.draw(ferry,[x,-2.04+0.09*Math.sin(1.2*t),z],[direction,0.012*Math.sin(2*car.time),0],1,0.0038);
       }
     }
-    if (flow.turn) {
+    if (!camera.mirror && flow.turn) {
       const {b,ux,uz,yaw,bend,path,exit}=flow.turn;
       const gap=(b.x-car.x)*ux+(b.z-car.z)*uz;
       if (gap>8 && (!exit || flow.turn.sharp && junctionProgress(flow.turn,car)<0)) {
@@ -323,7 +324,7 @@ function createScene(canvas,city) {
       }
     }
     const marker=flow.marker;
-    if (marker && distance(car,marker)<320) {
+    if (!camera.mirror && marker && distance(car,marker)<320) {
       const yaw=flow.finishLine?marker.road.yaw:marker.road.yaw+Math.PI/2;
       gfx.draw(flow.finishLine?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
     }
@@ -351,11 +352,11 @@ function createScene(canvas,city) {
       gfx.draw(model.lights,p,rot,fade*(t.braking?0.99:0.43),0.012,true);
     }
     gfx.draw(beacons,[0,0,0],[0,0,0],0.66,0.004,true);
-    if (car.z> -1950) fireworks.draw(camera,car,visible);
+    if (!camera.mirror && car.z> -1950) fireworks.draw(camera,car,visible);
     return nearby;
   }
 
-  function render(car,menu,close,braking,dt,flow,rear,look) {
+  function render(car,menu,close,braking,dt,flow,rear,look,mirror) {
     const driver=close===2;
     const aspect = canvas.width/canvas.height;
     const {road,heading:yaw} = car;
@@ -480,6 +481,14 @@ function createScene(canvas,city) {
       gfx.draw(sparks,[x,pos.y+0.19,z],[yaw,slope,0],Math.sqrt(car.impact)*0.95,0,true);
     }
     for(const block of nearby) gfx.draw(block.lamps,[0,0,0],[0,0,0],0.59,0.012,true);
+    if (mirror) {
+      const reflection={
+        eye:[pos.x-Math.sin(yaw),pos.y+1.45-slope,pos.z-Math.cos(yaw)],
+        height:1.45,yaw:yaw+Math.PI,pitch:-Math.atan(slope)-.05,bank:0,shift:[0,0],zoom:4.4,mirror
+      };
+      gfx.begin(reflection,theme,car,braking,glow);
+      drawCity(reflection,car,flow,mirror[2]/mirror[3],braking);
+    }
   }
   return {tune,render,reset};
 }

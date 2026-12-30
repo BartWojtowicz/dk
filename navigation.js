@@ -75,7 +75,7 @@ function tripText() {
   if (race && offCourse(course,car)) {
     const point=recoveryPoint(course,car);
     const remaining=sprintRemaining(course,{...point,next:car.next});
-    return "After recovery · "+(remaining/1000).toFixed(1)+" km";
+    return "R to checkpoint · "+(remaining/1000).toFixed(1)+" km";
   }
   const m=distance(car,route[1])+routeTail;
   if (gate===course.start && state==="running") {
@@ -160,6 +160,34 @@ function nearestSight(pos,range) {
   return nearest;
 }
 
+function mapRivals(scale,cs,sn) {
+  const placed=[];
+  for(const bot of race.rivals) {
+    const icon=rivalIcons[bot.model];
+    const dx=(bot.x-car.x)*scale,dz=(bot.z-car.z)*scale;
+    const u=cs*dx-sn*dz,v=-sn*dx-cs*dz;
+    const show=!bot.finish && Math.hypot(u,v+26)<92;
+    icon.setAttribute("display",show?"inline":"none");
+    if (!show) continue;
+    // Keep labels clear of the player and each other. A line marks the actual position.
+    const angle=Math.atan2(v,u), radius=Math.max(29,Math.hypot(u,v));
+    let a,b;
+    for(const offset of [0,1,-1,2,-2]) {
+      const h=angle+offset*24/radius;
+      const x=radius*Math.cos(h), y=radius*Math.sin(h)+26;
+      const fit=Math.min(1,81/Math.hypot(x,y));
+      a=x*fit;
+      b=y*fit-26;
+      if (!placed.some(p=>Math.hypot(a-p.a,b-p.b)<21)) break;
+    }
+    placed.push({a,b});
+    icon.setAttribute("transform","translate("+(100+a)+" "+(126+b)+")");
+    const line=icon.querySelector("line");
+    line.setAttribute("x2",u-a);
+    line.setAttribute("y2",v-b);
+  }
+}
+
 function updateMap() {
   const degrees = 180/Math.PI;
   const scale=0.405-0.145*clamp((car.speed-14)/38,0,1);
@@ -170,7 +198,7 @@ function updateMap() {
   let dots = "";
   const reach=(126/scale)**2;
   for(const t of flow.cars) {
-    if ((t.x-car.x)**2+(t.z-car.z)**2<reach) dots+="M"+Math.round(t.x)+","+Math.round(-t.z)+"h0.1";
+    if (!t.rival && (t.x-car.x)**2+(t.z-car.z)**2<reach) dots+="M"+Math.round(t.x)+","+Math.round(-t.z)+"h0.1";
   }
   el("dots").setAttribute("d",dots);
   const yaw=car.heading-car.slip, cs=Math.cos(yaw), sn=Math.sin(yaw);
@@ -193,6 +221,7 @@ function updateMap() {
     const dx=(gate.x-x)*scale, dz=(gate.z-z)*scale;
     goal.setAttribute("transform","translate("+(100+cs*dx-sn*dz)+" "+(126-sn*dx-cs*dz)+")");
   }
+  if (race) return mapRivals(scale,cs,sn);
   // Draw badges in screen space so their symbols stay upright through a drift.
   const visible=[];
   for(const p of markerOrder) {

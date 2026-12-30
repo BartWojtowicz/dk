@@ -53,7 +53,12 @@ const firePalette=[0xffb741,0xff361b,0xb7eaff,0x37ffaf,0x498aff];
 function festivalScore(cycle) {
   const rand=randomSource(852+cycle*197), cues=[];
   const gold=0, red=1, silver=2, jade=3, blue=4;
-  const add=(t,i,kind,h,r,hue,dz=0)=>cues.push({t,i,kind,h,r,hue,dz});
+  function add(t,i,kind,height,charge,hue,dz=0) {
+    // Leave room for spark drift inside each barge's 90 m clearance.
+    const r=kind==="dragon"?charge:Math.min(charge*1.7,(81-Math.abs(dz))/1.07);
+    const h=height+(r-charge)*.8;
+    cues.push({t,i,kind,h,r,charge,hue,dz});
+  }
   const scenes=[0,125,295,475,654,820,1035,1200,showLength];
   for(let scene=0;scene<8;scene++) {
     const start=scenes[scene], end=scenes[scene+1];
@@ -94,6 +99,7 @@ function festivalScore(cycle) {
           const i=chase(j*2);
           for(let k=-2;k<=2;k++) add(t+beat*(j*3+Math.abs(k)),i,"fan",39-5*Math.abs(k),16,k?red:gold,k*19);
           add(t+beat*(j*3+2),i+dir,"peony",height,28,n%2?red:gold);
+          add(t+beat*j*3+.95,i,"crown",91,43,n%2?gold:silver);
         }
         t+=beat*9+1+rand()*1.7;
       } else if (scene===2) {
@@ -149,7 +155,11 @@ function festivalScore(cycle) {
       n++;
     }
   }
-  for(let i=0;i<6;i++) add(1375,i,"willow",92,68,gold);
+  for(let i=0;i<6;i++) {
+    add(1374.2+Math.abs(2.5-i)*.18,i,"crown",116,47,silver);
+    add(1375,i,"willow",92,68,gold);
+    add(1375.8,i,"peony",58,28,red);
+  }
   return cues.sort((a,b)=>a.t-b.t);
 }
 
@@ -182,16 +192,16 @@ function harbourShow(gfx) {
     const v=i%5 ? 0.88+rand()*0.18 : 0.52;
     return [v*r*Math.sin(a),v*y,v*r*Math.cos(a)];
   }
-  const crown=shell(184,star), peony=shell(76,star,0.65);
-  const willow=shell(96,(a,i)=>{
+  const crown=shell(260,star,1.18), peony=shell(108,star,0.85);
+  const willow=shell(152,(a,i)=>{
     const r=0.52+rand()*0.47;
     return [r*Math.cos(a),0.29+0.58*(1-r)+0.24*Math.sin(i*37),r*Math.sin(a)];
   },1.65);
-  const blossom=shell(160,a=>{
+  const blossom=shell(216,a=>{
     const r=0.72+0.28*Math.cos(5*a);
     return [0.09*Math.sin(10*a),r*Math.cos(a),r*Math.sin(a)];
   },0.19);
-  const orbit=shell(144,(a,i)=>{
+  const orbit=shell(192,(a,i)=>{
     const tilt=i%2 ? 0.55 : -0.55;
     return [0.26*Math.sin(a),0.4*Math.cos(a)+tilt*Math.sin(a),Math.sin(a)];
   },0.15);
@@ -225,12 +235,12 @@ function harbourShow(gfx) {
     // Light the water and buildings in the frame that opens the shell.
     car.flash=null;
     for(let k=first;k<cues.length && cues[k].t<=t;k++) {
-      const {t:at,i,kind,r,hue,dz}=cues[k];
+      const {t:at,i,kind,charge,hue,dz}=cues[k];
       const age=t-at;
       if (age>=1/1.7 || kind==="dragon") continue;
       const [x,z]=barges[i];
       const range=Math.hypot(x-camera.eye[0],z-camera.eye[2]);
-      const flash=(1-age*1.7)*r*0.97*clamp((1550-range)/980,0,1)/60;
+      const flash=(1-age*1.7)*charge*0.97*clamp((1550-range)/980,0,1)/60;
       if (flash>(car.flash?.[2]??0)) car.flash=[x,z+dz,flash,hue];
     }
   }
@@ -239,15 +249,15 @@ function harbourShow(gfx) {
     gfx.draw(fleet,[0,0,0],[0,0,0],1,0.0016);
     gfx.draw(reflections,[0,0,0],[0,0,0],0.65,0.002,true);
     for(let k=first;k<cues.length && cues[k].t<t+1;k++) {
-      const {t:at,i,kind,h,r,hue,dz}=cues[k];
+      const {t:at,i,kind,h,r,charge,hue,dz}=cues[k];
       const [x,z]=barges[i], age=t-at;
       const range=Math.hypot(x-camera.eye[0],z-camera.eye[2]);
       const strength=0.97*clamp((1550-range)/980,0,1);
       if (!strength) continue;
-      const dragonPass=kind==="dragon", life=dragonPass?5:kind==="willow"?4.2:2.6;
+      const dragonPass=kind==="dragon", life=dragonPass?5:kind==="willow"?4.6:3;
       const delay=range/343;
-      if (!dragonPass && r>=22 && previous<at+delay && t>=at+delay && car.showTime!==undefined) {
-        sound.boom(car,x,z,range,r);
+      if (!dragonPass && charge>=22 && previous<at+delay && t>=at+delay && car.showTime!==undefined) {
+        sound.boom(car,x,z,range,charge);
       }
       if (!visible(x,z,96)) continue;
       if (dragonPass) {
@@ -267,6 +277,9 @@ function harbourShow(gfx) {
       if (age<life) {
         const fade=strength*Math.min(1,(life-age)*1.25);
         gfx.draw(models[kind],p,[age,r,hue],fade,0,true);
+        if (kind==="crown" && age>.38 && age<2.1) {
+          gfx.draw(peony,p,[age-.38,r*.46,hue===0?1:0],fade*Math.min(1,2.1-age),0,true);
+        }
         gfx.draw(colours[hue],p,[0,r*(0.6+Math.min(1,age)),0],fade/(1+age*1.35),0,true);
       }
       if (range<640 && r>25) {

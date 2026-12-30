@@ -80,9 +80,9 @@ void main() {
       velocity.xz = rotate(velocity.xz,facing);
       velocity.yz = rotate(velocity.yz,pitch);
       vec2 dir = rotate(velocity.xy,bank)*p.z-p.xy*velocity.z;
-      p.xy += vec2(-dir.y,dir.x)/max(0.01,length(dir))*(surface.x-110.0)*0.23;
+      p.xy += vec2(-dir.y,dir.x)/max(0.01,length(dir))*(surface.x-110.0)*clamp(p.z*0.00072,0.29,0.74);
     } else {
-      p.xy += vec2(surface.x-115.0,surface.y)*1.72;
+      p.xy += vec2(surface.x-115.0,surface.y)*clamp(p.z*0.004,2.05,4.2);
     }
   }
   if (surface.x>23.0 && surface.x<27.0) p.xy += vec2(surface.x-25.0,surface.y)*(0.36+light.g);
@@ -588,7 +588,14 @@ function renderer(canvas) {
   }
 
   function begin(camera, theme, car, braking, glow) {
-    gl.viewport(0,0,canvas.width,canvas.height);
+    if (camera.mirror) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(...camera.mirror);
+      gl.viewport(...camera.mirror);
+    } else {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.viewport(0,0,canvas.width,canvas.height);
+    }
     gl.clearColor(...rgb(theme.sky),1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     uniforms(camera,theme,car,braking,glow);
@@ -622,8 +629,10 @@ function renderer(canvas) {
     gl.uniform2f(u.facing,Math.cos(yaw),-Math.sin(yaw));
     gl.uniform2f(u.pitch,Math.cos(pitch),-Math.sin(pitch));
     gl.uniform2f(u.bank,Math.cos(camera.bank),Math.sin(camera.bank));
-    gl.uniform1f(u.pixel,2/(zoom*canvas.height));
-    gl.uniform2f(u.scale,zoom*canvas.height/canvas.width,zoom);
+    const width=camera.mirror?-camera.mirror[2]:canvas.width;
+    const height=camera.mirror?camera.mirror[3]:canvas.height;
+    gl.uniform1f(u.pixel,2/(zoom*height));
+    gl.uniform2f(u.scale,zoom*height/width,zoom);
     gl.uniform2fv(u.shift,shift);
     gl.uniform3fv(u.fog,rgb(theme.fog));
     gl.uniform3fv(u.neon,rgb(theme.neon));

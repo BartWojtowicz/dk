@@ -64,7 +64,8 @@
   </nav>
 
   <button id="join" class="primary" hidden>Kai Tak Sprint · Race <kbd>Enter</kbd></button>
-  <div id="race-hud" hidden><strong id="place"></strong><span id="timer"></span><small id="turn"></small><small id="split" hidden></small></div>
+  <div id="mirror" aria-hidden="true"></div>
+  <div id="timer" hidden></div>
   <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small></div>
   <div id="countdown" hidden></div>
   <div id="hud" hidden>
@@ -74,7 +75,7 @@
       <span id="nearby"></span>
       <span id="look" hidden></span>
     </div>
-    <svg id="map" viewBox="0 0 200 200" role="img" aria-label="Nearby streets, landmarks and traffic">
+    <svg id="map" viewBox="0 0 200 200" role="img" aria-label="Nearby streets, landmarks, traffic and race rivals">
       <defs>
         <clipPath id="rim"><circle cx="100" cy="100" r="92"/></clipPath>
         <path id="icon-tower" d="M-5 5V-2H-1V5M-1-2V-5H4V5M2-5V-7M-6 5H6"/>
@@ -118,6 +119,7 @@
         <g id="mini-goal" display="none" fill="#ffce71" stroke="#281b09" stroke-width="1.8">
           <path d="M0-7L7 0L0 7L-7 0Z"/><circle r="1.5" fill="#271d12"/>
         </g>
+        <g id="mini-rivals" text-anchor="middle" fill="white" font-size="13"></g>
       </g>
       <circle cx="100" cy="100" r="93" fill="none" stroke="#9eaaa880" stroke-width="4" stroke-dasharray="1 23.35"/>
       <g id="compass"><circle r="9" fill="#12171c" stroke="#738083"/><text y="4" text-anchor="middle" fill="#f3f5e9" font-size="11">N</text></g>

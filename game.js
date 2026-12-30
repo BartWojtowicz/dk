@@ -12,7 +12,8 @@ function dialMarks(id,count,interval,unit,redline) {
   }
   el(id).innerHTML=marks;
 }
-const canvas = el("world");
+const canvas = el("world"), mirror=el("mirror");
+let mirrorRect;
 const city = makeCity();
 city.blocks = planBlocks(city);
 const sights = city.blocks.filter(p=>p.name);
@@ -28,43 +29,25 @@ let car, flow, state, frameId, lastFrame, lastInput, accumulator, closeView;
 
 const course=kaiTak(city), finish=el("finish");
 const rivalNames=["Mei","Kai","Jun"];
+const rivalIcons=rivalNames.map(name=>{
+  const group=el("mini-rivals");
+  group.insertAdjacentHTML("beforeend",'<g display="none"><title>'+name+'</title><line stroke="#ff5264" stroke-width="2"/>'+
+    '<circle r="11" fill="#190c16"/><circle r="9" stroke="#ffb5af" fill="#cd1639"/><text y="4.5">'+name[0]+'</text></g>');
+  return group.lastElementChild;
+});
 let race;
 const splitNames=["Runway exit","Harbour crossing","Lung Wo Road"];
 const boardKey=()=>"dustline.kaiTakHarbour."+engine.id;
 const readBoard=()=>JSON.parse(localStorage.getItem(boardKey()) || "[]");
 const seconds=ticks=>(ticks>0?"+":"")+(ticks*step).toFixed(3)+" s";
 
-function sprintCue() {
-  const leg=course.legs[car.next];
-  const gap=(leg.b.x-car.x)*leg.ux+(leg.b.z-car.z)*leg.uz;
-  const lost=offCourse(course,car);
-  const straight=Math.abs(leg.bend)<=.1;
-  race.turn=!lost && (!straight || leg.b.roads.length>2) && gap<310 ? leg : null;
-  if (lost) return "Off course · R to checkpoint";
-  if (race.turn) {
-    if (junctionProgress(leg,car)>14) {
-      if (course.gates[car.next]===course.finish) return "";
-      return "Follow "+leg.exit.road.name;
-    }
-    const side=leg.bend>0?"Right":"Left";
-    const turn=straight?"Straight":leg.sharp?side:"Bear "+side.toLowerCase();
-    if (gap<Math.min(35,leg.b.trim)) return turn+" · "+leg.exit.road.name;
-    // Predict speed after a second on the throttle. A small excess needs only a lift.
-    const gas=keys.has("KeyW") || keys.has("ArrowUp");
-    const predicted=Math.min(car.engine.redline[4],car.speed+(gas?8:0));
-    const brake=car.speed>leg.entry+2 && gap<10+car.speed*1.35+(car.speed**2-leg.entry**2)/28;
-    const lift=predicted>leg.entry && gap<12+predicted*1.6+(predicted**2-leg.entry**2)/28;
-    return (brake?"Brake · ":lift?"Lift · ":"")+turn+" · "+Math.round(gap)+" m";
-  }
-  return "";
-}
-
 function raceDisplay() {
   el("join").hidden=!!race || !!challenge || !atSprint();
   if (!race) return;
   const {ticks}=race;
-  const order=sprintOrder(course,race), rank=order.indexOf(car);
-  display("place",(rank+1)+" / 4");
+  const leg=course.legs[car.next];
+  const gap=(leg.b.x-car.x)*leg.ux+(leg.b.z-car.z)*leg.uz;
+  race.turn=gap<310 && (Math.abs(leg.bend)>.1 || leg.b.roads.length>2) && !offCourse(course,car) ? leg : null;
   display("timer",raceTime(Math.max(0,ticks)));
   el("countdown").hidden=ticks>=100;
   const count=ticks<0?Math.ceil(-ticks*step):0;
@@ -73,27 +56,14 @@ function raceDisplay() {
     display("countdown",count || "GO");
     sound.beep(count?490:980,count?0.48:0.73);
   }
-  const index=race.splits.length-1, split=race.splits[index];
-  const showSplit=index>=0 && ticks-split<360;
-  el("split").hidden=!showSplit;
-  if (showSplit) display("split",splitNames[index]+" · "+(race.reference?
-    seconds(split-race.reference[index]):raceTime(split)));
-  let cue=sprintCue();
-  if (!cue) {
-    const rival=order[rank?rank-1:1];
-    const remaining=sprintRemaining(course,car);
-    const delta=Math.round(Math.abs(remaining-sprintRemaining(course,rival)));
-    cue=rival.finish || remaining<200?"Finish · "+Math.round(remaining)+" m":
-      delta+" m "+(rank?"behind ":"ahead of ")+rivalNames[rival.model];
-  }
-  el("turn").classList.toggle("warning",cue.startsWith("Brake") || cue.startsWith("Off"));
-  display("turn",cue);
 }
 
 function setRace(event) {
   race=event;
+  el("mini-icons").setAttribute("display",race?"none":"inline");
+  el("mini-rivals").setAttribute("display",race?"inline":"none");
   el("join").hidden=el("countdown").hidden=true;
-  el("race-hud").hidden=el("quit-race").hidden=!race;
+  el("timer").hidden=el("quit-race").hidden=!race;
   el("restart").hidden=!race;
   el("open-map").hidden=!!race;
 }
@@ -134,7 +104,7 @@ function showFinish() {
   saveLog();
   const order=sprintOrder(course,race);
   const place=order.indexOf(car)+1;
-  el("race-hud").hidden=true;
+  el("timer").hidden=true;
   display("outcome",["Victory","2nd place","3rd place","4th place"][place-1]+" · "+raceTime(car.finish));
   const standings=el("standings");
   standings.replaceChildren();
@@ -201,7 +171,10 @@ finish.oncancel=leaveRace;
 function draw(dt=0,braking=false) {
   flow.marker=state==="menu"?null:race?course.finish:challenge?gate:course.start;
   flow.finishLine=!!race || !!challenge;
-  scene.render(car,state==="menu",closeView,braking,dt,flow,keys.has("KeyB"),keys.has("KeyL"));
+  const rear=keys.has("KeyB");
+  const reflect=state==="running" && !cleanView && !rear;
+  mirror.classList.toggle("active",reflect);
+  scene.render(car,state==="menu",closeView,braking,dt,flow,rear,keys.has("KeyL"),reflect && mirrorRect);
   if (closeView===2 && !keys.has("KeyB")) {
     el("hud").style.setProperty("--dial",car.dialX+"vh, "+car.dialY+"vh");
     el("speed-needle").setAttribute("transform","rotate("+(Math.abs(car.speed)*3.6*260/320-130)+")");
@@ -215,6 +188,8 @@ function resize() {
   const ratio = Math.min(devicePixelRatio,1.5,1920/innerWidth);
   canvas.width = Math.round(innerWidth*ratio);
   canvas.height = Math.round(innerHeight*ratio);
+  const rect=mirror.getBoundingClientRect();
+  mirrorRect=[rect.left,innerHeight-rect.bottom,rect.width,rect.height].map(n=>Math.round(n*ratio));
   if (car) draw();
   if (atlas.open) showMap();
 }
