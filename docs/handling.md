@@ -90,7 +90,7 @@ Recovery puts the car in the left lane and preserves the distance, longest drift
 
 The car starts with 60% charge. A full tank lasts 2.5 seconds. A tap spends up to 0.2 seconds. Lifting, braking, using the handbrake, hitting an obstacle or sliding past 0.43 radians cancels thrust. A held key cannot restart it. The extra acceleration comes after the engine limit and falls with grip and slip. The gearbox speed cap still applies.
 
-A clean same-direction pass at 72 km/h or more earns 10%. A corner of about 39° over at least 13 m can earn the same. A caught drift of at least 15 m can earn up to 25% in total. The game holds this amount through a transfer and banks it when the steering settles above 39.6 km/h. Boost use and impacts clear the pending amount. A continuous circle earns nothing. The [drive checks](road-checks.md) give the measured results.
+A clean same-direction pass at 72 km/h or more earns 10%. A corner of about 39° over at least 13 m can earn the same. A controlled drift earns 10% at 15 m. One 60 m drift earns about 31%, compared with 28% for two 30 m drifts. From 65 m, charge increases at a constant rate from 35% to a full tank. Stock needs 180 m in total, Stage 1 needs 320 m and Stage 2 needs 500 m. The game holds this amount through a transfer and banks it when the steering settles above 39.6 km/h. Boost use and impacts clear the pending amount. A continuous circle earns nothing. The [drive checks](road-checks.md) give the measured results.
 
 ## Map challenges
 

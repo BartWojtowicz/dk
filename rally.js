@@ -11,9 +11,9 @@ function randomSource(seed) {
   };
 }
 
-const stock = {id:"stock",redline:[17,28,39,47,60],turbo:1.15,falloff:0.00055,drag:0.00165};
-const stage1 = {id:"stage1",redline:[17,30,44,59,82],turbo:3.4,falloff:0.000135,drag:0.00114};
-const stage2 = {id:"stage2",redline:[17,32,49,68,320/3.6],turbo:5.5,falloff:0.000075,drag:0.001};
+const stock = {id:"stock",fullDrift:180,redline:[17,28,39,47,60],turbo:1.15,falloff:0.00055,drag:0.00165};
+const stage1 = {id:"stage1",fullDrift:320,redline:[17,30,44,59,82],turbo:3.4,falloff:0.000135,drag:0.00114};
+const stage2 = {id:"stage2",fullDrift:500,redline:[17,32,49,68,320/3.6],turbo:5.5,falloff:0.000075,drag:0.001};
 
 function newCar(engine=stock) {
   return {engine, s: 0, offset: 0, speed: 0, heading: 0, slip: 0, steer: 0, time: 0, pitch: 0, roll: 0, rollRate: 0, stopped: 0, burnout: 0, deck: null,
@@ -60,8 +60,11 @@ function scoreCorner(car,bend,speed) {
     car.progress+=car.speed*step;
     const turn=Math.abs(car.corner);
     if (turn>3.1) car.pending=0;
-    else if (car.drift>=15 && car.progress>=15) car.pending=Math.min(0.25,0.12+Math.min(car.drift,car.progress)/400);
-    else if (turn>0.68 && car.progress>13 && !car.pending) car.pending=0.1;
+    else if (car.drift>=15 && car.progress>=15) {
+      const metres=Math.min(car.drift,car.progress);
+      car.pending=metres<65 ? 0.1+0.25*((metres-15)/50)**1.5 :
+        mix(0.35,1,Math.min(1,(metres-65)/(car.engine.fullDrift-65)));
+    } else if (turn>0.68 && car.progress>13 && !car.pending) car.pending=0.1;
   } else {
     const old=car.nitro;
     if (car.pending && car.speed>11) bank(car,car.pending);

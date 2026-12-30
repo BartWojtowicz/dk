@@ -372,6 +372,8 @@ const hold=bridgeSlide(0), trim=bridgeSlide(12), catchSlide=bridgeSlide(24);
 if (!(hold.slip<-0.16 && hold.slip<trim.slip && trim.slip<catchSlide.slip &&
       hold.pending>0 && catchSlide.banked>0)) throw Error("Drift exit ignored countersteer");
 
+if (catchSlide.driftResult.gain<0.17 || catchSlide.driftResult.gain>0.18) throw Error("Bridge drift charge failed");
+
 // Reverse twice, first with sustained steering and then with a short handbrake tap.
 const chain = {...newCar(),x:0,z:125,speed:25,heading:-0.21,gear:2,nitro:0};
 locate(city,chain);
@@ -396,7 +398,20 @@ for (let i=0;i<370;i++) {
   if (i<300 && (wide.drift<drift || wide.pending<pending || wide.nitro)) throw Error("Split a wide drift");
   if (i===192 && wide.drift<=drift) throw Error("Countersteer paused the drift");
 }
-if (wide.drift || wide.longest<60 || wide.nitro!==0.25 || wide.driftResult.gain!==0.25) throw Error("Wide drift exit failed");
+if (wide.drift || wide.longest<60 || wide.nitro<0.37 || wide.nitro>0.38 || wide.driftResult.gain!==wide.nitro) throw Error("Wide drift exit failed");
+
+// Link ten slides in the tunnel with the same inputs on each tune.
+for(const [engine,target] of [[stock,180],[stage1,320],[stage2,500]]) {
+  const {a,ux,uz,yaw}=eastern;
+  const car={...newCar(engine),x:a.x+200*ux,z:a.z+200*uz,heading:yaw-.08,speed:32,gear:3,nitro:0};
+  locate(city,car);
+  for(let i=0;i<1140 && !car.driftResult;i++) {
+    const turn=i<1080 && i%108<24 ? (i%216<108?1:-1) : 0;
+    drive(city,car,{gas:i<1080,turn,hand:i<1080 && i%108<20});
+    if (car.drift && (car.nitro || (car.pending===1)!==(car.drift>=target))) throw Error("Wrong drift threshold for "+engine.id);
+  }
+  if (car.hitTime>=0 || car.nitro!==1 || car.driftResult.gain!==1) throw Error("Full drift charge failed for "+engine.id);
+}
 
 const wall = Object.assign(newCar(),{speed:30,x:10,z:140,heading:1.55});
 for(let i=0;i<180;i++) {
