@@ -270,8 +270,8 @@ void main() {
     float bank=sin(dir.x*13.0+dir.y*7.0+27.0*h+tide*0.012);
     float veil=0.56+0.24*bank+0.20*sin(84.0*h+dir.x*24.0+bank*1.6);
     float city=0.24+0.76*smoothstep(-4200.0,-2200.0,viewer.y);
-    vec3 glow=mix(vec3(0.08,0.14,0.19),vec3(0.34,0.23,0.18),city*(0.6+0.4*dir.x));
-    vec3 sky=tint+glow*exp(-h*5.7)*(0.55+0.53*veil);
+    vec3 glow=mix(vec3(0.06,0.18,0.32),vec3(0.49,0.21,0.29),city*(0.6+0.4*dir.x));
+    vec3 sky=tint+glow*exp(-h*5.4)*(0.51+0.71*veil);
     vec2 moon=vec2(dir.y+0.23,h-0.25);
     float disc=dot(moon,moon)+max(0.0,-dir.x);
     sky+=vec3(0.82,0.83,0.69)*(0.43+0.57*veil)*(0.85-smoothstep(0.00042,0.00074,disc)*0.85+0.18/(1.0+disc*106.0));
@@ -357,17 +357,17 @@ void main() {
     c+=vec3(0.035,0.052,0.065);
   } else if (road.x > 295.0) {
     vec2 p=fract(road);
-    float row=noise(vec2(floor(tint.g*250.0),road.y));
-    float room=noise(road*vec2(0.25,1.0));
-    float lit=step(0.65,row*0.68+room*0.48);
+    float row=noise(vec2(floor(tint.g*650.0),road.y));
+    float room=noise(road*vec2(0.333333,1.0));
+    float lit=step(0.69,row*0.78+room*0.42);
     float pane=step(0.055,p.x)*step(0.19,p.y);
-    vec3 glow=mix(vec3(0.54,0.8,0.89),vec3(1.0,0.77,0.5),step(0.65,room));
+    vec3 glow=mix(vec3(0.52,0.85,1.06),vec3(1.16,0.74,0.39),step(0.85,room));
     float bay=noise(vec2(road.x,floor(road.y*0.25)));
     float distant = smoothstep(0.18,0.87,footprint);
-    c*=0.49+mix(pane,0.76,distant)*(0.28+0.46*bay);
-    float light = pane*(0.1+0.39*p.y*p.y+0.23*step(0.92,p.y));
-    c+=glow*lit*mix(light,(0.28+room*0.47)*(0.48+0.89*bay),distant);
-    c+=vec3(0.035,0.071,0.11)*smoothstep(42.0,170.0,elevation);
+    c*=0.32+mix(pane,0.70,distant)*(0.19+0.59*bay);
+    float light = pane*(0.13+0.55*p.y*p.y+0.29*step(0.92,p.y));
+    c+=glow*lit*mix(light,(0.36+room*0.62)*(0.52+0.93*bay),distant);
+    c+=vec3(0.047,0.072,0.17)*smoothstep(42.0,170.0,elevation);
     c+=vec3(0.13,0.17,0.21)*step(0.95,p.y)*(1.0-distant);
   } else if (road.x > 259.0) {
     vec2 p=fract(road);
@@ -384,12 +384,12 @@ void main() {
     float pane = (1.0-smoothstep(0.30,0.35,gap.x))*(1.0-smoothstep(0.19,0.23,gap.y));
     float bars = step(0.024,gap.x)*step(0.026,abs(cell.y-0.6));
     float blinds = 0.48+0.52*step(0.24+0.45*fract(lit*73.0),cell.y);
-    vec3 glow = mix(vec3(0.61,0.83,0.84),vec3(1.0,0.73,0.44),step(0.83,lit));
+    vec3 glow = mix(vec3(0.52,0.86,1.07),vec3(1.25,0.75,0.36),step(0.79,lit));
     float row = noise(vec2(floor(tint.g*330.0),road.y));
-    float bright = step(0.72,lit+0.15*row)*lit;
+    float bright = step(0.76,lit+0.15*row)*lit;
     float streak = noise(vec2(road.x*6.0,floor(road.y*0.18)));
     c *= mix(0.63+0.15*streak+0.19*cell.y-0.24*pane-0.19*step(0.91,cell.y),0.73,distant);
-    c += glow*mix(pane*bars*blinds,0.53,distant)*mix(bright,0.24,smoothstep(2.1,5.4,footprint));
+    c += glow*mix(pane*bars*blinds,0.64,distant)*mix(bright,0.21,smoothstep(2.1,5.4,footprint));
   } else if (road.x > 184.0) {
     vec2 d = world-viewer;
     float r = length(d);
@@ -398,7 +398,7 @@ void main() {
     float bearing = atan(d.y,d.x)*17.0+0.14*chop+0.52*wave;
     float streak = 1.0/(1.0+62.0*pow(abs(fract(bearing)-0.5),2.0));
     vec3 shine = mix(vec3(0.35,0.76,1.0),signColor,step(0.65,noise(vec2(bearing,2.0))));
-    c = vec3(0.01,0.034,0.065)+shine*streak*(0.06+wave*wave*0.52)*(0.65+0.34*chop);
+    c = vec3(0.014,0.033,0.082)+shine*streak*(0.08+wave*wave*0.77)*(0.65+0.34*chop);
     if (viewer.y< -3400.0) {
       float light=glimmer(d/max(r,0.01),vec2(910.0,-4220.0),0.032*chop);
       c*=0.42;
@@ -409,7 +409,7 @@ void main() {
       float bend=0.036*chop+0.06*(wave-0.5);
       float gold=glimmer(dir,vec2(370.0,426.0),bend)+glimmer(dir,vec2(-520.0,385.0),bend);
       float pearl=glimmer(dir,vec2(59.0,210.0),bend)+glimmer(dir,vec2(-817.0,-770.0),bend);
-      c+=(gold*vec3(1.0,0.61,0.25)+pearl*vec3(0.41,0.93,1.0))*(0.14+wave*wave)*(0.65+0.33*chop);
+      c+=(gold*vec3(1.32,0.66,0.24)+pearl*vec3(0.32,1.03,1.34))*(0.21+wave*wave)*(0.65+0.33*chop);
       c+=flareColor*flash.z*(0.25+wave*wave)*(1.0+0.65*chop)*glimmer(dir,flash.xy,bend);
     }
   } else if (road.x > 178.0) {
@@ -490,7 +490,7 @@ void main() {
   float air=smoothstep(6.0,132.0,layer);
   float density=haze*(1.0-0.53*air);
   float f=1.0-exp(-max(range-9.0,0.0)*density);
-  vec3 mist=mix(fog,vec3(0.054,0.079,0.115),air);
+  vec3 mist=mix(fog,vec3(0.049,0.076,0.153),air);
   if (viewer.y< -3400.0 && haze>0.0) {
     float veil=sin(world.x*0.032+world.y*0.017+tide*0.072);
     float cloud=1.0-smoothstep(5.0,38.0,abs(layer-118.0-14.0*veil-9.0*sin(world.y*0.035)));
@@ -500,7 +500,7 @@ void main() {
   if (haze==0.0 && distanceZ>180.0) {
     float city=smoothstep(-3600.0,-1600.0,viewer.y);
     float valley=1.0-smoothstep(0.0,160.0+rise,abs(elevation+0.55*rise));
-    c+=mix(fog*0.26,vec3(0.15,0.117,0.104),city)*valley*valley;
+    c+=mix(fog*0.26,vec3(0.21,0.104,0.15),city)*valley*valley;
   }
   vec3 film = mix(c,mist,f);
   if (opacity==1.0) {

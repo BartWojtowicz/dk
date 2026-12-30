@@ -42,7 +42,7 @@ captureView(6, 0.28, 22, 2, false)
 
 The arguments give link, fraction along the drive, speed in m/s, camera (0 chase, 1 close, 2 cockpit, 3 high chase), instrument visibility and seconds into the show. Traffic starts at its initial positions. Compare the same twenty views [before](night/visual-baseline.jpg) and [after](night/visual-after.jpg). Compare the dashboard on [Des Voeux Road](night/cockpit.jpg) and the [Buddha Steps](night/summit.jpg). Use [the moving driver](../tests/drives.js) separately for traffic interactions.
 
-At 960 × 540, call `captureTraffic(185)` to check the red brake lights and oncoming headlights in the Western Harbour Crossing. Repeat at 240, 270 and 295 m. The lights should dim at 270 m and both cars should disappear at 295 m. Use `captureView(-95, 0.28, 24, 3, true)` to check the skyline and mirror on Harbour Bridge.
+At 960 × 540, call `captureTraffic(185)` to check the red brake lights and oncoming headlights in the Western Harbour Crossing. Repeat at 240, 270 and 295 m. The lights should dim at 270 m and both cars should disappear at 295 m. Use `captureView(-95, 0.28, 24, 3, true)` to check the skyline and mirror on Harbour Bridge. Compare the cool office windows and warm flats on links 6 and 214. Check that the road signs stand out against the sky on link 95 and that the reflections stay below the towers on link 3.
 
 ## Check the interface
 

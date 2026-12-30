@@ -212,8 +212,8 @@ function planBlocks(city) {
 function housingBlock(mesh,{x,z,w,d,h}) {
   const corner=(u,v,y)=>[x+w*u,y,z+d*v];
   const band=Math.floor(z/180);
-  const wall=band%2?0x545353:0x465152;
-  const shade=band%3?0x252f35:0x3c2d26;
+  const wall=band%2?0x514550:0x344c5c;
+  const shade=band%3?0x182439:0x312337;
   for(const s of [-1,1]) for(const turn of [false,true]) {
     const p=(u,v,y)=>turn?corner(s*v,-s*u,y):corner(s*u,s*v,y);
     if (band%2 && turn && s===1) {
@@ -269,9 +269,9 @@ function highRise(mesh,lot,rand) {
   if (kind==="estate") return housingBlock(mesh,lot);
   const office=kind!=="homes";
   const profile=Math.floor(Math.abs(x+z))%4;
-  const wall=office?[0x163146,0x143439,0x333139,0x2a364d]:[0x524841,0x3e453f,0x555453,0x384553];
+  const wall=office?[0x0b2548,0x083b42,0x322344,0x192c50]:[0x533847,0x25424b,0x534551,0x263957];
   const tint=rgb(wall[profile],0.52+rand()*0.49);
-  const light=rand()<0.6?0xffbc74:0x5fcfff;
+  const light=rand()<0.6?[0xffb550,0x6cfff1,0xff7086,0xffdd94][profile]:0x49bfff;
   const level=(y,height,scale)=>{
     const u=w*scale/2, v=d*scale/2, top=y+height;
     if (kind==="office" && profile===3) {
@@ -281,7 +281,7 @@ function highRise(mesh,lot,rand) {
         for(let i=1;i<rim.length;i++) {
           const at=(j,h,k=1)=>[x+s*rim[j][0]*k,h,z+s*rim[j][1]*k];
           const a=at(i-1,y), b=at(i,y);
-          windows(mesh,a,b,height,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/2.3),Math.ceil(height/3.5),i%2?tint:0x355261,300);
+          windows(mesh,a,b,height,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/2.3),Math.ceil(height/3.5),i%2?tint:0x366687,300);
           mesh.tri(at(i-1,top),at(i,top),[x,top,z],0x192331);
           mesh.quad(at(i-1,top-1,1.01),at(i,top-1,1.01),at(i,top,1.01),at(i-1,top,1.01),light);
         }
@@ -332,7 +332,7 @@ function highRise(mesh,lot,rand) {
     } else level(h,8,0.62);
     if (office) {
       if (profile===0 || profile===2) mesh.box(x,h,z,w+0.5,0.7,d+0.5,light);
-      if (profile===2) for(const i of [-1,1]) mesh.box(x+i*w/2,h/2,z,0.9,h,0.22*d,0x506273);
+      if (profile===2) for(const i of [-1,1]) mesh.box(x+i*w/2,h/2,z,0.9,h,0.22*d,0x486796);
       if (h>120) for(const side of [-1,1]) mesh.box(x+side*w/2,h/2,z+d/2,0.56,h,0.56,light);
     } else {
       mesh.box(x+w*0.26,h+1.5,z-d*0.28,4,3.8,5,0x413731);
