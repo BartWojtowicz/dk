@@ -40,6 +40,11 @@ const boardKey=event=>"dustline."+event.id+"."+engine.id;
 const readBoard=event=>JSON.parse(localStorage.getItem(boardKey(event)) || "[]");
 const seconds=ticks=>(ticks>0?"+":"")+(ticks*step).toFixed(3)+" s";
 
+function bestRaceRank(event,runs) {
+  // Include podiums from before medal tracking and runs that drop out of the top five.
+  return Math.max(Number(localStorage.getItem(boardKey(event)+".medal")),...runs.map(run=>4-run.place));
+}
+
 function raceDisplay() {
   if (!race) {
     const event=!challenge && atSprint();
@@ -114,6 +119,10 @@ function showFinish() {
   el("timer").hidden=true;
   display("race-name",course.start.name);
   display("outcome",["Victory","2nd place","3rd place","4th place"][place-1]+" · "+raceTime(car.finish));
+  const rank=4-place;
+  el("race-medal").dataset.medal=medalNames[rank];
+  display("race-medal",medalNames[rank]);
+  display("medal-gap",place===1?"":((car.finish-order[place-2].finish)*step).toFixed(3)+" s behind "+medalNames[rank+1]);
   const standings=el("standings");
   standings.replaceChildren();
   for(const [i,driver] of order.entries()) {
@@ -136,12 +145,13 @@ function showFinish() {
     (delta<0?"New personal best · ":"Behind personal best · ")+(Math.abs(delta)*step).toFixed(3)+" s");
   best.push(current);
   best.sort((a,b)=>a.ticks-b.ticks);
+  localStorage.setItem(boardKey(course)+".medal",bestRaceRank(course,best));
   best.splice(5);
   localStorage.setItem(boardKey(course),JSON.stringify(best));
   display("personal","Your top 5 · "+stages[engines.indexOf(engine)].textContent);
   el("times").replaceChildren();
   for(const [i,run] of best.entries()) {
-    addTime(el("times"),(i+1)+" · Place "+run.place,raceTime(run.ticks),run===current);
+    addTime(el("times"),(i+1)+" · "+(medalNames[4-run.place] || "4th place"),raceTime(run.ticks),run===current);
   }
   display("countdown",el("outcome").textContent);
   el("countdown").classList.add("crossed");

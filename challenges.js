@@ -3,10 +3,11 @@
 const practice={id:"practice",name:"Drift practice",start:214,from:49,offset:-7.4,finish:210,to:60};
 const downhill={id:"ridge",name:"Cable Ridge descent",start:349,from:112,offset:0,finish:337,to:32};
 const climb={id:"climb",name:"Ngong Ping Climb",start:337,from:26,offset:0,finish:395,to:70};
+const medalNames=["","Bronze","Silver","Gold"];
 const climbMedals=[
-  {name:"Bronze",metres:500,seconds:{stock:90,stage1:85,stage2:82}},
-  {name:"Silver",metres:1000,seconds:{stock:72,stage1:65,stage2:62}},
-  {name:"Gold",metres:1500,seconds:{stock:60,stage1:53,stage2:50}}
+  {name:medalNames[1],metres:500,seconds:{stock:90,stage1:85,stage2:82}},
+  {name:medalNames[2],metres:1000,seconds:{stock:72,stage1:65,stage2:62}},
+  {name:medalNames[3],metres:1500,seconds:{stock:60,stage1:53,stage2:50}}
 ];
 let challenge;
 
@@ -38,6 +39,7 @@ function beginChallenge(event) {
   navigate(roadPoint(city.roads[event.finish],event.to,event.name));
   el("open-map").hidden=true;
   el("quit-challenge").hidden=false;
+  delete el("trial").dataset.medal;
   el("trial").hidden=false;
   topSpeed=accumulator=0;
   scene.reset(car);
@@ -94,8 +96,7 @@ function challengeStep() {
   if (c.event===climb) {
     c.rank=climbRank(car.engine.id,score,c.metres);
     if (c.rank>c.bestRank) localStorage.setItem(c.key+".medal",c.rank);
-    const medal=climbMedals[c.rank-1];
-    c.result=(medal?medal.name:"Finish")+" · "+raceTime(score);
+    c.result=(medalNames[c.rank] || "Finish")+" · "+raceTime(score);
     return;
   }
   c.result=(c.record?"New best · ":"Finish · ")+(drift?score+" m":raceTime(score));
@@ -108,7 +109,7 @@ function climbDisplay({ticks,best,result,record,metres,slide,rank,bestRank}) {
   const bestTime=record?"New best":best?"Best "+raceTime(best):"";
   const tune=car.engine.id;
   if (result) {
-    el("trial").dataset.medal=climbMedals[rank-1]?.name || "";
+    el("trial").dataset.medal=medalNames[rank];
     display("trial-cue",result);
     display("trial-best",clock+" − "+bonus+" · "+distance);
     const next=climbMedals[rank];
@@ -125,7 +126,7 @@ function climbDisplay({ticks,best,result,record,metres,slide,rank,bestRank}) {
     const earned=metres?"−"+bonus:"15 m minimum";
     display("trial-best",slide>=1?earned+" · "+Math.floor(slide)+" m pending":metres?earned:"15 m minimum · −1 s per 100 m");
     display("climb-target",ticks?"":climbTarget(tune,bestRank));
-    display("climb-info",ticks?"":bestTime+(bestRank?" · "+climbMedals[bestRank-1].name:""));
+    display("climb-info",ticks?"":bestTime+(bestRank?" · "+medalNames[bestRank]:""));
   }
 }
 

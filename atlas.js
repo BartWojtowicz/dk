@@ -119,8 +119,11 @@ function chooseTarget(target) {
   const selected=courses.find(c=>gate===c.start);
   el("board").hidden=!selected;
   if (selected) {
-    const times=readBoard(selected).map((r,i)=>(i+1)+" · "+raceTime(r.ticks));
-    display("board",stages[engines.indexOf(engine)].textContent+"   /   "+(times.join("     ") || "No times yet"));
+    const runs=readBoard(selected);
+    const medal=medalNames[bestRaceRank(selected,runs)];
+    const times=runs.map((r,i)=>(i+1)+" · "+raceTime(r.ticks));
+    const tune=stages[engines.indexOf(engine)].textContent;
+    display("board",tune+(medal?" · Best "+medal:"")+"   /   "+(times.join("     ") || "No times yet"));
   }
   for (const c of courses) el(c.id).setAttribute("aria-pressed",c===selected);
   for(const {button,site} of shortcuts) button.setAttribute("aria-pressed",site===gate?.site);

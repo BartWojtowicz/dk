@@ -86,6 +86,8 @@ At a rail the game separates motion along the rail from motion into it. The inwa
 
 During a sprint, press **R** off course to return to the last checkpoint or the start. Rivals return to the last checkpoint after 1.5 seconds off course. The race clock keeps running. To start over, pause and select **Restart race**.
 
+First place earns Gold, second earns Silver and third earns Bronze. After a lower finish, the results show the gap to the next medal. The map shows your highest medal for each race and tune, even if a faster run pushes it out of your top five.
+
 Kai Tak Sprint records splits at the runway exit and the exit from the Eastern Harbour Crossing. Central Rush records splits as you turn from Pedder Street onto Des Voeux Road Central and from Arsenal Street onto Hennessy Road. Only the timer appears below the mirror during the race. The result screen shows the sector with the largest time difference from your personal best. A negative time means you were faster. Place and time lock at the line. During the short coast press **Space** for standings, **Enter** for a retry or **Esc** for free roam.
 
 Recovery puts the car in the left lane and preserves the distance, longest drift and nitrous charge. Traffic cannot hit the car for two seconds after recovery.
