@@ -70,16 +70,18 @@ for(const road of city.roads.filter(r=>r.coast===3)) {
     throw Error("Tunnel cover does not follow the descent");
 }
 
-function pull(engine,kmh,boostTicks) {
+function pull(engine,kmh,boostTicks,ticks=120) {
   const {a,ux,uz,yaw}=eastern, speed=kmh/3.6;
   const c={...newCar(engine),x:a.x+350*ux,z:a.z+350*uz,heading:yaw,speed,nitro:1,spool:1,
     gear:1+engine.redline.filter(n=>speed>n).length};
-  for(let i=0;i<120;i++) drive(city,c,{gas:true,boost:i<boostTicks,turn:0});
+  for(let i=0;i<ticks;i++) drive(city,c,{gas:true,boost:i<boostTicks,turn:0});
   return c;
 }
 for(const engine of [stock,stage1,stage2]) {
   const gain=(pull(engine,140,120).speed-pull(engine,140,0).speed)*3.6;
-  if (gain<6 || gain>12) throw Error("Inconsistent nitrous thrust");
+  if (gain<9 || gain>14) throw Error("Inconsistent nitrous thrust");
+  const full=pull(engine,140,300,300);
+  if (full.nitro || full.s-pull(engine,140,0,300).s<9) throw Error("Full tank acceleration failed for "+engine.id);
 }
 const pulse=pull(stage2,70,1);
 if (Math.abs(pulse.nitro-0.92)>1e-6 || pulse.boosting || pull(stage2,320,120).nitro!==1) throw Error("Invalid nitrous use");

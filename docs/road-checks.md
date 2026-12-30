@@ -39,7 +39,13 @@ Removing link 124 at Kowloon Station changed the shortest path between its ends 
 
 A flat test compared manual and automatic boost on tarmac and gravel. It mirrored taps, full lock, catches, releases and linked turns at 60, 72, 80, 90 and 120 km/h. Across 100 sequences and 36,294 ticks, position, heading, yaw rate, speed, slip, drift distance, transfer, pitch and roll matched through the tick before the earlier automatic boost affected motion. The new reserve requires Shift.
 
-In paired 100 m exits, spending the earned charge cut the grip run from 2.808 to 2.775 s, the slide from 2.658 to 2.600 s and the linked slide from 2.467 to 2.400 s. Each pair began at its own exit speed. A straight and a full circle earned zero. One second of boost from 140 km/h gave an extra 9.9, 10.0 and 7.4 km/h in Stock, Stage 1 and Stage 2. At 320 km/h Stage 2 spent no charge.
+In the Eastern Harbour Crossing, each tune started at 140 km/h with full turbo pressure. The [city checks](../tests/city.js) compare full throttle with and without nitrous. At 320 km/h Stage 2 spent no charge.
+
+| Tune | Extra speed after 1 s | Lead after 2.5 s | Time over 300 m without boost | Time over 300 m with boost |
+| --- | ---: | ---: | ---: | ---: |
+| Stock | 12.7 km/h | 9.8 m | 6.800 s | 6.242 s |
+| Stage 1 | 13.0 km/h | 10.1 m | 5.517 s | 5.133 s |
+| Stage 2 | 9.9 km/h | 11.2 m | 5.208 s | 4.833 s |
 
 ## Presentation
 

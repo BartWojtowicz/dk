@@ -169,7 +169,7 @@ function drive(city, car, keys) {
   car.speed = hold ? 0 : car.speed+(force-hill)*step;
   car.speed -= Math.sign(car.speed)*Math.min(Math.abs(car.speed),drag*step);
   if (car.boosting) {
-    const push=Math.min(3.1,3*grip)*(1-angleSize);
+    const push=4*Math.min(1,grip)*(1-angleSize);
     const gain=Math.min(push*step,push*car.nitro*2.5,Math.max(0,limit-car.speed));
     car.speed+=gain;
     car.nitro=Math.max(0,car.nitro-gain/(push*2.5));
