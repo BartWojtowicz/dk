@@ -38,7 +38,7 @@ function routeLine() {
     const leg=sprintLeg(course,car);
     if (leg!==routeStart) {
       routeStart=leg;
-      plotPath([car,...course.roads.slice(leg,-1).map(road=>road.b),course.finish]);
+      plotPath([car,...course.legs.slice(leg,-1).map(section=>section.b),course.finish]);
     }
     return;
   }

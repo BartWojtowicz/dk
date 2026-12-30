@@ -65,7 +65,7 @@
   check(!el("join").hidden,"Sprint entrance");
   keys.add("KeyW");
   el("join").click();
-  check(race && gate===course.finish && route.at(-1)===gate && routeTail>3500,"Full sprint route");
+  check(race && gate===course.finish && route.at(-1)===gate && routeTail>10900,"Full sprint route");
   check(keys.has("KeyW"),"Hold throttle through countdown");
   const firstRace=race;
   pause();

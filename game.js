@@ -47,7 +47,7 @@ function raceDisplay() {
   const lost=offCourse(course,car);
   const leg=course.legs[sprintLeg(course,car)];
   const {road,bend,entry}=leg;
-  const gap=road.length-car.along;
+  const gap=leg.dir>0?road.length-car.along:car.along;
   race.turn=!lost && car.road===road && Math.abs(bend)>0.1 && gap<310 ? leg : null;
   let cue, brake=false;
   if (lost) cue="Off course · R to recover";
@@ -117,7 +117,7 @@ function showFinish() {
     const time=driver.finish?raceTime(driver.finish):Math.ceil(sprintRemaining(course,driver))+" m left";
     addTime(standings,(i+1)+" · "+name,time,driver===car);
   }
-  const key="dustline.kaiTakRunway."+engine.id;
+  const key="dustline.kaiTakHarbour."+engine.id;
   const best=JSON.parse(localStorage.getItem(key) || "[]");
   const current={ticks:car.finish,place};
   const delta=best.length?car.finish-best[0].ticks:0;

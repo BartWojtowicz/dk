@@ -1,23 +1,36 @@
 "use strict";
 
 function kaiTak(city) {
-  const roads=[105,106,107,108,109,110,111,112,113,114,115,116].map(id=>
-    city.roads.find(r=>r.a.id===id && r.b.id===id+1));
-  const start=roadPoint(roads[0],118,"Kai Tak Sprint");
-  const gates=roads.slice(1,-1).map(road=>roadPoint(road,road.a.trim+30));
-  const finish=roadPoint(roads.at(-1),roads.at(-1).length-110,"Finish");
-  gates.push(finish);
-  let remaining=finish.s;
-  // Target speeds in m/s at the end of each road.
-  const speeds=[48,76,80,79,90,90,39,39,43,90,78,90];
-  const legs=[];
-  for(let i=roads.length-1;i>=0;i--) {
-    const road=roads[i], next=roads[i+1];
-    const bend=next?wrapAngle(next.yaw-road.yaw):0;
-    legs[i]={road,bend,entry:speeds[i],remaining};
-    if (i) remaining+=roads[i-1].length;
+  // Each pair gives the next junction and the target entry speed in m/s.
+  const route=[
+    [106,48],[107,76],[108,80],[109,79],[110,90],[111,90],[112,39],[113,39],
+    [114,43],[115,90],[116,78],[117,31],[108,84],[251,57],[252,72],[253,90],
+    [254,76],[255,76],[250,49],[122,38],[121,70],[120,78],[119,85],[118,90],
+    [65,90],[5,90],[4,84],[3,86],[2,78],[1,84],[0,90]
+  ];
+  let a=city.nodes[105];
+  const legs=route.map(([id,entry])=>{
+    const b=city.nodes[id], road=a.roads.find(r=>otherEnd(r,a)===b);
+    const dir=road.a===a?1:-1;
+    const leg={road,a,b,dir,entry,ux:dir*road.ux,uz:dir*road.uz,yaw:road.yaw+(dir<0?Math.PI:0)};
+    a=b;
+    return leg;
+  });
+  const start=roadPoint(legs[0].road,118,"Kai Tak Sprint");
+  const runout=100;
+  const gates=legs.slice(1).map(({road,a,dir},i)=>{
+    const last=i===legs.length-2;
+    const s=last?road.length-runout:a.trim+30;
+    return {...roadPoint(road,dir>0?s:road.length-s,last?"Finish":road.name),dir};
+  });
+  let remaining=-runout;
+  for(let i=legs.length-1;i>=0;i--) {
+    const leg=legs[i], next=legs[i+1];
+    leg.bend=next?wrapAngle(next.yaw-leg.yaw):0;
+    remaining+=leg.road.length;
+    leg.remaining=remaining;
   }
-  return {roads,start,gates,legs,finish};
+  return {legs,start,gates,finish:gates.at(-1)};
 }
 
 function sprintLeg(course,car) {
@@ -26,25 +39,25 @@ function sprintLeg(course,car) {
 
 function sprintRemaining(course,car) {
   if (car.finish) return 0;
-  const {road,remaining}=course.legs[sprintLeg(course,car)];
-  return remaining-(car.x-road.a.x)*road.ux-(car.z-road.a.z)*road.uz;
+  const {a,ux,uz,remaining}=course.legs[sprintLeg(course,car)];
+  return remaining-(car.x-a.x)*ux-(car.z-a.z)*uz;
 }
 
 function offCourse(course,car) {
   const gate=course.gates[car.next];
-  if (car.deck || car.road===gate.road && car.along>gate.s) return true;
-  if (distance(car,gate.road.a)<25) return false;
-  const leg=course.roads.indexOf(car.road);
-  return leg<car.next || leg>car.next+1 ||
-    Math.cos(car.heading-car.slip-car.road.yaw)<-0.25;
+  if (car.deck || car.road===gate.road && (car.along-gate.s)*gate.dir>0) return true;
+  const junction=course.legs[car.next].b;
+  if (distance(car,junction)<Math.max(25,junction.trim)) return false;
+  const leg=course.legs[sprintLeg(course,car)];
+  return leg.road!==car.road || Math.cos(car.heading-car.slip-leg.yaw)<-0.25;
 }
 
 function recoverSprint(course,car) {
-  if (offCourse(course,car)) {
+  if (offCourse(course,car) || car.road!==course.legs[sprintLeg(course,car)].road) {
     const point=car.next?course.gates[car.next-1]:course.start;
     Object.assign(car,{road:point.road,along:point.s,deck:null});
   }
-  car.heading=car.road.yaw;
+  car.heading=course.legs[sprintLeg(course,car)].yaw;
   recoverCity(car);
 }
 
@@ -59,8 +72,10 @@ function startSprint(course,engine,traffic) {
   const player=gridCar(course,engine,-1.7,0);
   const rivals=[1.7,-4.7,4.7].map((offset,i)=>({
     ...gridCar(course,engine,offset,i===0?0:7),rival:true,model:i,braking:false,yaw:course.start.road.yaw,
-    leg:0,offTime:0,grid:offset,line:[1.5,-1.5,0][i],boostDelay:i*2,cornerBias:[0,4,-2][i],
-    preview:[1.18-i*0.03,0.76,1.05,i===1?1.05:1.18]
+    leg:0,offTime:0,grid:offset,line:[1.5,-1.5,0][i],boostDelay:i*2,cornerSpeeds:[51-i,67-i,71-i],
+    // Look ahead in seconds. Stagger turn-in to leave space for other cars.
+    preview:[1.18-i*0.03,[0.76,0.64,0.56][i],1.05,i===1?1.05:1.18,
+      1.05,1.05,1.12-0.06*i,1.1,1.04,1.05,0.68,1.45]
   }));
   return {player,rivals,traffic,cars:traffic.cars.concat(rivals),ticks:-360};
 }
@@ -70,20 +85,24 @@ function rivalInput(course,bot) {
   // Hold the grid lane until the rear row clears a slow starter.
   let line=mix(bot.grid,bot.line,clamp((bot.s-18)/42,0,1));
   // Take different paths past the junction queue, then pass between the runway lanes.
+  if (leg===2 && bot.model===1) line=1.5;
   if (leg===3) line=bot.model===1?0:4;
-  if (leg>3) line=0;
-  const road=course.roads[leg], next=course.roads[leg+1];
-  const gap=(road.b.x-bot.x)*road.ux+(road.b.z-bot.z)*road.uz;
-  if (next && gap<=0) bot.leg++;
-  const look=10+speed*(leg<4?bot.preview[leg]:1.05);
+  if (leg>3) line=leg===10?1.5:0;
+  const current=course.legs[leg], next=course.legs[leg+1];
+  const dx=current.b.x-bot.x, dz=current.b.z-bot.z;
+  const gap=dx*current.ux+dz*current.uz;
+  // A tight turn can leave the car short of the incoming road's end plane.
+  if (next && (gap<=0 || Math.abs(current.bend)>Math.PI/2 && gap<25 && dx*next.ux+dz*next.uz<=-10)) bot.leg++;
+  const look=10+speed*(leg<12?bot.preview[leg]:1.05);
   const out=next && gap<look;
-  const target=out?next:road;
-  const aim=roadPoint(target,out?look-gap:road.length-gap+look);
-  const angle=Math.atan2(aim.x+target.uz*line-bot.x,aim.z-target.ux*line-bot.z);
+  const target=out?next:current;
+  const reach=look-gap;
+  const angle=Math.atan2(dx+target.ux*reach+target.uz*line,dz+target.uz*reach-target.ux*line);
   const error=wrapAngle(angle-bot.heading+bot.slip)-0.1*bot.yawRate;
   const turn=clamp(error*16,-1,1);
-  const entry=course.legs[leg].entry+(leg>=6 && leg<=8?bot.cornerBias:0);
-  const brake=leg>=3 && speed**2>entry**2+30*Math.max(0,gap-look);
+  const entry=leg>=6 && leg<=8?bot.cornerSpeeds[leg-6]:current.entry;
+  // On the return route, steer into the bend before reaching the target speed.
+  const brake=leg>=3 && speed**2>entry**2+30*Math.max(0,gap-(leg>=6?34:look));
   return {turn,gas:!brake,brake,boost:bot.time>bot.boostDelay};
 }
 
@@ -91,7 +110,7 @@ function raceStep(city,course,driver,input,ticks) {
   const before=driver.along, road=driver.road;
   drive(city,driver,input);
   const gate=course.gates[driver.next];
-  if (road!==gate.road || before>=gate.s || driver.road!==road || driver.deck || driver.along<gate.s) return;
+  if (road!==gate.road || (before-gate.s)*gate.dir>=0 || driver.road!==road || driver.deck || (driver.along-gate.s)*gate.dir<0) return;
   if (++driver.next===course.gates.length) driver.finish=ticks;
 }
 

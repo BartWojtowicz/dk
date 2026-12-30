@@ -296,7 +296,7 @@ function createScene(canvas,city) {
       }
     }
     if (flow.turn) {
-      const {b,ux,uz,yaw}=flow.turn.road;
+      const {b,ux,uz,yaw}=flow.turn;
       gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(flow.turn.bend<0?Math.PI:0),0,0],.95,.001,true);
     }
     const marker=flow.marker;
