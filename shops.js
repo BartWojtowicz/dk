@@ -67,7 +67,17 @@ function shopDisplay(mesh,face,left,trade,closed) {
     panel(2.84,0.56,0.51,0.12,0xb29c74,0.04);
     return;
   }
-  if (trade==="garage" || trade==="tyres") {
+  if (trade==="repair") {
+    panel(0,0,6.18,3.1,0x163439);
+    panel(0.3,1.06,5.55,0.16,0xefaf60,0.06);
+    panel(0.5,2.38,4.9,0.12,0xfff9cd,0.09);
+    for(const x of [0.6,2.4,4.2]) {
+      panel(x,1.22,1.16,0.74,0x0d1521,0.07);
+      panel(x+0.08,1.32,0.79,0.5,0x67e6cb,0.09);
+      panel(x+0.94,1.6,0.12,0.12,0xff7638,0.09);
+    }
+    for(let i=0;i<4;i++) panel(0,2.58+i*0.13,6.18,0.11,0x728388,0.12);
+  } else if (trade==="garage" || trade==="tyres") {
     panel(0,0,6.18,3.1,0x101419);
     for(const x of [0.23,4.85]) {
       panel(x,0.1,0.37,2.88,0x266580,0.05);

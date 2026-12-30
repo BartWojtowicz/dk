@@ -29,9 +29,36 @@ let car, flow, state, frameId, lastFrame, lastInput, accumulator, closeView;
 const course=kaiTak(city), finish=el("finish");
 const rivalNames=["Mei","Kai","Jun"];
 let race;
+const splitNames=["Runway exit","Harbour crossing","Lung Wo Road"];
+const boardKey=()=>"dustline.kaiTakHarbour."+engine.id;
+const readBoard=()=>JSON.parse(localStorage.getItem(boardKey()) || "[]");
+const seconds=ticks=>(ticks>0?"+":"")+(ticks*step).toFixed(3)+" s";
+
+function sprintCue() {
+  const leg=course.legs[car.next];
+  const gap=(leg.b.x-car.x)*leg.ux+(leg.b.z-car.z)*leg.uz;
+  const lost=offCourse(course,car);
+  race.exit=null;
+  race.turn=!lost && Math.abs(leg.bend)>0.1 && gap<310 ? leg : null;
+  if (lost) return "Off course · R to checkpoint";
+  if (race.turn) {
+    const turn=leg.bend>0?"Right":"Left";
+    if (car.road!==leg.road || gap<=0) {
+      race.exit=course.legs[car.next+1];
+      return "Exit "+turn.toLowerCase();
+    }
+    // Predict speed after a second on the throttle. A small excess needs only a lift.
+    const gas=keys.has("KeyW") || keys.has("ArrowUp");
+    const predicted=Math.min(car.engine.redline[4],car.speed+(gas?8:0));
+    const brake=car.speed>leg.entry+2 && gap<10+car.speed*1.35+(car.speed**2-leg.entry**2)/28;
+    const lift=predicted>leg.entry && gap<12+predicted*1.6+(predicted**2-leg.entry**2)/28;
+    return (brake?"Brake · ":lift?"Lift · ":"")+turn+" · "+Math.round(gap)+" m";
+  }
+  return "";
+}
 
 function raceDisplay() {
-  el("join").hidden=!!race || !!car.deck || car.road!==course.start.road || distance(car,course.start)>12;
+  el("join").hidden=!!race || !!challenge || !atSprint();
   if (!race) return;
   const {ticks}=race;
   const order=sprintOrder(course,race), rank=order.indexOf(car);
@@ -42,27 +69,22 @@ function raceDisplay() {
   if (count!==race.count) {
     race.count=count;
     display("countdown",count || "GO");
-    sound.beep(count?490:980,0.28);
+    sound.beep(count?490:980,count?0.48:0.73);
   }
-  const lost=offCourse(course,car);
-  const leg=course.legs[sprintLeg(course,car)];
-  const {road,bend,entry}=leg;
-  const gap=leg.dir>0?road.length-car.along:car.along;
-  race.turn=!lost && car.road===road && Math.abs(bend)>0.1 && gap<310 ? leg : null;
-  let cue, brake=false;
-  if (lost) cue="Off course · R to recover";
-  else if (race.turn) {
-    // Allow time to react before the braking point.
-    brake=car.speed>entry && gap<10+car.speed*1.35+(car.speed**2-entry**2)/28;
-    cue=(brake?"Brake · ":"")+(bend>0?"Right":"Left")+" · "+Math.round(gap)+" m";
-  } else {
+  const index=race.splits.length-1, split=race.splits[index];
+  const showSplit=index>=0 && ticks-split<360;
+  el("split").hidden=!showSplit;
+  if (showSplit) display("split",splitNames[index]+" · "+(race.reference?
+    seconds(split-race.reference[index]):raceTime(split)));
+  let cue=sprintCue();
+  if (!cue) {
     const rival=order[rank?rank-1:1];
     const remaining=sprintRemaining(course,car);
     const delta=Math.round(Math.abs(remaining-sprintRemaining(course,rival)));
     cue=rival.finish || remaining<200?"Finish · "+Math.round(remaining)+" m":
       delta+" m "+(rank?"behind ":"ahead of ")+rivalNames[rival.model];
   }
-  el("turn").classList.toggle("warning",lost || brake);
+  el("turn").classList.toggle("warning",cue.startsWith("Brake") || cue.startsWith("Off"));
   display("turn",cue);
 }
 
@@ -81,6 +103,7 @@ function joinRace() {
   for(const key of keys) if (key!=="KeyW" && key!=="ArrowUp") keys.delete(key);
   saveLog();
   setRace(startSprint(course,engine,race?race.traffic:flow));
+  race.reference=readBoard()[0]?.splits;
   flow=race;
   navigate(course.finish);
   car=Object.assign(race.player,{showTime:car.showTime,s:car.s,longest:car.longest});
@@ -102,9 +125,11 @@ function addTime(list,label,time,highlight) {
 }
 
 function showFinish() {
-  state="finished";
+  accumulator=0;
+  state="coast";
   keys.clear();
-  sound.stop();
+  race.turn=null;
+  race.exit=null;
   saveLog();
   const order=sprintOrder(course,race);
   const place=order.indexOf(car)+1;
@@ -117,21 +142,43 @@ function showFinish() {
     const time=driver.finish?raceTime(driver.finish):Math.ceil(sprintRemaining(course,driver))+" m left";
     addTime(standings,(i+1)+" · "+name,time,driver===car);
   }
-  const key="dustline.kaiTakHarbour."+engine.id;
-  const best=JSON.parse(localStorage.getItem(key) || "[]");
-  const current={ticks:car.finish,place};
+  const best=readBoard();
+  const current={ticks:car.finish,place,splits:race.splits};
+  let segment="";
+  if (race.reference) {
+    const previous=[0,...race.reference,best[0].ticks], now=[0,...race.splits,car.finish];
+    const differences=splitNames.map((name,i)=>now[i+1]-now[i]-(previous[i+1]-previous[i]));
+    const largest=differences.reduce((x,y)=>Math.abs(x)>Math.abs(y)?x:y);
+    segment=splitNames[differences.indexOf(largest)]+" sector · "+seconds(largest);
+  }
+  display("sector",segment);
   const delta=best.length?car.finish-best[0].ticks:0;
   display("comparison",!best.length?"First finish":delta===0?"Matched personal best":
     (delta<0?"New personal best · ":"Behind personal best · ")+(Math.abs(delta)*step).toFixed(3)+" s");
   best.push(current);
   best.sort((a,b)=>a.ticks-b.ticks);
   best.splice(5);
-  localStorage.setItem(key,JSON.stringify(best));
+  localStorage.setItem(boardKey(),JSON.stringify(best));
   display("personal","Your top 5 · "+stages[engines.indexOf(engine)].textContent);
   el("times").replaceChildren();
   for(const [i,run] of best.entries()) {
     addTime(el("times"),(i+1)+" · Place "+run.place,raceTime(run.ticks),run===current);
   }
+  display("countdown",el("outcome").textContent);
+  el("countdown").classList.add("crossed");
+  el("countdown").hidden=false;
+  document.body.classList.add("clean");
+  el("hud").hidden=closeView!==2;
+  run();
+}
+
+function endCoast() {
+  cancelAnimationFrame(frameId);
+  state="finished";
+  document.body.classList.toggle("clean",cleanView);
+  el("countdown").hidden=true;
+  el("countdown").classList.remove("crossed");
+  sound.stop();
   finish.showModal();
 }
 
@@ -145,14 +192,16 @@ function leaveRace() {
   resume();
 }
 
+el("quit-challenge").onclick=leaveChallenge;
 el("join").onclick=el("restart").onclick=el("retry").onclick=joinRace;
 el("quit-race").onclick=el("roam").onclick=leaveRace;
 finish.oncancel=leaveRace;
 
 function draw(dt=0,braking=false) {
-  flow.marker=state==="menu"?null:race?course.finish:course.start;
+  flow.marker=state==="menu"?null:race?course.finish:challenge?gate:course.start;
+  flow.finishLine=!!race || !!challenge;
   scene.render(car,state==="menu",closeView,braking,dt,flow,keys.has("KeyB"),keys.has("KeyL"));
-  if (closeView===2 && !cleanView && !keys.has("KeyB")) {
+  if (closeView===2 && !keys.has("KeyB")) {
     el("hud").style.setProperty("--dial",car.dialX+"vh, "+car.dialY+"vh");
     el("speed-needle").setAttribute("transform","rotate("+(Math.abs(car.speed)*3.6*260/320-130)+")");
     display("trip-km",(car.s/1000).toFixed(1));
@@ -204,6 +253,7 @@ function tune(index) {
 }
 
 function garage() {
+  clearChallenge();
   setRace(null);
   state = "menu";
   document.activeElement.blur();
@@ -250,7 +300,9 @@ function start() {
   topSpeed = accumulator = 0;
   document.body.classList.add("driving");
   el("menu").hidden = true;
-  el("hud").hidden = cleanView;
+  cleanView=false;
+  document.body.classList.remove("clean");
+  el("hud").hidden=false;
   canvas.focus();
   instruments(false);
   draw();
@@ -288,6 +340,12 @@ function display(id,value) {
   if (node.textContent!==String(value)) node.textContent = value;
 }
 
+function updateDials(revs) {
+  display("gear",car.speed<0?"R":car.gear);
+  display("speed",Math.round(Math.abs(car.speed)*3.6));
+  el("needle").setAttribute("transform","rotate("+(revs*208-130)+")");
+}
+
 function instruments(gas) {
   const v = Math.abs(car.speed)*3.6;
   const gear = car.gear;
@@ -297,16 +355,15 @@ function instruments(gas) {
   const rolling = Math.abs(car.speed)/car.engine.redline[gear-1];
   const spinning = rolling+car.burnout*(0.95+0.035*Math.sin(car.time*35));
   const revs = clamp(Math.max(spinning,launch+(1-launch)*rolling+wheelspin),0.13,1);
-  sound.update(car,flow.cars,revs,gas);
-  if (!race) checkPin();
+  sound.update(car,flow.cars,revs,gas,race && race.ticks>=0 && race.ticks<30);
+  if (challenge) challengeDisplay();
+  else if (!race) checkPin();
   raceDisplay();
-  if (cleanView) return;
+  el("hud").hidden=cleanView && closeView!==2;
   el("hud").classList.toggle("cockpit",closeView===2);
   el("hud").classList.toggle("rear",closeView===2 && keys.has("KeyB"));
   cityHud();
-  display("gear",car.speed<0?"R":gear);
-  display("speed",Math.round(v));
-  el("needle").setAttribute("transform","rotate("+(revs*208-130)+")");
+  updateDials(revs);
   el("charge").style.transform = "scaleX("+car.nitro+")";
   el("pending").style.width=Math.min(1,car.nitro+car.pending)*100+"%";
   el("hud").classList.toggle("blocked",car.blocked);
@@ -317,16 +374,23 @@ function instruments(gas) {
   feedback.classList.toggle("sliding",car.drift>1);
   if (car.drift>1) feedback.style.setProperty("--slip",clamp(-car.slip/(Math.PI/2),-1,1));
   feedback.classList.toggle("ready",car.pending>0 || car.banked>0);
+  const slide=car.driftResult;
+  if (slide && !slide.played && slide.gain>0) {
+    sound.beep(620,0.22,1040);
+    slide.played=true;
+  }
   display("action",car.time<car.ghostUntil?"Recovered":
     car.burnout>0.15 && !v?"Burnout · Release brake":
     car.drift>1?"Drift "+Math.floor(car.drift)+" m · "+Math.round(angle*180/Math.PI)+"°":
+    slide && slide.until>car.time?slide.metres+" m · "+(slide.gain>0?
+      "+"+Math.round(slide.gain*100)+"% N₂O":slide.reason):
     car.banked?(car.pass?"Clean pass":"Clean exit")+" · +N₂O":"");
   updateMap();
 }
 
 // Apply the old input up to each key change so brief taps between frames count.
 function simulate(now) {
-  accumulator += clamp((now-lastInput)/1000,0,0.1);
+  accumulator += clamp((now-lastInput)/1000,0,0.25);
   lastInput = now;
   const down = (key,arrow) => keys.has("Key"+key) || keys.has("Arrow"+arrow);
   const input = {
@@ -334,7 +398,7 @@ function simulate(now) {
     boost:keys.has("ShiftLeft") || keys.has("ShiftRight"),
     gas:down("W","Up"), brake:down("S","Down"), hand:keys.has("Space")
   };
-  while (accumulator>=step) {
+  while (accumulator>=step && !challenge?.result) {
     accumulator -= step;
     if (race) {
       if (car.finish) break;
@@ -342,6 +406,7 @@ function simulate(now) {
     } else {
       drive(city,car,input);
       advanceTraffic(flow,car);
+      if (challenge) challengeStep();
     }
     topSpeed=Math.max(topSpeed,Math.round(car.speed*3.6));
     logDrive();
@@ -351,9 +416,33 @@ function simulate(now) {
 
 function frame() {
   const now = performance.now();
-  const dt = Math.min(0.1,(now-lastFrame)/1000);
+  const dt = Math.min(0.25,(now-lastFrame)/1000);
   lastFrame = now;
+  if (state==="coast") {
+    accumulator+=dt;
+    while(accumulator>=step && race.ticks-car.finish<90) {
+      advanceSprint(city,course,race,{turn:0,brake:true});
+      accumulator-=step;
+    }
+    car.showTime+=dt;
+    const revs=clamp(Math.abs(car.speed)/car.engine.redline[car.gear-1],0.13,1);
+    sound.update(car,race.cars,revs,false);
+    if (closeView===2) updateDials(revs);
+    draw(dt,true);
+    if (race.ticks-car.finish>=90) return endCoast();
+    frameId=requestAnimationFrame(frame);
+    return;
+  }
   const input = simulate(now);
+  if (challenge?.result) {
+    accumulator=0;
+    keys.clear();
+    instruments(false);
+    saveLog();
+    sound.stop();
+    draw(dt);
+    return;
+  }
   car.showTime+=dt;
   if (race && car.finish) {
     draw(dt);
@@ -431,6 +520,15 @@ atlas.oncancel = event=>{
 window.addEventListener("keydown",event=>{
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const code = event.code;
+  if (state==="coast") {
+    event.preventDefault();
+    if (!event.repeat && ["Enter","Escape","Space"].includes(code)) {
+      endCoast();
+      if (code==="Enter") joinRace();
+      if (code==="Escape") leaveRace();
+    }
+    return;
+  }
   if (finish.open) return;
   if (atlas.open) {
     if (code==="Escape") return;
@@ -469,7 +567,7 @@ window.addEventListener("keydown",event=>{
   if (code==="KeyV" && state!=="menu") {
     cleanView=!cleanView;
     document.body.classList.toggle("clean",cleanView);
-    el("hud").hidden=cleanView;
+    el("hud").hidden=cleanView && closeView!==2;
   }
   if (result.open) {
     if (code==="KeyH") return showControls();
@@ -501,13 +599,14 @@ window.addEventListener("keydown",event=>{
   }
   if (code==="Tab") {
     event.preventDefault();
-    if (!race) openMap();
+    if (!race && !challenge) openMap();
     return;
   }
   if (code==="Enter" && !el("join").hidden) return joinRace();
   simulate(performance.now());
   keys.add(code);
   if (code==="KeyC") closeView = (closeView+1)%3;
+  if (code==="KeyR" && challenge) return beginChallenge(challenge.event);
   if (code==="KeyR" && (!race || race.ticks>0)) {
     if (race) recoverSprint(course,car);
     else recoverCity(car);
@@ -516,11 +615,15 @@ window.addEventListener("keydown",event=>{
 });
 window.addEventListener("keyup",event=>{
   if (keys.has(event.code)) {
-    simulate(performance.now());
+    if (state==="running") simulate(performance.now());
     keys.delete(event.code);
   }
 });
-window.addEventListener("blur",()=>{if (state==="running") pause()});
+window.addEventListener("blur",()=>{
+  keys.clear();
+  if (state==="running") pause();
+  if (state==="coast") endCoast();
+});
 window.addEventListener("pagehide",saveLog);
 window.addEventListener("resize",resize);
 resize();

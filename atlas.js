@@ -116,6 +116,11 @@ function chooseTarget(target) {
   const path=route.length?"M"+route.map(atlasPoint).join("L"):"";
   for(const id of ["route","route-shadow"]) el(id).setAttribute("d",path);
   display("trip",tripText());
+  el("board").hidden=gate!==course.start;
+  if (gate===course.start) {
+    const times=readBoard().map((r,i)=>(i+1)+" · "+raceTime(r.ticks));
+    display("board",stages[engines.indexOf(engine)].textContent+"   /   "+(times.join("     ") || "No times yet"));
+  }
   el("find-race").setAttribute("aria-pressed",gate===course.start);
   for(const {button,site} of shortcuts) button.setAttribute("aria-pressed",site===gate?.site);
   showMap();
@@ -151,6 +156,8 @@ function mapEvents() {
     el("cursor").style.display="";
     showMap();
   };
+  el("practice").onclick=()=>beginChallenge(practice);
+  el("descent").onclick=()=>beginChallenge(downhill);
   el("find-race").onclick=()=>chooseTarget(course.start);
   el("clear-route").onclick=()=>chooseTarget(null);
   el("itinerary").onclick=event=>{
@@ -271,7 +278,7 @@ function showMap() {
 
 function openMap() {
   cancelAnimationFrame(frameId);
-  keys.clear();
+  // Keep held drive keys. Map keydowns never enter the driving key set.
   sound.stop();
   saveLog();
   state="map";
@@ -293,6 +300,8 @@ function mapKey(code) {
   if (code==="Tab" || code==="Enter") return resume();
   if (code==="KeyX") return chooseTarget(null);
   if (code==="Space") return chooseTarget(aim);
+  if (code==="Digit6") return beginChallenge(practice);
+  if (code==="Digit7") return beginChallenge(downhill);
   if (code==="Digit5") return el("find-race").click();
   if (code.startsWith("Digit")) return shortcuts[Number(code.at(-1))-1]?.button.click();
   if (code==="KeyG") zoomed=(zoomed+1)%zoomWidths.length;

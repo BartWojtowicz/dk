@@ -138,7 +138,11 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     const depth=well || pickup || gate?6:stairsBay || quay?14:recess?15:court?10:loadingBay?5:pier || serviceDoor?3:0;
     const height = quarry && estate ? (street==="King’s Road"?47:24)+Math.floor(rand()*10)*3 : estate ? 36+rand()*43 : tenement ? 13+rand()*8 : market ? 14+rand()*18 : 16+rand()**2*53;
     const stairs=city==="Sai Ying Pun" && road.a.y!==road.b.y;
-    const offset = wall+0.38+(stairs?1:0)+depth+(quarry && !arcade?rand()*2.2:rand()*(market || tenement?1.52:0.76));
+    const kitchen=city==="Kowloon City" && (street==="Sa Po Road" && near<45 ||
+      street==="Prince Edward Road" && (road.a.id===97?far<46:near<30));
+    // Keep counters and stools behind the collision boundary.
+    const setback=kitchen?3.9:night || electronics?3.1:street==="Tung Choi Street"?1.8:0;
+    const offset = wall+Math.max(setback,0.38+(stairs?1:0)+depth+(quarry && !arcade?rand()*2.2:rand()*(market || tenement?1.52:0.76)));
     const face = (d,h,inset=0)=>point(s+d*width/13,side*(offset+inset),h);
     const threshold=wall-offset;
     paving(mesh,face(0,kerb,threshold),face(13,kerb,threshold),face(13,kerb,1.6),face(0,kerb,1.6),0x554e46);
@@ -243,9 +247,8 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     const shop=businessName(side);
     const lobby=!market && service===2 && !factory && !serviceDoor;
     const loading=!market && service===3 && !tenement || serviceDoor;
-    const kitchen=city==="Kowloon City" && (street==="Sa Po Road" && near<45 ||
-      street==="Prince Edward Road" && (road.a.id===97?far<46:near<30));
     const strong=night || electronics || city==="Mong Kok";
+    const repair=electronics && side===1 && near>32 && near<64;
     let bladeShop;
     for(let j=0;j<2;j++) {
       const x=0.16+j*6.32;
@@ -272,6 +275,11 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
       const workshop=name==="garage" || name==="tyres";
       const closed=factory || recess || j && loading || (["printing","lamps","cloth","buttons","trade","rice","tailor"].includes(name) && pick()<0.53);
       if (!closed) windows(mesh,face(x,0.2,-0.23),face(x+6.2,0.2,-0.23),2.86,Math.round(width/4),1,light,350);
+      if (repair && !j) {
+        shopDisplay(mesh,face,x,"repair",false);
+        bladeShop="repair";
+        continue;
+      }
       shopDisplay(mesh,face,x,name,closed);
       if (closed || j && !strong && !workshop && pick()<0.47) continue;
       if (!bladeShop) bladeShop=name;
@@ -401,8 +409,8 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     }
     const density=city==="Mong Kok" && street!=="Tung Choi Street" ? (Math.min(near,far)<23?0:Math.floor(near/48)%2?0.85:0.19) :
       city==="Sham Shui Po" && !electronics ? 0.19 : strong?0.68:market?0.57:estate?0.25:0.43;
-    if (bladeShop && pick()<density) {
-      const blade=rand()<(city==="Mong Kok"?0.3:0.63);
+    if (bladeShop && (pick()<density || repair)) {
+      const blade=rand()<(city==="Mong Kok"?0.3:0.63) || repair;
       const size=1.72+rand()*1.14;
       const reach=blade?size:Math.min(wall-2.62,size*(2.3+rand()));
       const height=blade?size*3.48:size;

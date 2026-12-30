@@ -2,7 +2,7 @@
 
 [Surfd’s credits](https://surfd.net/credits.html) describe an independent movement model checked against recorded runs and native game tests. They also list Three.js and explain how the team converted maps. [Surfd’s settings](https://surfd.net/) show a 66 Hz simulation and an option to smooth the camera between ticks.
 
-Drift King uses a 120 Hz simulation. It advances the car before each change of key state so a short press between two frames can affect the car. The game loads detailed street geometry within 290 metres of the car. It keeps those WebGL buffers until the car moves more than 600 metres away.
+Drift King uses a 120 Hz simulation. It advances the car before each change of key state so a short press between two frames can affect the car. A frame can advance up to 250 ms of simulation. This keeps the clock in step at five frames per second and limits catch-up after a stall. The car, traffic and race timer use the same steps. The game loads detailed street geometry within 290 metres of the car. It keeps those WebGL buffers until the car moves more than 600 metres away.
 
 ## Streets and navigation
 
@@ -34,13 +34,13 @@ The [harbour show](../festival.js) uses six fixed barges between the two quays. 
 
 Each pattern reuses one mesh. The flowers and rings open along the harbour axis so the design reads from either bank. The vertex shader applies drag and gravity to the sparks. Before each frame the show selects the strongest nearby flash. This lights the water and nearby façades in the same frame as the burst. Smoke catches the colour of its shell. Reflections follow the bearings of the towers across the harbour. The ferries leave two streaks of foam that fade as they slow down. The sound delay increases with distance from the burst.
 
-The show lasts 23 minutes. It changes the order and timing of volleys on later cycles. The show runs throughout the drive. The clock stops when the game pauses.
+The show lasts 23 minutes. It changes the order and timing of volleys on later cycles. The show runs throughout the drive. The clock stops when the game pauses. Drive through a green gate to either harbour promenade. Slow to walking speed and hold **L** to look towards the barges.
 
 [Art director Habib Zargarpour](https://www.cgw.com/Publications/CGW/2004/Volume-27-Issue-9-September-2004-/Like-in-the-Movies.aspx) describes how the Underground team used pools of light, wet roads and camera motion to make a dark course easy to read at speed. Drift King stretches the lamp halos as they pass the camera. The asphalt shader projects broken reflections from shops, lamps and tail lights. A circular buffer records the path of the rear tyres during a slide. The headlights and the light under the car turn with the body. The paint and windows use separate highlights that move as the car passes each lamp. The chase view draws a short trail of mist behind the rear tyres during a slide. The camera follows the path through a slide. The chase and close views lower and widen as speed increases.
 
 The [vehicle models](../car.js) share a cabin profile with separate dimensions for each body style. The Kestrel uses separate wheel and brake light meshes. Traffic uses four car models, two buses and two versions of the tram with different destination boards. Within 48 metres of the player, a soft shadow anchors each traffic car to the road.
 
-[Sound director Charles Deenen](https://designingsound.org/2010/02/23/charles-deenen-special-need-for-speed-exclusive-interview/) describes how his team combined the sound of individual car parts. Drift King uses separate engine, tyre, wind and turbo sounds. The engine level controls the exhaust, intake, turbo and engine echo. The music uses a separate volume control. The closest vehicle moves across the stereo field. Its pitch changes with relative speed. A short filtered echo builds up as the car enters a tunnel. The exhaust flashes on shifts and under boost.
+[Sound director Charles Deenen](https://designingsound.org/2010/02/23/charles-deenen-special-need-for-speed-exclusive-interview/) describes how his team combined the sound of individual car parts. Drift King uses separate engine, tyre, wind and turbo sounds. The engine level controls the exhaust, intake, turbo and engine echo. The music uses a separate volume control. On gravel the tyre noise changes with speed and distance. Each rival has a separate engine and stereo position. The nearest ordinary vehicle moves across the stereo field. Its pitch changes with relative speed. A short filtered echo builds up as the car enters a tunnel. The exhaust flashes on shifts and under boost.
 
 The [R32 instrument cluster](https://www.gtrusablog.com/2019/09/1989-1994-nissan-skyline-instrument-or.html) inspired the black dial and the 10,000 rpm scale. The orange needle uses the same rev estimate as the engine sound. The red band starts at 8,000 rpm. The digital inset keeps speed and gear visible during a slide. The [cockpit](night/cockpit.jpg) pairs the tachometer with a 320 km/h speedometer. Its trip counter shows kilometres since the car left the garage. An amber turbo gauge sits to the left. The scale from 0 to 1 shows the fraction of available turbo thrust, including the dip during a shift.
 
@@ -62,7 +62,7 @@ During a controlled drift above 43 km/h, holding opposite steering on the thrott
 
 A controlled slide adds turning force at speed. A long handbrake press can load the rear enough for continued steering and throttle to increase the angle. At about 26 degrees the car starts to lose drive and turning force. Wide slides and countersteering corrections keep the same drift distance and pending nitrous. The drift display shows the angle between the body and the direction of travel.
 
-The cockpit puts the eye 37 cm right of centre and 1.19 m above the road. It uses a fixed 67° vertical field of view. The seat and steering wheel turn together with the road grade. A filtered glance of up to 13° follows the direction of travel during a slide. The driver's head can turn up to one radian towards a landmark. The camera filters road slope separately from kerb height. Reduced motion removes the glance, bank, impact kick and boost zoom in this view. The interior loads on the first forward cockpit frame and the rear view uses one camera.
+The cockpit puts the eye 37 cm right of centre and 1.19 m above the road. It uses a fixed 67° vertical field of view. The seat and steering wheel turn together with the road grade. A filtered glance of up to 13° follows the direction of travel during a slide. The driver's head can turn up to one radian towards a landmark. The camera filters road slope separately from kerb height. Reduced motion removes the glance, bank, impact kick and boost zoom in this view. The interior loads on the first forward cockpit frame and the rear view uses one camera. **V** leaves the cockpit dials and event cues visible. A new drive restores the HUD. Reduced motion also removes the impact kick and bank in chase and close views.
 
 All three cameras take the road height from the same physics step as the car. This keeps the view steady on a slope when the display draws two frames between steps. The camera smooths the road angle separately. At a wall, the camera moves in at once and eases back as the path clears. On the last part of the Buddha Steps, the camera tilts up and widens the view as the road flattens.
 
@@ -80,6 +80,8 @@ At a rail the game separates motion along the rail from motion into it. The inwa
 
 During a sprint, press **R** off course to return to the last checkpoint or the start. Rivals return to the last checkpoint after 1.5 seconds off course. The race clock keeps running. To start over, pause and select **Restart race**.
 
+The race records splits at the exit from the runway and the exit from the Eastern Harbour Crossing. A negative split means you are ahead. If the best time has no split data, you see elapsed times until you set a new best. The result screen shows the sector with the largest time difference. Place and time lock at the line. During the short coast press **Space** for standings, **Enter** for a retry or **Esc** for free roam.
+
 Recovery puts the car in the left lane and preserves the distance, longest drift and nitrous charge. Traffic cannot hit the car for two seconds after recovery.
 
 ## Nitrous
@@ -87,6 +89,13 @@ Recovery puts the car in the left lane and preserves the distance, longest drift
 The car starts with 60% charge. A full tank lasts 2.5 seconds. A tap spends up to 0.2 seconds. Lifting, braking, using the handbrake, hitting an obstacle or sliding past 0.43 radians cancels thrust. A held key cannot restart it. The extra acceleration comes after the engine limit and falls with grip and slip. The gearbox speed cap still applies.
 
 A clean same-direction pass at 72 km/h or more earns 10%. A corner of about 39° over at least 13 m can earn the same. A caught drift of at least 15 m can earn up to 25% in total. The game holds this amount through a transfer and banks it when the steering settles above 39.6 km/h. Boost use and impacts clear the pending amount. A continuous circle earns nothing. The [drive checks](road-checks.md) give the measured results.
+
+## Map challenges
+
+Both map buttons take you straight to the start with fresh traffic. Each challenge stores one local best per tune. Use **Esc** and **End challenge** to keep driving at the current location.
+
+- **Drift practice.** Approach Prince Edward Road at about 100 km/h. At the left cue, turn and tap **Space**. Hold the throttle through the slide. Cross the line with a drift of at least 15 m and no contact. The longest slide counts. The gauge shows the charge you banked or why you lost it.
+- **Cable Ridge descent.** Follow the route for 1.8 km on gravel. The clock starts when the car moves. Brake before the tight bends. The fastest time counts.
 
 ## Checks
 

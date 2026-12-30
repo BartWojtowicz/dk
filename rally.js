@@ -19,7 +19,7 @@ function newCar(engine=stock) {
   return {engine, s: 0, offset: 0, speed: 0, heading: 0, slip: 0, steer: 0, time: 0, pitch: 0, roll: 0, rollRate: 0, stopped: 0, burnout: 0, deck: null,
     lift:0, camber:0, grade:0, clearance:20, wallX:0, wallZ:0,
     impact: 0, hitSide: 0, hitTime: -1, pass: 0, ghostUntil: 0,
-    drift: 0, transfer: 0, slipRate: 0, slide: 0, gear: 1, shift: 0, spool: 0, yawRate: 0, longest: 0, corner:0, progress:0, pending:0, banked:0,
+    drift: 0, slideMetres:0, lostCharge:null, driftResult:null, transfer: 0, slipRate: 0, slide: 0, gear: 1, shift: 0, spool: 0, yawRate: 0, longest: 0, corner:0, progress:0, pending:0, banked:0,
     nitro:0.6, pulse:0, pressed:false, boosting:false, blocked:false};
 }
 
@@ -32,15 +32,26 @@ function bank(car,amount) {
   car.nitro=Math.min(1,car.nitro+amount);
 }
 
+function endSlide(car,reason,gain=0) {
+  if (car.slideMetres>1) {
+    car.driftResult={metres:Math.floor(car.slideMetres),reason,gain,until:car.time+1.6};
+  }
+  car.slideMetres=0;
+  car.lostCharge=null;
+}
+
 function scoreCorner(car,bend,speed) {
   const angle=Math.abs(car.slip);
   const sliding=car.speed>7 && !car.impact && angle>(car.drift?0.1:0.15);
   if (sliding && (car.drift || bend*car.slip>0)) car.drift+=speed*step;
   else if (!sliding && !car.transfer) car.drift=0;
   car.longest=Math.max(car.drift,car.longest);
+  if (car.drift) car.slideMetres=car.drift;
 
   // The slide can continue through a boost, but it cannot pay for itself.
   if (car.impact || car.boosting || car.speed<7 || car.hitTime>car.time-0.4) {
+    if (car.boosting && car.slideMetres) car.lostCharge="Boost used";
+    if (!car.drift) endSlide(car,car.lostCharge || (car.speed<7?"Too slow":"Contact"));
     car.corner=car.progress=car.pending=0;
     return;
   }
@@ -52,12 +63,18 @@ function scoreCorner(car,bend,speed) {
     else if (car.drift>=15 && car.progress>=15) car.pending=Math.min(0.25,0.12+Math.min(car.drift,car.progress)/400);
     else if (turn>0.68 && car.progress>13 && !car.pending) car.pending=0.1;
   } else {
+    const old=car.nitro;
     if (car.pending && car.speed>11) bank(car,car.pending);
+    if (!car.drift) {
+      const reason=old===1?"Tank full":car.speed<=11?"Too slow":car.slideMetres<15?"Short slide":"No charge";
+      endSlide(car,car.lostCharge || reason,car.nitro-old);
+    }
     car.corner=car.progress=car.pending=0;
   }
 }
 
 function contact(car,side,closing,lever) {
+  endSlide(car,"Contact");
   const strength = clamp(closing/16,0,1);
   car.pulse=car.corner=car.progress=car.pending=0;
   car.slide *= 1-strength;

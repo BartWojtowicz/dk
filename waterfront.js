@@ -19,7 +19,7 @@ const trellises = [[-426,653],[-447,710],[-500,938],[-526,1005],[-570,1064]];
 // Access centres are measured along the street, from its first junction.
 function openPromenades(city,lots) {
   function bank(name,quay,streets,bridge) {
-    const deck={name,edges:[]};
+    const deck={name,edges:[],lookout:{name:"Harbour fireworks",x:-265,z:435,base:0,viewHeight:85}};
     function edge(x,z,u,v) {
       deck.edges.push({x,z,dx:u-x,dz:v-z});
     }

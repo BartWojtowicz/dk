@@ -12,6 +12,7 @@ function soundSystem() {
     race:[1.55,1.3,1.6]
   };
   let powertrain;
+  const opponents=[];
   track.volume=mix.music/100;
 
   function adjust(key,value) {
@@ -80,6 +81,14 @@ function soundSystem() {
     street=context.createStereoPanner();
     motor.connect(motorGain).connect(street).connect(output);
     motor.start();
+    for(let i=0;i<3;i++) {
+      const voice=context.createOscillator(), gain=context.createGain(), pan=context.createStereoPanner();
+      voice.type="triangle";
+      gain.gain.value=0;
+      voice.connect(gain).connect(pan).connect(output);
+      voice.start();
+      opponents.push({voice,gain,pan});
+    }
 
     samples = context.createBuffer(1,context.sampleRate,context.sampleRate);
     const data = samples.getChannelData(0);
@@ -122,7 +131,7 @@ function soundSystem() {
     noise.start();
   }
 
-  function update(car, traffic, revs, gas) {
+  function update(car, traffic, revs, gas, launch) {
     const now = context.currentTime;
     if (car.impact>0.08 && lastHit!==car.hitTime) beep(145,car.impact*1.7,34);
     lastHit = car.hitTime;
@@ -131,6 +140,7 @@ function soundSystem() {
     returnGain.gain.setTargetAtTime(tunnel*0.57,now,0.16);
     let gap = 30, pan=0, passingSpeed=0, pitch;
     const sin=Math.sin(car.heading), cos=Math.cos(car.heading);
+    let audible=0;
     for (const r of traffic) {
       const dx=r.x-car.x,dz=r.z-car.z;
       const d2=dx*dx+dz*dz;
@@ -146,6 +156,16 @@ function soundSystem() {
           beep(2430,0.12,2430,time,0.31);
         }
       }
+      if (r.rival) {
+        if (d<36) {
+          const v=opponents[r.model];
+          audible|=1<<r.model;
+          v.pan.pan.setTargetAtTime((dx*cos-dz*sin)/Math.max(1,d),now,0.04);
+          v.voice.frequency.setTargetAtTime(54+8*r.model+258*r.speed/r.engine.redline[r.gear-1],now,0.06);
+          v.gain.gain.setTargetAtTime(0.25*(1-d/36)**2,now,0.05);
+        }
+        continue;
+      }
       if (d>=gap) continue;
       gap = d;
       pan=(dx*cos-dz*sin)/Math.max(1,d);
@@ -155,6 +175,8 @@ function soundSystem() {
       passingSpeed=Math.hypot(vx,vz);
       pitch=(54+4.4*r.speed)*(1+closing/340);
     }
+    for(let i=0;i<opponents.length;i++) if (!(audible & (1<<i)))
+      opponents[i].gain.gain.setTargetAtTime(0,now,0.06);
     if (pitch) motor.frequency.setTargetAtTime(pitch,now,0.055);
     street.pan.setTargetAtTime(0.88*pan,now,0.032);
     passing.gain.setTargetAtTime(Math.min(passingSpeed,50)*0.024*(1-gap/30)**4,now,0.042);
@@ -164,7 +186,7 @@ function soundSystem() {
     const [exhaustTone,intakeLevel,turboLevel]=tones[mix.tone];
     engine.frequency.setTargetAtTime(revs*8000/120,now,car.shift ? 0.045 : 0.032);
     filter.frequency.setTargetAtTime(((load?440:190)+revs*870+boost*420)*exhaustTone,now,0.046);
-    engineGain.gain.setTargetAtTime(load?1.27:0.48,now,0.023);
+    engineGain.gain.setTargetAtTime(launch?0.45:load?1.27:0.48,now,0.023);
     intake.frequency.setTargetAtTime(660+revs*1060,now,0.035);
     induction.gain.setTargetAtTime(intakeLevel*(load?0.6+revs*1.4:0.16),now,0.045);
     compressor.frequency.setTargetAtTime(850+boost*(780+revs*850),now,0.09);
@@ -178,8 +200,9 @@ function soundSystem() {
     air.frequency.setTargetAtTime(260+pace*21,now,0.1);
     wind.gain.setTargetAtTime(1.35*(pace/56)**2+(car.boosting?0.16:0),now,0.095);
     const rough = car.deck || car.lift>0.04;
-    road.frequency.setTargetAtTime(rough ? 310 : 930+slide*430,now,0.04);
-    tires.gain.setTargetAtTime(car.impact*1.9+slide*1.12+pace*(rough?0.04:0.008),now,0.04);
+    const grit=car.road.trail?Math.min(1,speed/28)*(0.65+0.35*Math.sin(car.s*1.7)):0;
+    road.frequency.setTargetAtTime(rough ? 310 : 930+slide*430+grit*1350,now,0.04);
+    tires.gain.setTargetAtTime(car.impact*1.9+slide*1.12+grit*0.72+pace*(rough?0.04:0.008),now,0.04);
   }
 
   function beep(frequency,volume=0.55,end=frequency,time=context.currentTime,duration=0.24) {

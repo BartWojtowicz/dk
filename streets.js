@@ -186,6 +186,11 @@ function tunnel(mesh,lamps,point,start,end,wall,name) {
     const s=d===1?end-m:start+m;
     const board=(u,v)=>point(s,d*(6*u-9),5+3*v);
     signPanel(mesh,m+" m",board);
+    if (east && m===300) {
+      for(const x of [-0.12,1.04]) {
+        mesh.quad(board(x,0),board(x+0.08,0),board(x+0.08,1),board(x,1),0xffbd47);
+      }
+    }
     const back=(u,v)=>point(s+d*0.16,d*(6*u-9),5+3*v);
     mesh.quad(back(0,0),back(0,1),back(1,1),back(1,0),0x212933);
     mesh.quad(board(0,1),board(1,1),board(1,1.08),board(0,1.08),exitLight);
@@ -221,7 +226,12 @@ function tunnel(mesh,lamps,point,start,end,wall,name) {
       panel(s,t,w-dir*0.04,0.7,w-dir*0.04,1.24,0x353639);
       panel(s,s+0.12,w-dir*0.06,0.6,w-dir*0.06,5.42,0x302a29);
       panel(s,t,dir*6,8.26,dir*6.6,8.26,0x100e10);
-      const portal=Math.min(s-start,end-s)<76;
+      const remaining=Math.min(s-start,end-s);
+      const portal=remaining<76;
+      if (east && remaining<300) {
+        const height=0.15+0.65*(1-remaining/300);
+        panel(s,t,w-dir*0.09,3.8,w-dir*0.09,3.8+height,portal?0xffe6bc:0xf89749);
+      }
       panel(s,Math.max(s,t-0.8),dir*6.13,8.21,dir*6.48,8.21,portal?exitLight:0xffe6a8);
       halo(lamps,point(s,dir*6.3,8),portal?exitLight:0xffbf6c,60);
       halo(lamps,point(s,w-dir*0.12,1.1),0xffb856);
@@ -315,6 +325,13 @@ function runway(mesh,lamps,point,start,end,width,from) {
   for(const d of [-1,1]) {
     for(let s=start+14;s<end-8;s+=12) {
       const p=point(s,d*(width+0.1),0.23);
+      const approach=(from===111 || from===116) && end-s<160;
+      if (approach) {
+        const cap=point(s,d*(width+0.18),0.73);
+        mesh.box(...cap,0.2,0.6,0.2,0x283746);
+        mesh.box(...point(s,d*(width+0.18),1.1),0.22,0.18,0.22,0xffcb53);
+        halo(lamps,cap,0xffa321,60);
+      }
       mesh.box(...p,0.22,0.14,0.22,0x4ab7ff);
       halo(lamps,p,0x288aff,60);
       halo(lamps,p,0x8ddaff);
@@ -569,6 +586,14 @@ function boulevard(road) {
   const tram=road.tram;
   if (coast===3) tunnel(mesh,lamps,point,start,end,wall,road.name);
   if (airfield) runway(mesh,lamps,point,start,end,width,a.id);
+  if (a.id===117 && b.id===108) {
+    // Trace the outside of the stadium exit without blocking crossing traffic.
+    for(let s=20;s<start+64;s+=6) {
+      const stud=point(s,-width+0.35,0.05);
+      mesh.box(...stud,0.32,0.08,1.1,0xffda73);
+      halo(lamps,stud,0xffbc41,60);
+    }
+  }
   const walk=road.name==="Kowloon Station" && a.id===67 ? "station" :
     road.name==="Kwun Tong Road" && a.id===253 ? "market" :
     road.name==="Hennessy Road" && a.id===8 ? "curve" :

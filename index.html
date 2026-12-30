@@ -64,7 +64,8 @@
   </nav>
 
   <button id="join" class="primary" hidden>Kai Tak Sprint · Race <kbd>Enter</kbd></button>
-  <div id="race-hud" hidden><strong id="place"></strong><span id="timer"></span><small id="turn"></small></div>
+  <div id="race-hud" hidden><strong id="place"></strong><span id="timer"></span><small id="turn"></small><small id="split" hidden></small></div>
+  <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small></div>
   <div id="countdown" hidden></div>
   <div id="hud" hidden>
     <div id="volume" role="status" hidden></div>
@@ -188,8 +189,11 @@
       <button data-kind="cable"><kbd>3</kbd> Cable car</button>
       <button data-kind="stilts"><kbd>4</kbd> Tai O</button>
       <button id="find-race"><kbd>5</kbd> Kai Tak Sprint</button>
+      <button id="practice"><kbd>6</kbd> Drift practice</button>
+      <button id="descent"><kbd>7</kbd> Cable Ridge</button>
       <button id="clear-route"><kbd>X</kbd> Clear</button>
     </div>
+    <div id="board" hidden></div>
     <div id="map-status">
       <span>Here &nbsp;<b id="location"></b></span>
       <span>Aim &nbsp;<b id="preview" aria-live="polite"></b></span>
@@ -315,7 +319,7 @@
           <span>Toggle HUD / Recover</span><b>V / R</b>
           <span>Pause / Controls</span><b>Esc or P / H</b>
         </div>
-        <p>Keep left. Release the brake to launch from a burnout. Tap Space as you turn to drift. Tap opposite steering to trim the angle or hold it to link drifts.</p>
+        <p>V keeps cockpit gauges and race cues visible. A new drive restores the HUD. Keep left. Release the brake to launch from a burnout. Tap Space as you turn to drift. Tap opposite steering to trim the angle or hold it to link drifts.</p>
         <p>Clean exits and passes store nitrous. Stripes show pending charge. Tap Shift for a pulse or hold for a longer push.</p>
         <h3>Garage</h3>
         <div class="keys">
@@ -331,7 +335,7 @@
           <span>Aim / Set</span><b>Arrows or WASD / Space</b>
           <span>Quick trips / Clear</span><b>1–5 / X</b>
         </div>
-        <p>Click to route. Press G three times for street names. Mint dashes show explored roads. Green lights mark entrances to the harbour promenades.</p>
+        <p>5 shows sprint times. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. R retries either event. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
         <h3>Audio and display</h3>
         <div id="mixer">
           <label>Music <span>− / +</span><input type="range" id="music-level"><output id="music-value"></output></label>
@@ -350,7 +354,7 @@
   <dialog id="finish" aria-labelledby="outcome">
     Kai Tak Sprint
     <h2 id="outcome"></h2>
-    <div id="comparison"></div>
+    <div id="comparison"></div><div id="sector"></div>
     <div id="standings" class="keys"></div>
     <h3 id="personal"></h3>
     <div id="times" class="keys"></div>
@@ -376,6 +380,7 @@
     <button id="resume" class="primary" autofocus>Resume</button>
     <button id="pause-help">Controls &amp; audio <kbd>H</kbd></button>
     <button id="restart" hidden>Restart race</button>
+    <button id="quit-challenge" hidden>End challenge</button>
     <button id="quit-race" hidden>Leave race</button>
     <button id="change">Garage</button>
     <div class="pause-keys"><kbd>V</kbd> Toggle HUD</div>
@@ -403,6 +408,7 @@
   <script src="navigation.js"></script>
   <script src="atlas.js"></script>
   <script src="race.js"></script>
+  <script src="challenges.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ for (const [from,to,trade] of [[151,152,"aquarium"],[105,219,"garage"],[97,177,"
 for (const [from,to,sign] of [[27,54,"Ma Tau Wai"],[89,67,"Taxi Stand"],[248,254,"Hoi Yuen Works"],[209,210,"Shek Pik Reservoir"]]) {
   if (!street(from,to).includes(sign)) throw Error("Missing street sign for "+sign);
 }
-if (!electronics.includes("radio") || street(92,98)!==electronics) throw Error("Apliu Street changed on reload");
+if (!electronics.includes("repair") || !electronics.includes("radio") || street(92,98)!==electronics) throw Error("Apliu Street changed on reload");
 if (street(107,108).includes("grocery") || street(36,150).includes("citrus")) throw Error("Market extends past its block");
 if (street(143,126)!=="Mount Parker" || street(238,239)) throw Error("Retail on a mountain trail");
 

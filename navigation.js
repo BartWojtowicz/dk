@@ -68,11 +68,28 @@ function routeLine() {
 
 function tripText() {
   if (!gate) return "Choose a destination";
+  if (race && offCourse(course,car)) {
+    const point=recoveryPoint(course,car);
+    const remaining=sprintRemaining(course,{...point,next:car.next});
+    return "After recovery · "+(remaining/1000).toFixed(1)+" km";
+  }
   const m=distance(car,route[1])+routeTail;
+  if (gate===course.start && state==="running") {
+    if (atSprint()) return "Arrived · Enter to race";
+    if (m<100 && car.road===gate.road) {
+      if ((gate.s-car.along)*Math.cos(car.heading-car.road.yaw)<0) return "Turn back · Kai Tak Sprint";
+      if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Sprint in "+Math.round(m)+" m";
+    }
+  }
   return gate.name+"  ·  "+(m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1)+" km");
 }
 
+function atSprint() {
+  return !car.deck && car.road===course.start.road && distance(car,course.start)<=12;
+}
+
 function checkPin() {
+  if (gate===course.start) return;
   if (gate && !car.deck && distance(car,gate)<22 && Math.abs(roadHeight(car.road,car.x,car.z)-altitude(gate.road,gate.s))<6) {
     car.arrived=gate.name;
     car.arrivedAt=car.time;
@@ -200,8 +217,8 @@ function cityHud() {
   const arrived=car.time-car.arrivedAt<3;
   let nearby=gate?tripText():sight && sight.name!==car.deck?.name?"Near "+sight.name:"Tab / Map";
   if (arrived && !gate) nearby="Arrived  ·  "+car.arrived;
-  const lookout=car.road.lookout?.name || ((car.road.temple || car.road.name==="Lotus Terrace") && "Tian Tan Buddha");
-  el("look").hidden=!lookout || arrived || keys.has("KeyB") || keys.has("KeyL");
+  const lookout=car.deck?.lookout?.name || car.road.lookout?.name || ((car.road.temple || car.road.name==="Lotus Terrace") && "Tian Tan Buddha");
+  el("look").hidden=!lookout || !!race || (car.deck?.lookout && Math.abs(car.speed)>6) || arrived || keys.has("KeyB") || keys.has("KeyL");
   if (!el("look").hidden && !gate) nearby="";
   el("nearby").hidden=!nearby;
   display("nearby",nearby);

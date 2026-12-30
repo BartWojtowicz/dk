@@ -8,8 +8,15 @@ Use the [interface study](docs/interface-study.md) and the [browser check](docs/
 
 # Verify the desktop build
 
-Use the [drive comparison procedure](docs/visual-checks.md).
+Use the [drive comparison procedure](docs/visual-checks.md). Keep native desktop results separate from automated browser runs.
 
-- [ ] Open `index.html` offline in Chromium, Firefox and Safari on desktop hardware. Check a fresh start and a profile with saved progress. On Windows and macOS, inspect both faces of bilingual signs for missing glyphs and texture bleed.
-- [ ] Check native focus, fullscreen, browser zoom, enlarged text, reduced motion and saved settings after reload. Compare the same drive with the HUD on and off. Record browser layout and paint time separately from scene time.
-- [ ] Measure the first draw and three warm runs per build at 1920 × 1080. Target 60 fps. Record the machine, browser, timings and buffer counts in `docs/visual-checks.md`. Investigate any repeatable regression, especially at startup and the first turn.
+- [ ] Open `index.html` offline in Firefox and Safari on desktop hardware. Check a fresh start and saved progress. The test Firefox build could not start its sandbox on this Mac. Safari remote automation was disabled.
+- [ ] On Windows and macOS, check both faces of bilingual signs for missing glyphs and texture bleed. Include the Apliu Street repair sign. Check browser zoom, enlarged text, focus, fullscreen and reduced motion in native windows.
+- [ ] Check a single stall, a tab switch and a pause against the race clock on a slower device. Trace scene submission, browser paint and GPU time if the long frame in the [drive comparison](docs/visual-checks.md#december-30-drive-comparison) recurs.
+
+# Check driving feel with players
+
+- [ ] Ask drivers to join Kai Tak from the garage on each tune. Hide the minimap and ask them to identify the stadium exit with crossing traffic. Record missed turns, unexpected recovery costs and how quickly they locate retry after a close loss.
+- [ ] Compare unlabeled clips of Apliu Street and Pei Ho Street in both directions. Ask what players remember. Compare runway clips at 180, 240 and 320 km/h without instruments. Ask players to order them and mark where they would brake. Check the tunnel exit cue and harbour lookout on the same drive.
+- [ ] Compare drift practice retries and Cable Ridge attempts with a destination-only trip. After ten linked slides, ask when charge was banked or lost. Check whether the feedback becomes tiring.
+- [ ] Listen on headphones with music on and off and all three engine tones. Ask players to identify GO, the side of a rival pass and the change to gravel without watching. Compare cockpit and chase.

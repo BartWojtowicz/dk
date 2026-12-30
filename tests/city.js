@@ -396,7 +396,7 @@ for (let i=0;i<370;i++) {
   if (i<300 && (wide.drift<drift || wide.pending<pending || wide.nitro)) throw Error("Split a wide drift");
   if (i===192 && wide.drift<=drift) throw Error("Countersteer paused the drift");
 }
-if (wide.drift || wide.longest<60 || wide.nitro!==0.25) throw Error("Wide drift exit failed");
+if (wide.drift || wide.longest<60 || wide.nitro!==0.25 || wide.driftResult.gain!==0.25) throw Error("Wide drift exit failed");
 
 const wall = Object.assign(newCar(),{speed:30,x:10,z:140,heading:1.55});
 for(let i=0;i<180;i++) {

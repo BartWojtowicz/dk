@@ -297,12 +297,14 @@ function createScene(canvas,city) {
     }
     if (flow.turn) {
       const {b,ux,uz,yaw}=flow.turn;
-      gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(flow.turn.bend<0?Math.PI:0),0,0],.95,.001,true);
+      const exit=flow.exit;
+      const pos=exit?[b.x+exit.ux*b.trim,b.y+5,b.z+exit.uz*b.trim]:[b.x+8*ux,b.y+5,b.z+8*uz];
+      gfx.draw(arrows,pos,[(exit?exit.yaw:yaw)+(flow.turn.bend<0?Math.PI:0),0,0],.95,.001,true);
     }
     const marker=flow.marker;
     if (marker && distance(car,marker)<320) {
-      const yaw=flow.player?marker.road.yaw:marker.road.yaw+Math.PI/2;
-      gfx.draw(flow.player?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
+      const yaw=flow.finishLine?marker.road.yaw:marker.road.yaw+Math.PI/2;
+      gfx.draw(flow.finishLine?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
     }
     for(const t of flow.cars) {
       const d = distance(t,car);
@@ -336,7 +338,7 @@ function createScene(canvas,city) {
     const driver=close===2;
     const aspect = canvas.width/canvas.height;
     const {road,heading:yaw} = car;
-    const target=road.lookout || ((road.temple || road.name==="Lotus Terrace") && buddha);
+    const target=car.deck?.lookout || road.lookout || ((road.temple || road.name==="Lotus Terrace") && buddha);
     const viewing=look && !rear && target;
     // Keep the eye and the cars on the same physics step, even between ticks.
     const level = roadHeight(road,car.x,car.z);
@@ -380,7 +382,7 @@ function createScene(canvas,city) {
     } else {
       rush = mix(rush,Number(car.boosting && !still),1-Math.exp(-dt*7));
       const pace = clamp((Math.abs(car.speed)-8)/42,0,1);
-      const follow = close ? 0.68 : 0.92-0.78*car.impact;
+      const follow = close ? 0.68 : 0.92-(still?0:0.78*car.impact);
       cameraYaw += wrapAngle(yaw-car.slip*follow-cameraYaw)*(1-Math.exp(-dt*(close?20:11)));
       const angle=viewing?Math.atan2(target.x-car.x,target.z-car.z)-cameraYaw:0;
       orbit=wrapAngle(orbit+wrapAngle(angle-orbit)*(1-Math.exp(-dt*7)));
@@ -389,7 +391,7 @@ function createScene(canvas,city) {
       overlook=mix(overlook,viewing && (target.kind==="stilts" || target.kind==="pond") ? 6 : close || still ? 0 : channel*1.72,1-Math.exp(-dt*3));
       const pullback=Math.max(0,overlook-1.72);
       const range = close ? 0 : 6.8-0.92*pace+0.35*rush+1.65*pullback;
-      const kick = car.impact*Math.cos((car.time-car.hitTime)*42);
+      const kick = still?0:car.impact*Math.cos((car.time-car.hitTime)*42);
       const damping = 1-Math.exp(-dt*12);
       cameraGrade = mix(cameraGrade,slopeAt(car,cameraYaw),damping);
       const slopeView=(rear ? -cameraGrade : cameraGrade)*Math.cos(orbit);
@@ -404,7 +406,7 @@ function createScene(canvas,city) {
       camera = {
         height,
         eye:[pos.x-behind*Math.sin(view),level+height-slopeView*behind+boomLift*0.32,pos.z-behind*Math.cos(view)],
-        yaw:view+(close?0:0.06*car.yawRate), bank:-car.roll*0.37+car.hitSide*kick*0.032,
+        yaw:view+(close?0:0.06*car.yawRate), bank:still?0:-car.roll*0.37+car.hitSide*kick*0.032,
         pitch:(close?-0.093+pace*0.05:-0.096+pace*0.066)+slopeView*0.79-crest*0.21-kick*0.018-boomLift*0.068-0.095*Math.min(1.72,overlook),
         zoom:(close?1.79:1.99-0.14*pullback)-pace*0.58-rush*0.17,shift:[0,-0.032*pace]
       };

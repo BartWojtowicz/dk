@@ -43,3 +43,22 @@ const last=course.gates.at(-2);
 if (missed.road!==last.road || missed.along!==last.s || Math.cos(missed.heading-last.road.yaw)>=0 ||
     missed.next!==course.gates.length-1 || offCourse(course,missed))
   throw Error("Sprint recovery");
+
+const junction=course.legs[1].b;
+const side=junction.roads.find(road=>!course.legs.some(leg=>leg.road===road));
+const stopped={...gridCar(course,stock,0,0),road:side,next:1,x:junction.x,z:junction.z};
+if (!offCourse(course,stopped)) throw Error("No checkpoint warning");
+stopped.speed=30;
+if (offCourse(course,stopped)) throw Error("False warning in junction");
+
+// Cross both timing gates in race direction, including the reversed harbour exit.
+const timed=startSprint(course,stage2,makeTraffic(city));
+timed.ticks=120;
+for(const next of [11,19]) {
+  const gate=course.gates[next], road=gate.road;
+  const along=gate.s-0.1*gate.dir;
+  const {x,z}=roadPoint(road,along);
+  Object.assign(timed.player,{road,x,z,next,along,heading:course.legs[next+1].yaw,speed:30});
+  advanceSprint(city,course,timed,{turn:0});
+}
+if (timed.splits.join()!=="121,122") throw Error("Sprint split times");

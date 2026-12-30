@@ -47,14 +47,23 @@ function offCourse(course,car) {
   const gate=course.gates[car.next];
   if (car.deck || car.road===gate.road && (car.along-gate.s)*gate.dir>0) return true;
   const junction=course.legs[car.next].b;
-  if (distance(car,junction)<Math.max(25,junction.trim)) return false;
   const leg=course.legs[sprintLeg(course,car)];
+  if (distance(car,junction)<Math.max(25,junction.trim)) return leg.road!==car.road && Math.abs(car.speed)<3;
   return leg.road!==car.road || Math.cos(car.heading-car.slip-leg.yaw)<-0.25;
 }
 
+function recoveryPoint(course,car) {
+  if (offCourse(course,car)) return car.next?course.gates[car.next-1]:course.start;
+  // Within a junction the nearest street can be an unrelated side road.
+  const leg=course.legs[sprintLeg(course,car)];
+  if (leg.road!==car.road) {
+    return roadPoint(leg.road,leg.dir>0?leg.road.length-leg.b.trim-6:leg.b.trim+6);
+  }
+}
+
 function recoverSprint(course,car) {
-  if (offCourse(course,car) || car.road!==course.legs[sprintLeg(course,car)].road) {
-    const point=car.next?course.gates[car.next-1]:course.start;
+  const point=recoveryPoint(course,car);
+  if (point) {
     Object.assign(car,{road:point.road,along:point.s,deck:null});
   }
   car.heading=course.legs[sprintLeg(course,car)].yaw;
@@ -77,7 +86,7 @@ function startSprint(course,engine,traffic) {
     preview:[1.18-i*0.03,[0.76,0.64,0.56][i],1.05,i===1?1.05:1.18,
       1.05,1.05,1.12-0.06*i,1.1,1.04,1.05,0.68,1.45]
   }));
-  return {player,rivals,traffic,cars:traffic.cars.concat(rivals),ticks:-360};
+  return {player,rivals,traffic,splits:[],cars:traffic.cars.concat(rivals),ticks:-360};
 }
 
 function rivalInput(course,bot) {
@@ -116,7 +125,14 @@ function raceStep(city,course,driver,input,ticks) {
 
 function advanceSprint(city,course,race,input) {
   if (++race.ticks<=0) return;
-  raceStep(city,course,race.player,input,race.ticks);
+  if (race.player.finish) {
+    // Keep the field moving after the standings have been captured.
+    drive(city,race.player,input);
+  } else {
+    const before=race.player.next;
+    raceStep(city,course,race.player,input,race.ticks);
+    if (before!==race.player.next && (before===11 || before===19)) race.splits.push(race.ticks);
+  }
   for(const bot of race.rivals) {
     if (bot.finish) continue;
     bot.offTime=offCourse(course,bot)?bot.offTime+step:0;

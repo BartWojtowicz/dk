@@ -46,6 +46,7 @@
     check(gate.site.kind===kind && route.at(-1)===gate,"Shortcut "+key);
   }
   mapKey("Digit5");
+  check(!el("board").hidden,"Sprint board");
   check(gate===course.start,"Race shortcut");
   mapKey("Digit1");
   mapKey("Tab");
@@ -75,5 +76,43 @@
   el("quit-race").click();
   cancelAnimationFrame(frameId);
   check(!race && !gate && state==="running","Leave race");
+  keys.add("KeyW");
+  openMap();
+  mapKey("Tab");
+  cancelAnimationFrame(frameId);
+  check(keys.has("KeyW"),"Map released throttle");
+  keys.clear();
+  openMap();
+  mapKey("Digit6");
+  cancelAnimationFrame(frameId);
+  let turnAt;
+  for(let i=0;i<1500 && !challenge.result;i++) {
+    const turn=car.road===city.roads[practice.start] && car.road.length-car.along<35;
+    if (turn && !turnAt) turnAt=i;
+    const left=turnAt && car.heading>-2.43;
+    drive(city,car,{gas:!!turnAt || car.speed<27.8,brake:!turnAt && car.speed>28.3,
+      turn:left?-1:0,hand:i-turnAt<19});
+    advanceTraffic(flow,car);
+    challengeStep();
+  }
+  check(challenge.result && car.longest>=15 && car.hitTime<0 && car.driftResult.gain>0,"Drift practice");
+  const best=challenge.best;
+  beginChallenge(practice);
+  cancelAnimationFrame(frameId);
+  check(challenge.best===best && !challenge.ticks,"Practice retry");
+  pause();
+  el("quit-challenge").click();
+  openMap();
+  mapKey("Digit7");
+  cancelAnimationFrame(frameId);
+  check(challenge.event===downhill && car.road.trail && routeTail>1500,"Downhill route");
+  closeView=2;
+  window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyV"}));
+  instruments(false);
+  check(!el("hud").hidden && el("speedometer").getClientRects().length,"Cockpit gauges");
+  pause();
+  el("quit-challenge").click();
+  cancelAnimationFrame(frameId);
+  check(!challenge && !gate && !el("open-map").hidden,"End challenge");
   return sights.length+" sights and free roam passed";
 })()

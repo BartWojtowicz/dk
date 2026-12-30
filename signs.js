@@ -7,6 +7,7 @@ const shops = {
   noodles:["新記麵家","SUN KEE NOODLES","#f9f2d5","#a72b13"],
   mahjong:["富豪麻雀","FU HO MAHJONG","#66ffc8","#19372d"],
   photo:["美光攝影","MEI KWONG PHOTO","#ffc45a","#23202e"],
+  repair:["電器維修","ELECTRONIC REPAIRS","#eafffc","#00656a"],
   radio:["華聲音響","WAH SING AUDIO","#fff5cd","#174489"],
   parts:["新興電器","SUN HING ELECTRIC","#68ffdf","#063144"],
   mobile:["通達通訊","TUNG TAT MOBILE","#f9e371","#b22c17"],
