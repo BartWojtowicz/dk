@@ -87,8 +87,10 @@ void main() {
   }
   if (surface.x>23.0 && surface.x<27.0) p.xy += vec2(surface.x-25.0,surface.y)*(0.36+light.g);
   if (wake>0.0) p.xy += vec2(surface.x-30.0,surface.y)*(0.26+0.68*wake);
-  if (surface.x > 40.0 && surface.x < 78.0) {
+  if (surface.x >= 39.0 && surface.x < 78.0) {
     float size = surface.x < 55.0 ? 0.85 : surface.x < 65.0 ? 4.7 : 12.0;
+    // Keep distant vehicle lights wide enough to cover a pixel.
+    if (surface.x < 45.0) size = max(size,p.z*0.011);
     if (surface.x > 55.0) size = min(size,max(0.0,p.z)*0.48);
     vec2 flare = vec2(mod(surface.x+5.0,10.0)-5.0,surface.y);
     // Stretch nearby lights along their projected motion during the exposure.

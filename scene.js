@@ -24,10 +24,10 @@ function createScene(canvas,city) {
   const tails = [false,true].map(on=>gfx.upload(tailPanel(on)));
   const glowMesh = new Mesh();
   for (const i of [-1,1]) {
-    halo(glowMesh,[i*0.766,0.744,-2.385],0xff1708);
-    halo(glowMesh,[i*0.457,0.744,-2.385],0xff2010);
+    halo(glowMesh,[i*0.766,0.744,-2.385],0xff1708,40);
+    halo(glowMesh,[i*0.457,0.744,-2.385],0xff2010,40);
     halo(glowMesh,[i*0.652,0.65,2.334],0xc6f4ff,60);
-    halo(glowMesh,[i*0.652,0.65,2.334],0xc6f4ff);
+    halo(glowMesh,[i*0.652,0.65,2.334],0xc6f4ff,40);
   }
   const lamps = gfx.upload(glowMesh);
   const jets = new Mesh();
@@ -197,7 +197,7 @@ function createScene(canvas,city) {
     rush = cut = boomLift = wheelTravel = 0;
   }
 
-  function drawCar(model,pos,slope,yaw,roll,pitch,steer,s,braking,flare,camber,fade) {
+  function drawCar(model,pos,slope,yaw,roll,pitch,steer,s,braking,flare,camber,fade,lightFade) {
     const origin = [pos.x,pos.y,pos.z], rot = [yaw,Math.atan(slope)+pitch,-roll-Math.atan(camber)];
     gfx.draw(contactShadow,origin,[yaw,Math.atan(slope),-Math.atan(camber)],0.82,0);
     gfx.draw(model.body,origin,rot,fade);
@@ -207,8 +207,8 @@ function createScene(canvas,city) {
       gfx.draw(model.wheel,[pos.x+x*Math.cos(yaw)+z*Math.sin(yaw),pos.y+0.35+z*slope+x*camber,
         pos.z+z*Math.cos(yaw)-x*Math.sin(yaw)],[yaw+(j>0?steer:0),-(s+(j<0 && model===player?spinTravel:0))/0.35,0],fade);
     }
-    gfx.draw(lamps,origin,rot,braking ? 0.64 : 0.28,0,true);
-    if (flare) gfx.draw(exhaust,origin,rot,0.72+0.22*Math.sin(s*3),0,true);
+    gfx.draw(lamps,origin,rot,lightFade*(braking ? 0.64 : 0.28),0,true);
+    if (flare) gfx.draw(exhaust,origin,rot,lightFade*(0.72+0.22*Math.sin(s*3)),0,true);
   }
 
   function scenery(mesh,y=0) {
@@ -286,7 +286,10 @@ function createScene(canvas,city) {
     }
     if (cutRoad) gfx.cut(cutRoad,camera,theme,car,braking,glow);
     if (car.z> -3390) {
-      for(const tile of ground) if (visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
+      for(const tile of ground) {
+        if (camera.mirror && distance(tile,car)>450+tile.radius) continue;
+        if (visible(tile.x,tile.z,tile.radius)) scenery(tile.model);
+      }
     }
     gfx.draw(water,[car.x,0,car.z],[0,0,0],1,0.0016);
     if (cutRoad) gfx.cut();
@@ -330,7 +333,7 @@ function createScene(canvas,city) {
     }
     for(const t of flow.cars) {
       const d = distance(t,car);
-      if (d>155 || !visible(t.x,t.z,12)) continue;
+      if (d>range || !visible(t.x,t.z,12)) continue;
       const {road}=t;
       // Keep a following van out of the chase camera when the player brakes.
       const back=(car.x-t.x)*ux+(car.z-t.z)*uz;
@@ -338,18 +341,20 @@ function createScene(canvas,city) {
       const gap=Math.hypot(t.x-camera.eye[0],t.z-camera.eye[2])-extraLength(t);
       const fade=clamp(Math.min(d-1.2,gap-1.6,back>2?Math.max(side-2.2,gap-4):1),0,1);
       if (!fade) continue;
+      const lightFade=camera.mirror?1:Math.min(1,(range-d)/40);
       const pitch=slopeAt(t,t.yaw);
       if (t.rival) {
         const pos={x:t.x,y:roadHeight(road,t.x,t.z)+t.lift,z:t.z};
         drawCar(modelFor(rivals[t.model]),pos,pitch,t.yaw,t.roll,t.pitch,t.steer*.19-t.slip,
-          t.s,t.braking,t.boosting,t.camber,fade);
+          t.s,t.braking,t.boosting,t.camber,fade,lightFade);
         continue;
       }
       const index=t.tram ? (Math.cos(t.yaw)>0?4:5) : t.model===7 && road.west ? 8 : t.model;
       const model=traffic[index], p=[t.x,roadHeight(road,t.x,t.z),t.z], rot=[t.yaw,Math.atan(pitch),-Math.atan(slopeAt(t,t.yaw+Math.PI/2))];
       if (d<48) gfx.draw(index<4?contactShadow:index<7?longShadow:vanShadow,p,rot,0.87*fade*clamp((48-d)/16,0,1),0);
       gfx.draw(model.body,p,rot,fade);
-      gfx.draw(model.lights,p,rot,fade*(t.braking?0.99:0.43),0.012,true);
+      const haze=mix(0.012,0.003,clamp((d-65)/100,0,1));
+      gfx.draw(model.lights,p,rot,fade*lightFade*(t.braking?0.99:0.43),haze,true);
     }
     gfx.draw(beacons,[0,0,0],[0,0,0],0.66,0.004,true);
     if (!camera.mirror && car.z> -1950) fireworks.draw(camera,car,visible);
@@ -469,7 +474,7 @@ function createScene(canvas,city) {
       car.dialY=50*camera.zoom*Math.tan(0.442+camera.pitch-pitch);
     }
     if (!close) {
-      drawCar(player,pos,slope,car.heading,car.roll,car.pitch,car.steer*0.19-car.slip,menu?0:wheelTravel,braking,car.boosting || car.shift>0.07,car.camber+cross,1);
+      drawCar(player,pos,slope,car.heading,car.roll,car.pitch,car.steer*0.19-car.slip,menu?0:wheelTravel,braking,car.boosting || car.shift>0.07,car.camber+cross,1,1);
     }
     if (!menu) tyreSmoke(car,pos,slope);
     if (!close && !rear && (Math.abs(car.slip)>0.12 || car.speed>28) && car.speed>8 && !car.impact) {

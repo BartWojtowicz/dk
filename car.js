@@ -372,9 +372,9 @@ function civilian(model) {
     mesh.box(side*x,0.681,-2.27,w+0.042,van?0.414:0.199,0.039,0x41080b);
     mesh.box(side*x,0.711,-2.292,w,van?0.277:taxi?0.104:0.061,0.023,0xff1a09);
     mesh.box(side*x,0.622,-2.297,w,0.025,0.027,taxi?0xff8222:0xff351c);
-    halo(lights,[side*0.64,0.656,2.31],0xb3d9ee);
+    halo(lights,[side*0.64,0.656,2.31],0xb3d9ee,40);
     halo(lights,[side*0.64,0.656,2.31],0x426580,60);
-    halo(lights,[side*x,0.709,-2.327],0xff2109);
+    halo(lights,[side*x,0.709,-2.327],0xff2109,40);
     for (const dir of [-1,1]) {
       const beam = (x,t)=>[side*0.72+x*(0.47+t*(dir>0?1.9:0.1)),0.035,dir*(2.3+t*(dir>0?12:4)),37+x,t];
       lights.quad(beam(-1,0),beam(1,0),beam(1,1),beam(-1,1),dir>0?0xc0eaff:0xff280b);
@@ -413,7 +413,7 @@ function doubleDecker(east) {
     const color=d>0?0xfff6cf:0xff360d;
     mesh.box(0,1,d*5.05,0.29,0.26,0.12,color);
     halo(lights,[0,1,d*5.16],color,60);
-    halo(lights,[0,1,d*5.16],color);
+    halo(lights,[0,1,d*5.16],color,40);
   }
   mesh.quad([-0.04,5,0],[0.04,5,0],[0.04,6.1,-3.6],[-0.04,6.1,-3.6],0x18181b);
   return {mesh,lights};
@@ -456,7 +456,7 @@ function bus(mini,lantau) {
     const color=d>0?0xffefc6:0xff3216;
     for(const x of [-width*0.39,width*0.39]) {
       mesh.box(x,0.72,end,0.3,0.2,0.09,color);
-      halo(lights,[x,0.72,end+d*0.09],color);
+      halo(lights,[x,0.72,end+d*0.09],color,40);
     }
   }
   return {mesh,lights};

@@ -39,3 +39,14 @@ function captureView(link,fraction=({96:0.03,164:0.37,"-358":0.94})[link] ?? 0.2
   return {link,fraction,x:car.x,z:car.z,speed,view,hud,time:car.time,showTime,
     traffic:flow.cars.length,width:canvas.width,height:canvas.height,browser:navigator.userAgent};
 }
+
+function captureTraffic(metres) {
+  captureView(164,0.37,24,3,true);
+  const road=car.road, s=car.along+metres;
+  flow.cars=[
+    {road,to:road.b,s,model:0,braking:true},
+    {road,to:road.a,s:road.length-s,model:2,braking:false}
+  ];
+  flow.cars.forEach(trafficPose);
+  draw(0);
+}
