@@ -72,6 +72,8 @@ All three cameras take the road height from the same physics step as the car. Th
 
 The [Kai Tak Sprint](../race.js) keeps the current traffic when the cars line up. Traffic and racers wait for the countdown. Racers can hit each other and ordinary vehicles. Two racers share the displacement from a collision. Traffic continues from its current position after the race.
 
+Gold arrows on the road trace the turn shown on the minimap. At a junction with several exits, drive between the gold posts under the downward arrow. The posts mark the route. You can use any lane. The turn cue names the exit road and changes to **Follow** as you leave the junction.
+
 The city uses the same curves for the pavement mesh and the collision boundary. The game blends the wall direction between sample points to prevent [false impacts at joins](https://box2d.org/posts/2020/06/ghost-collisions/).
 
 Crossings use dropped kerbs based on the [Transport Planning and Design Manual, volume 2](https://www.td.gov.hk/filemanager/en/content_5055/V2_11_2025.pdf). The game spreads each tyre’s climb over a short distance to avoid a [sudden jump at a step](https://docs.unity3d.com/ja/2023.2/Manual/wheel-colliders-introduction.html). Four tyre heights control body lift, pitch and roll. A full climb of 13.5 cm reduces grip by 10 percent.

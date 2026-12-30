@@ -35,10 +35,14 @@ function directions({road,along}=car) {
 function routeLine() {
   if (!gate) return;
   if (race) {
-    const leg=sprintLeg(course,car);
-    if (leg!==routeStart) {
-      routeStart=leg;
-      plotPath([car,...course.legs.slice(leg,-1).map(section=>section.b),course.finish]);
+    const leg=course.legs[car.next], path=leg.path;
+    const progress=junctionProgress(leg,car);
+    const i=path.findIndex(p=>junctionProgress(leg,p)>progress);
+    const start=path[i] || course.gates[car.next];
+    if (start!==routeStart) {
+      routeStart=start;
+      const ahead=i<0?[]:path.slice(i);
+      plotPath([car,...ahead,...course.legs.slice(car.next+1,-1).map(section=>section.b),course.finish]);
     }
     return;
   }

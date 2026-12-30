@@ -68,6 +68,21 @@
   el("join").click();
   check(race && gate===course.finish && route.at(-1)===gate && routeTail>10900,"Full sprint route");
   check(keys.has("KeyW"),"Hold throttle through countdown");
+  const stadium=course.legs.findIndex(leg=>leg.b.id===117);
+  const {b,road,exit}=course.legs[stadium];
+  Object.assign(car,{next:stadium,x:b.x,z:b.z,speed:30});
+  for(const street of [road,b.roads.find(r=>r.name==="Shing Cheong Road"),exit.road]) {
+    car.road=street;
+    car.along=street.a===b?0:street.length;
+    routeLine();
+    check(sprintCue()==="Right · Shing Kai Road" && race.turn===course.legs[stadium],"Stable stadium turn");
+    check(junctionProgress(race.turn,route[1])>0,"Route leads out of the junction");
+  }
+  car.x+=50*exit.ux;
+  car.along+=50*exit.dir;
+  car.z+=50*exit.uz;
+  routeLine();
+  check(sprintCue()==="Follow Shing Kai Road" && distance(route[1],b)>50,"Clear stadium exit");
   const firstRace=race;
   pause();
   el("restart").click();

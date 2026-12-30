@@ -111,6 +111,14 @@ function createScene(canvas,city) {
     chevrons.quad(edge(0,0),edge(1.6,0),edge(0,2),edge(-1.6,2),0xffb529);
   }
   const arrows=gfx.upload(chevrons);
+  const paint=new Mesh(), flag=new Mesh();
+  for(const side of [-1,1]) {
+    const x=side*1.9;
+    paint.quad([0,0,2],[x,0,-.6],[x,0,-2],[0,0,.6],0xffbe38);
+  }
+  flag.box(0,2.7,0,.35,5.4,.35,0xffb529);
+  flag.box(0,5.8,0,.45,.6,.45,0xfff5c2);
+  const trail=gfx.upload(paint), post=gfx.upload(flag);
   const traffic = [0,1,2,3,4,5,6,7,8].map(i=>{
     const {mesh,lights} = i<4 ? civilian(i) : i<6 ? doubleDecker(i===4) : bus(i>=7,i===8);
     return {body:gfx.upload(mesh),lights:gfx.upload(lights)};
@@ -296,10 +304,23 @@ function createScene(canvas,city) {
       }
     }
     if (flow.turn) {
-      const {b,ux,uz,yaw}=flow.turn;
-      const exit=flow.exit;
-      const pos=exit?[b.x+exit.ux*b.trim,b.y+5,b.z+exit.uz*b.trim]:[b.x+8*ux,b.y+5,b.z+8*uz];
-      gfx.draw(arrows,pos,[(exit?exit.yaw:yaw)+(flow.turn.bend<0?Math.PI:0),0,0],.95,.001,true);
+      const {b,ux,uz,yaw,bend,path,exit}=flow.turn;
+      const gap=(b.x-car.x)*ux+(b.z-car.z)*uz;
+      if (gap>8 && (!exit || flow.turn.sharp && junctionProgress(flow.turn,car)<0)) {
+        const fade=clamp((gap-8)/18,0,.95);
+        gfx.draw(arrows,[b.x+8*ux,b.y+5,b.z+8*uz],[yaw+(bend<0?Math.PI:0),0,0],fade,.001,true);
+      }
+      if (path) {
+        for(const p of path) gfx.draw(trail,[p.x,p.y+.12,p.z],[p.yaw,0,0],.85,.001,true);
+        if (b.roads.length>2) {
+          const x=b.x+b.trim*exit.ux,z=b.z+b.trim*exit.uz;
+          for(const side of [-1,1]) {
+            const w=side*(exit.road.width-.5);
+            gfx.draw(post,[x+w*exit.uz,b.y,z-w*exit.ux],[exit.yaw,0,0],.92,.001,true);
+          }
+          gfx.draw(trail,[x,b.y+7,z],[exit.yaw,-Math.PI/2,0],.95,.001,true);
+        }
+      }
     }
     const marker=flow.marker;
     if (marker && distance(car,marker)<320) {

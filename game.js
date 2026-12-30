@@ -38,15 +38,17 @@ function sprintCue() {
   const leg=course.legs[car.next];
   const gap=(leg.b.x-car.x)*leg.ux+(leg.b.z-car.z)*leg.uz;
   const lost=offCourse(course,car);
-  race.exit=null;
-  race.turn=!lost && Math.abs(leg.bend)>0.1 && gap<310 ? leg : null;
+  const straight=Math.abs(leg.bend)<=.1;
+  race.turn=!lost && (!straight || leg.b.roads.length>2) && gap<310 ? leg : null;
   if (lost) return "Off course · R to checkpoint";
   if (race.turn) {
-    const turn=leg.bend>0?"Right":"Left";
-    if (car.road!==leg.road || gap<=0) {
-      race.exit=course.legs[car.next+1];
-      return "Exit "+turn.toLowerCase();
+    if (junctionProgress(leg,car)>14) {
+      if (course.gates[car.next]===course.finish) return "";
+      return "Follow "+leg.exit.road.name;
     }
+    const side=leg.bend>0?"Right":"Left";
+    const turn=straight?"Straight":leg.sharp?side:"Bear "+side.toLowerCase();
+    if (gap<Math.min(35,leg.b.trim)) return turn+" · "+leg.exit.road.name;
     // Predict speed after a second on the throttle. A small excess needs only a lift.
     const gas=keys.has("KeyW") || keys.has("ArrowUp");
     const predicted=Math.min(car.engine.redline[4],car.speed+(gas?8:0));
@@ -129,7 +131,6 @@ function showFinish() {
   state="coast";
   keys.clear();
   race.turn=null;
-  race.exit=null;
   saveLog();
   const order=sprintOrder(course,race);
   const place=order.indexOf(car)+1;

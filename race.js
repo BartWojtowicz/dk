@@ -27,10 +27,40 @@ function kaiTak(city) {
   for(let i=legs.length-1;i>=0;i--) {
     const leg=legs[i], next=legs[i+1];
     leg.bend=next?wrapAngle(next.yaw-leg.yaw):0;
+    if (next) {
+      leg.sharp=Math.abs(leg.bend)>=Math.PI/6;
+      leg.exit=next;
+      leg.path=junctionPath(leg,next);
+    }
     remaining+=leg.road.length;
     leg.remaining=remaining;
   }
   return {legs,start,gates,finish:gates.at(-1)};
+}
+
+function junctionPath(leg,next) {
+  const {b}=leg, path=[];
+  // Cap the cut across the inside kerb at wide junctions.
+  const radius=Math.min(b.trim,36);
+  function straight(section,d) {
+    const x=b.x+d*section.ux,z=b.z+d*section.uz;
+    path.push({x,z,y:roadHeight(section.road,x,z),yaw:section.yaw});
+  }
+  const count=Math.ceil((b.trim+20-radius)/12);
+  for(let i=count;i>0;i--) straight(leg,-radius-12*i);
+  const steps=Math.round(radius/6);
+  for(let i=0;i<=steps;i++) {
+    const t=i/steps,u=1-t;
+    path.push({x:b.x+radius*(t*t*next.ux-u*u*leg.ux),z:b.z+radius*(t*t*next.uz-u*u*leg.uz),
+      y:b.y,yaw:Math.atan2(mix(leg.ux,next.ux,t),mix(leg.uz,next.uz,t))});
+  }
+  for(let i=1;i<=count;i++) straight(next,radius+12*i);
+  return path;
+}
+
+// Progress along the angle bisector increases on both roads, even past a hairpin.
+function junctionProgress({b,ux,uz,exit},point) {
+  return (point.x-b.x)*(ux+exit.ux)+(point.z-b.z)*(uz+exit.uz);
 }
 
 function sprintLeg(course,car) {
