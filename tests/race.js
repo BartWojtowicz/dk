@@ -73,7 +73,8 @@ const rush=startSprint(central,stage2,makeTraffic(city));
 while (rush.ticks<180/step && rush.rivals.some(bot=>!bot.finish)) {
   advanceSprint(city,central,rush,{turn:0});
 }
-if (rush.rivals.some(bot=>!bot.finish || bot.next!==central.gates.length || bot.longest<15))
+if (sprintOrder(central,rush)[0].finish*step>=113 ||
+    rush.rivals.some(bot=>!bot.finish || bot.finish*step>=145 || bot.next!==central.gates.length || bot.longest<15))
   throw Error("Central Rush rivals");
 
 // These Kowloon streets do not appear in the training routes.

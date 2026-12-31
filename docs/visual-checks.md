@@ -11,7 +11,7 @@ cat rally.js city.js waterfront.js hongkong.js traffic.js graphics.js signs.js s
 cat rally.js city.js waterfront.js hongkong.js tests/survey.js | osascript -l JavaScript
 ```
 
-The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in at least 145 seconds and under 152 or 165 seconds for traffic starts of 430 or 800 steps respectively. All three must drift at least 100 m and use nitrous after the stadium exit. The test also checks that all three drivers finish Central Rush with traffic and a separate Kowloon route without traffic or checkpoint resets.
+The [sprint test](../tests/race.js) checks the countdown, contacts with rivals and traffic, and rival pace with each tune. With the player stationary, the fastest Stage 2 rival must finish in at least 145 seconds and under 152 or 165 seconds for traffic starts of 430 or 800 steps respectively. All three must drift at least 100 m and use nitrous after the stadium exit. On Central Rush with initial traffic and Stage 2, the first rival must finish in under 113 seconds and all three in under 145 seconds. Each driver must also complete a separate Kowloon route without traffic or checkpoint resets.
 
 For longer drives with traffic, see the [replay instructions](qa.md#reading-and-repeating-the-records) and [road checks](road-checks.md).
 
@@ -25,9 +25,11 @@ for driver in 0 1 2; do
 done
 ```
 
-Each driver starts with the same weights. The inputs are bend magnitude, junction size, road width, speed, slip relative to the bend, the next bend relative to the current turn, approach distance, nitrous level and the side of the nearest traffic ahead. Six hidden units feed four outputs. The game evaluates the network at each change of leg and about ten times per second. A steering controller follows the selected line and operates the throttle, brake, handbrake and boost.
+Each driver starts with its current weights. To change the random sequence, pass an integer after the driver number. The inputs are bend magnitude, junction size, road width, speed, slip relative to the bend, the next bend relative to the current turn, approach distance, nitrous level and the side of the nearest traffic ahead. Ten hidden units feed four outputs, with 144 weights and biases per driver. The game evaluates the network at each change of leg and about ten times per second. A steering controller follows the selected line and operates the throttle, brake, handbrake and boost.
 
-The trainer uses reinforcement learning by direct policy search. Each of 60 rounds tests the current weights and two opposite changes on both races with the same tune and traffic for each candidate. The highest total reward wins. The reward favours short times and penalises contact and checkpoint resets. Mei pays the most for contact, Kai earns a small bonus for time in a drift and Jun pays the least for contact. The trainer uses clear roads and random queues at junctions. Every six rounds it scores the weights on clear roads and a fixed queue. It keeps the best combined score. Test the saved policies together with moving traffic.
+The trainer uses reinforcement learning by direct policy search. Each of 240 rounds tests the current weights and two opposite changes on both races with the same tune and traffic for each candidate. The highest total reward wins. The reward favours short times and penalises contact and checkpoint resets. Mei pays the most for contact, Kai earns a small bonus for time in a drift and Jun pays the least for contact. One round in four uses clear roads. Other rounds place moving cars and buses on both sides of each leg. They stop near the junction. The training simulation limits road lookup to nearby junctions.
+
+The trainer checks the starting weights, the first update and every twelfth update on clear roads and two fixed traffic patterns. It gives Central Rush 1.5 times the weight of Kai Tak in this check. It prints the weights with the best combined score. Run the full tests with all three rivals together to check crossing traffic, rival collisions and route changes.
 
 Copy the three arrays in order into `driverNets` in [race.js](../race.js). Each row starts with a bias. Run the race tests above before you use the new weights.
 
