@@ -15,7 +15,7 @@ The left stick has a 14% centre dead zone. Steering increases gradually near the
 | Garage | LB and RB change the build. X changes the tune. Y rotates the car. A starts. Menu opens help. |
 | Driving | RT accelerates. LT brakes. A applies the handbrake. B uses nitrous. X recovers the car or retries a challenge. |
 | Views | Y changes camera. Hold LB to look back or RB to look at a landmark. D-pad down toggles the HUD. |
-| Free roam | View opens the map. D-pad up joins a race in the gold circle. |
+| Free roam | View opens the map. D-pad up joins an event in the gold circle. |
 | Map | Aim with the left stick or use the D-pad to highlight a trip. A selects. X clears the route. Y zooms. LB centres. B returns to driving. |
 | Pause and results | Menu pauses. Use the D-pad to highlight an option and A to select it. B resumes or returns to free roam after a race. |
 
@@ -115,7 +115,7 @@ A clean same-direction pass at 72 km/h or more earns 10%. A corner of about 39°
 
 ## Map challenges
 
-Select a challenge on the map to start with fresh traffic. Each challenge stores one local best per tune. Use **Esc** and **End challenge** to keep driving at the current location.
+Select a clock on the map for directions to a solo start. With an event selected, only its start circle appears on the road. Clear the route to see all nearby starts. Drive into the gold circle, then press **Enter** or **D-pad up** to line up with fresh traffic. Press **R** or **X** to retry from that start. Each challenge stores one local best per tune. Use **Esc** and **End challenge** to keep driving at the current location.
 
 - **Drift practice.** Approach Prince Edward Road at about 100 km/h. At the left cue, turn and tap **Space**. Hold the throttle through the slide. Cross the line with a drift of at least 15 m and no contact. The longest slide counts. The gauge shows the charge you banked or why you lost it.
 - **Cable Ridge descent.** Follow the route for 1.8 km on gravel. The clock starts when the car moves. Brake before the tight bends. The fastest time counts.

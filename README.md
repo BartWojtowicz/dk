@@ -13,7 +13,7 @@ Press **Tab** and select a race for directions. Drive into the gold circle and c
 - **5 · Kai Tak Sprint** starts straight ahead of the garage. Race 11.13 km around the runway, through Kwun Tong and across the harbour to Lung Wo Road.
 - **9 · Central Rush** starts on Connaught Road West. Take 17 sharp turns over 6.13 km through Central and Wan Chai to Peak Road.
 
-From the map, press **6** for drift practice, **7** for the Cable Ridge descent or **8** for Ngong Ping Climb. Press **R** to retry or **Esc** to open the exit menu. See [driving tips](docs/handling.md#map-challenges).
+For solo events, press **6**, **7** or **8** on the map for directions to drift practice, the Cable Ridge descent or Ngong Ping Climb. Drive into the gold circle and press **Enter** or **D-pad up** to start. Press **R** to retry or **Esc** to open the exit menu. See [driving tips](docs/handling.md#map-challenges).
 
 ![Drift King garage overlooking Victoria Harbour](docs/night/ui-menu.jpg)
 

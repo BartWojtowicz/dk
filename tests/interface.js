@@ -138,9 +138,31 @@
   cancelAnimationFrame(frameId);
   check(keys.has("KeyW"),"Map released throttle");
   keys.clear();
-  openMap();
-  mapKey("Digit6");
-  cancelAnimationFrame(frameId);
+  function joinSolo(n,event) {
+    const before=position(),traffic=flow;
+    openMap();
+    mapKey("Digit"+n);
+    const start=gate;
+    check(atlas.open && !challenge && position()===before && flow===traffic,"Route without moving "+event.id);
+    check(start.road===city.roads[event.start] && start.s===event.from && route.at(-1)===start,"Route to "+event.id);
+    mapKey("Tab");
+    cancelAnimationFrame(frameId);
+    instruments(false);
+    check(!challenge && position()===before,"Return to free roam");
+    if (event===practice) {
+      Object.assign(car,courses[0].start,{along:courses[0].start.s,deck:null});
+      instruments(false);
+      check(el("join").hidden && gate===start,"Pass the sprint on the way to practice");
+    }
+    Object.assign(car,start,{along:start.s,deck:null});
+    instruments(false);
+    check(gate===start && !el("join").hidden && el("join-name").textContent===event.name,"Arrive at "+event.id);
+    if (n===6) window.dispatchEvent(new KeyboardEvent("keydown",{code:"Enter"}));
+    else el("join").click();
+    cancelAnimationFrame(frameId);
+    check(challenge.event===event && el("join").hidden,"Join "+event.id);
+  }
+  joinSolo(6,practice);
   let turnAt;
   for(let i=0;i<1500 && !challenge.result;i++) {
     const turn=car.road===city.roads[practice.start] && car.road.length-car.along<35;
@@ -158,9 +180,7 @@
   check(challenge.best===best && !challenge.ticks,"Practice retry");
   pause();
   el("quit-challenge").click();
-  openMap();
-  mapKey("Digit7");
-  cancelAnimationFrame(frameId);
+  joinSolo(7,downhill);
   check(challenge.event===downhill && car.road.trail && routeTail>1500,"Downhill route");
   closeView=2;
   window.dispatchEvent(new KeyboardEvent("keydown",{code:"KeyV"}));
@@ -175,9 +195,7 @@
   el("quit-challenge").click();
   cancelAnimationFrame(frameId);
   check(!challenge && !gate && !el("open-map").hidden,"End challenge");
-  openMap();
-  mapKey("Digit8");
-  cancelAnimationFrame(frameId);
+  joinSolo(8,climb);
   check(challenge.event===climb && car.road.trail && gate.road.name==="Buddha Steps" && routeTail>2200,"Climb route");
   check(climbRank("stage2",50/step,1500)===3,"Gold at both limits");
   check(climbRank("stage2",50/step+1,1500)===2,"Gold time limit");

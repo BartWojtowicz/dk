@@ -330,10 +330,11 @@ function createScene(canvas,city) {
         }
       }
     }
-    const marker=flow.marker;
-    if (!camera.mirror && marker && distance(car,marker)<320) {
+    if (!camera.mirror) for(const marker of flow.markers) {
+      if (distance(car,marker)>=320) continue;
       const yaw=flow.finishLine?marker.road.yaw:marker.road.yaw+Math.PI/2;
-      gfx.draw(flow.finishLine?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,0,0],.94,.001,true);
+      const pitch=Math.atan(slopeAt(marker,yaw)), bank=-Math.atan(slopeAt(marker,yaw+Math.PI/2));
+      gfx.draw(flow.finishLine?finishArch:startArch,[marker.x,altitude(marker.road,marker.s),marker.z],[yaw,pitch,bank],.94,.001,true);
     }
     for(const t of flow.cars) {
       const d = distance(t,car);

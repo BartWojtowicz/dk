@@ -63,7 +63,7 @@
     <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
   </nav>
 
-  <button id="join" class="primary" hidden><span id="join-name"></span> · Race <kbd data-pad="↑">Enter</kbd></button>
+  <button id="join" class="primary" hidden><span id="join-name"></span> · <span id="join-action"></span> <kbd data-pad="↑">Enter</kbd></button>
   <div id="mirror" aria-hidden="true"></div>
   <div id="timer" hidden></div>
   <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small><small id="climb-target"></small><small id="climb-info"></small></div>
@@ -192,7 +192,7 @@
       <button data-kind="stilts"><kbd>4</kbd> Tai O</button>
       <button id="kaiTakHarbour"><kbd>5</kbd> Kai Tak Sprint</button>
       <button id="practice"><kbd>6</kbd> Drift practice</button>
-      <button id="descent"><kbd>7</kbd> Cable Ridge</button>
+      <button id="ridge"><kbd>7</kbd> Cable Ridge</button>
       <button id="climb"><kbd>8</kbd> Ngong Ping Climb</button>
       <button id="centralRush"><kbd>9</kbd> Central Rush</button>
       <button id="clear-route"><kbd>X</kbd> Clear</button>
@@ -250,7 +250,7 @@
         <text class="city-label" x="-3290" y="-1250">Tung Chung</text>
         <text x="-3550" y="-530">Pak Kung Au</text>
         <text class="city-label" x="-5420" y="283">Tai O</text>
-        <text class="city-label" x="-3880" y="120">Ngong Ping</text>
+        <text class="city-label" x="-3880" y="520">Ngong Ping</text>
         <text class="city-label" x="-4220" y="1030">Shek Pik</text>
         <text x="-3520" y="1050">Cheung Sha</text>
         <text class="city-label" x="-375" y="-2040">Sham Shui Po</text>
@@ -266,7 +266,7 @@
         <text x="158" y="-1308">Yau Ma Tei</text>
         <text x="1450" y="-983">Hung Hom</text>
         <text class="city-label" x="2330" y="-1170">Kai Tak</text>
-        <text class="city-label" x="-625" y="-310" fill="#6db8d8">Victoria Harbour</text>
+        <text class="city-label" x="535" y="-340" fill="#6db8d8">Victoria Harbour</text>
         <text x="-1060" y="443">Sai Ying Pun</text>
         <text class="city-label" x="-1180" y="1060">Mount Davis</text>
         <text x="-460" y="215">Sheung Wan</text>
@@ -286,8 +286,17 @@
         <circle r="65" fill="#ffce63" stroke="#071922" stroke-width="10"/>
         <path fill="#071922" d="M-36 36v-72h75v48h-64v24zm11-61v13h16v13H7v-13h16v-13H7v13H-9v-13Z" fill-rule="evenodd"/>
       </g><path d="M-25-47L0 0L25-47" fill="#ffce63"/></g></defs>
-      <use id="kaiTakHarbour-pin" data-race="kaiTakHarbour" href="#race-pin"/>
-      <use id="centralRush-pin" data-race="centralRush" href="#race-pin"/>
+      <defs><g id="solo-pin" fill="#80dfcb" stroke="#071922" stroke-width="10">
+        <path d="M-25 47L0 0L25 47" stroke="none"/>
+        <circle cy="105" r="65"/>
+        <circle cy="105" r="36" fill="none"/>
+        <path d="M0 78V105L20 119" fill="none"/>
+      </g></defs>
+      <use id="practice-pin" data-event="practice" href="#solo-pin"/>
+      <use id="ridge-pin" data-event="ridge" href="#solo-pin"/>
+      <use id="climb-pin" data-event="climb" href="#solo-pin"/>
+      <use id="kaiTakHarbour-pin" data-event="kaiTakHarbour" href="#race-pin"/>
+      <use id="centralRush-pin" data-event="centralRush" href="#race-pin"/>
       <circle id="snap" pointer-events="none" r="6" fill="#071922" stroke="white" stroke-width="2"/>
       <path id="walk" stroke="#ffce71" fill="none" stroke-width="2" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" pointer-events="none"/>
       <g id="pin" pointer-events="none" fill="#ffce71" stroke="#101c29" stroke-width="12">
@@ -337,13 +346,13 @@
       <section>
         <h3>Route</h3>
         <div class="keys">
-          <span>Join race in gold circle</span><b data-pad="D-pad up">Enter</b>
+          <span>Join event in gold circle</span><b data-pad="D-pad up">Enter</b>
           <span>Map / Zoom / Centre</span><b data-pad="View / Y / LB">Tab / G / C</b>
           <span>Aim / Set</span><b data-pad="Left stick / A">Arrows or WASD / Space</b>
           <span>Quick trips / Clear</span><b data-pad="D-pad / X">1–5 / X</b>
         </div>
-        <p class="pad-only">Use the D-pad to highlight a trip. Press A for race directions or to start a challenge. Press X to retry a challenge. Press B to leave the map. At a promenade, slow down and hold RB for fireworks.</p>
-        <p class="keyboard-only">5 and 9 show race times and directions. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. 8 starts Ngong Ping Climb. Drift uphill to cut your time. R retries a challenge. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
+        <p class="pad-only">Use the D-pad to highlight a trip. Press A for directions. Drive to the gold circle and press D-pad up to join. Press X to retry a challenge. Press B to leave the map. At a promenade, slow down and hold RB for fireworks.</p>
+        <p class="keyboard-only">5–9 set directions to an event. Drive to the gold circle and press Enter to join. In drift practice, slide 15 m and exit without contact. Drift uphill to cut your time. R retries a challenge. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
         <h3>Audio and display</h3>
         <div id="mixer">
           <label>Music <span>− / +</span><input type="range" id="music-level"><output id="music-value"></output></label>

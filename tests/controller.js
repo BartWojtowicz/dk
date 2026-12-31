@@ -39,6 +39,15 @@
   sample(13);
   sample(0);
   check(atlas.open && gate.site.kind==="clock","Choose map trip");
+  const before=car;
+  for(let i=0;i<5;i++) {
+    sample();
+    sample(13);
+  }
+  sample(0);
+  check(atlas.open && car===before && eventTarget.solo===practice && !challenge,"Route to practice");
+  sample(2);
+  check(!gate,"Clear event");
   sample(1);
   sample(9);
   check(result.open,"Pause");

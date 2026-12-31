@@ -29,7 +29,7 @@ for(const dir of [1,-1]) for(const view of [0,1,2]) {
     trafficPose(lead);
     if (!frame) scene.reset(car);
     trafficY=undefined;
-    scene.render(car,false,view,false,frame?1/144:0,{cars:[lead]},false,false);
+    scene.render(car,false,view,false,frame?1/144:0,{cars:[lead],markers:[]},false,false);
     height??=eye-trafficY;
     if (!(Math.abs(eye-trafficY-height)<1e-6)) throw Error("Vertical jitter in view "+view+" on "+road.name);
   }

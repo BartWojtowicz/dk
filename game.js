@@ -28,6 +28,11 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let car, flow, state, frameId, lastFrame, lastInput, accumulator, closeView;
 
 const courses=[kaiTak(city),centralRush(city)], finish=el("finish");
+const soloEvents=[practice,downhill,climb].map(solo=>({
+  id:solo.id,solo,start:roadPoint(city.roads[solo.start],solo.from,solo.name)
+}));
+const drivingEvents=[courses[0],...soloEvents,courses[1]];
+const startMarkers=drivingEvents.map(event=>event.start);
 const rivalNames=["Mei","Kai","Jun"];
 const rivalIcons=rivalNames.map(name=>{
   const group=el("mini-rivals");
@@ -47,9 +52,12 @@ function bestRaceRank(event,runs) {
 
 function raceDisplay() {
   if (!race) {
-    const event=!challenge && atSprint();
+    const event=!challenge && atEvent();
     el("join").hidden=!event;
-    if (event) display("join-name",event.start.name);
+    if (event) {
+      display("join-name",event.start.name);
+      display("join-action",event.solo?"Start":"Race");
+    }
     return;
   }
   const {ticks}=race;
@@ -79,13 +87,20 @@ function setRace(event) {
   el("open-map").hidden=!!race;
 }
 
+function joinEvent() {
+  const event=atEvent();
+  if (!event) return;
+  if (event.solo) return beginChallenge(event.solo);
+  course=event;
+  joinRace();
+}
+
 function joinRace() {
   cancelAnimationFrame(frameId);
   finish.close();
   result.close();
   for(const key of keys) if (key!=="KeyW" && key!=="ArrowUp") keys.delete(key);
   saveLog();
-  if (!race) course=atSprint();
   setRace(startSprint(course,engine,race?race.traffic:flow));
   race.reference=readBoard(course)[0]?.splits;
   flow=race;
@@ -182,13 +197,14 @@ function leaveRace() {
 }
 
 el("quit-challenge").onclick=leaveChallenge;
-el("join").onclick=el("restart").onclick=el("retry").onclick=joinRace;
+el("join").onclick=joinEvent;
+el("restart").onclick=el("retry").onclick=joinRace;
 el("quit-race").onclick=el("roam").onclick=leaveRace;
 finish.oncancel=leaveRace;
 
 function draw(dt=0,braking=false) {
-  flow.marker=state==="menu" || challenge?.result?null:race?course.finish:challenge?gate:courses.find(c=>distance(car,c.start)<320)?.start;
   flow.finishLine=!!race || !!challenge;
+  flow.markers=state==="menu" || challenge?.result?[]:(flow.finishLine || eventTarget)?[gate]:startMarkers;
   const rear=keys.has("KeyB");
   const reflect=state==="running" && !cleanView && !rear && !challenge?.result;
   mirror.classList.toggle("active",reflect);
@@ -610,7 +626,7 @@ window.addEventListener("keydown",event=>{
     if (!race && !challenge) openMap();
     return;
   }
-  if (code==="Enter" && !el("join").hidden) return joinRace();
+  if (code==="Enter" && !el("join").hidden) return joinEvent();
   simulate(performance.now());
   keys.add(code);
   if (code==="KeyC") closeView = (closeView+1)%4;

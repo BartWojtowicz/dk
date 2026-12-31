@@ -95,7 +95,7 @@ function readController(pad,now) {
   }
   if (menu) pause();
   else if (view && !race && !challenge) openMap();
-  else if (up && !el("join").hidden) joinRace();
+  else if (up && !el("join").hidden) joinEvent();
   else if (xButton) recoverPlayer();
   else if (yButton) closeView=(closeView+1)%4;
   else if (down) toggleHud();

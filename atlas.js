@@ -116,7 +116,7 @@ function chooseTarget(target) {
   const path=route.length?"M"+route.map(atlasPoint).join("L"):"";
   for(const id of ["route","route-shadow"]) el(id).setAttribute("d",path);
   display("trip",tripText());
-  const selected=courses.find(c=>gate===c.start);
+  const selected=eventTarget?.solo?null:eventTarget;
   el("board").hidden=!selected;
   if (selected) {
     const runs=readBoard(selected);
@@ -125,7 +125,7 @@ function chooseTarget(target) {
     const tune=stages[engines.indexOf(engine)].textContent;
     display("board",tune+(medal?" · Best "+medal:"")+"   /   "+(times.join("     ") || "No times yet"));
   }
-  for (const c of courses) el(c.id).setAttribute("aria-pressed",c===selected);
+  for (const c of drivingEvents) el(c.id).setAttribute("aria-pressed",c===eventTarget);
   for(const {button,site} of shortcuts) button.setAttribute("aria-pressed",site===gate?.site);
   showMap();
 }
@@ -141,8 +141,8 @@ function mapEvents() {
   function point(event) {
     el("cursor").style.display="none";
     const site=sights[event.target.closest("[data-sight]")?.dataset.sight];
-    const pin=event.target.closest("[data-race]");
-    preview(pin?courses.find(c=>c.id===pin.dataset.race).start:pinAt(site || mapPosition(event)));
+    const pin=event.target.closest("[data-event]");
+    preview(pin?drivingEvents.find(c=>c.id===pin.dataset.event).start:pinAt(site || mapPosition(event)));
   }
   svg.onpointermove=point;
   svg.onclick=event=>{
@@ -161,10 +161,7 @@ function mapEvents() {
     el("cursor").style.display="";
     showMap();
   };
-  el("practice").onclick=()=>beginChallenge(practice);
-  el("climb").onclick=()=>beginChallenge(climb);
-  el("descent").onclick=()=>beginChallenge(downhill);
-  for (const c of courses) el(c.id).onclick=()=>chooseTarget(c.start);
+  for (const c of drivingEvents) el(c.id).onclick=()=>chooseTarget(c.start);
   el("clear-route").onclick=()=>chooseTarget(null);
   el("itinerary").onclick=event=>{
     if (event.detail) svg.focus();
@@ -269,7 +266,7 @@ function showMap() {
   view.setAttribute("viewBox",[x-w/2,y-h/2,w,h].join(" "));
   mapScale=Math.min(width/w,height/h);
   const mark=(id,p,angle=0)=>el(id).setAttribute("transform","translate("+atlasPoint(p)+") rotate("+angle+") scale("+0.18/mapScale+")");
-  for (const c of courses) mark(c.id+"-pin",c.start);
+  for (const c of drivingEvents) mark(c.id+"-pin",c.start);
   mark("here",car,90+car.heading*180/Math.PI);
   mark("cursor",{x:mapY,z:mapX});
   el("pin").style.display=gate?"":"none";
@@ -306,12 +303,11 @@ function mapKey(code) {
   if (code==="Tab" || code==="Enter") return resume();
   if (code==="KeyX") return chooseTarget(null);
   if (code==="Space") return chooseTarget(aim);
-  if (code==="Digit6") return beginChallenge(practice);
-  if (code==="Digit8") return beginChallenge(climb);
-  if (code==="Digit7") return beginChallenge(downhill);
-  if (code==="Digit5") return el("kaiTakHarbour").click();
-  if (code==="Digit9") return el("centralRush").click();
-  if (code.startsWith("Digit")) return shortcuts[Number(code.at(-1))-1]?.button.click();
+  if (code.startsWith("Digit")) {
+    const n=Number(code.at(-1));
+    if (n>=5) return chooseTarget(drivingEvents[n-5].start);
+    return shortcuts[n-1]?.button.click();
+  }
   if (code==="KeyG") zoomed=(zoomed+1)%zoomWidths.length;
   else if (code==="KeyC") {
     mapX=car.z;

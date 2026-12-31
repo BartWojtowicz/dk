@@ -4,7 +4,7 @@ function roadPoint(road,s,name=road.name) {
   return {road,s,name,x:road.a.x+road.ux*s,z:road.a.z+road.uz*s};
 }
 
-let gate, route=[], routeStart, routeTail, markerOrder;
+let gate, eventTarget, route=[], routeStart, routeTail, markerOrder;
 function plotPath(points) {
   route=points;
   routeTail=0;
@@ -15,6 +15,7 @@ function plotPath(points) {
 function navigate(target) {
   markSite(gate?.site,"selected",false);
   gate=target;
+  eventTarget=drivingEvents.find(event=>event.start===gate);
   el("mini-goal").setAttribute("display",gate?"inline":"none");
   markSite(gate?.site,"selected",true);
   markerOrder=gate?.site?[gate.site,...sights.filter(p=>p!==gate.site)]:sights;
@@ -78,22 +79,23 @@ function tripText() {
     return "R to checkpoint · "+(remaining/1000).toFixed(1)+" km";
   }
   const m=distance(car,route[1])+routeTail;
-  if (!race && courses.some(c=>gate===c.start) && state==="running") {
-    if (atSprint()) return padInput?"Arrived · ↑ to race":"Arrived · Enter to race";
+  if (eventTarget && state==="running") {
+    if (atEvent()) return padInput?"Arrived · ↑ to join":"Arrived · Enter to join";
     if (m<100 && car.road===gate.road) {
       if ((gate.s-car.along)*Math.cos(car.heading-car.road.yaw)<0) return "Turn back · "+gate.name;
-      if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Race in "+Math.round(m)+" m";
+      if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Start in "+Math.round(m)+" m";
     }
   }
   return gate.name+"  ·  "+(m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1)+" km");
 }
 
-function atSprint() {
-  return !car.deck && courses.find(c=>car.road===c.start.road && distance(car,c.start)<=12);
+function atEvent() {
+  if (car.deck) return;
+  return drivingEvents.find(c=>(!eventTarget || c===eventTarget) && car.road===c.start.road && distance(car,c.start)<=12);
 }
 
 function checkPin() {
-  if (gate && courses.some(c=>gate===c.start)) return;
+  if (eventTarget) return;
   if (gate && !car.deck && distance(car,gate)<22 && Math.abs(roadHeight(car.road,car.x,car.z)-altitude(gate.road,gate.s))<6) {
     car.arrived=gate.name;
     car.arrivedAt=car.time;
