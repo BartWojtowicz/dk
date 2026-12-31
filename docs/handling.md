@@ -4,6 +4,21 @@
 
 Drift King uses a 120 Hz simulation. It advances the car before each change of key state so a short press between two frames can affect the car. A frame can advance up to 250 ms of simulation. This keeps the clock in step at five frames per second and limits catch-up after a stall. The car, traffic and race timer use the same steps. The game loads detailed street geometry within 290 metres of the car. It keeps those WebGL buffers until the car moves more than 600 metres away.
 
+## Xbox controller
+
+Use a controller with the standard browser mapping. A button press, trigger squeeze or steering input switches the prompts to Xbox controls. A key press switches back. If the active controller disconnects during a drive, the game pauses.
+
+The left stick has a 14% centre dead zone. Steering increases gradually near the centre and reaches full lock at 96% travel. Both triggers use proportional force. Hold LT after stopping to reverse.
+
+| Where | Controls |
+| --- | --- |
+| Garage | LB and RB change the build. X changes the tune. Y rotates the car. A starts. Menu opens help. |
+| Driving | RT accelerates. LT brakes. A applies the handbrake. B uses nitrous. X recovers the car or retries a challenge. |
+| Views | Y changes camera. Hold LB to look back or RB to look at a landmark. D-pad down toggles the HUD. |
+| Free roam | View opens the map. D-pad up joins a race in the gold circle. |
+| Map | Aim with the left stick or use the D-pad to highlight a trip. A selects. X clears the route. Y zooms. LB centres. B returns to driving. |
+| Pause and results | Menu pauses. Use the D-pad to highlight an option and A to select it. B resumes or returns to free roam after a race. |
+
 ## Streets and navigation
 
 See [City design](city.md) for the geography, grades, landmarks and district references.

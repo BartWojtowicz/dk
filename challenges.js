@@ -102,6 +102,8 @@ function challengeStep() {
   c.result=(c.record?"New best · ":"Finish · ")+(drift?score+" m":raceTime(score));
 }
 
+const retryHint=()=>padInput?"X retry · Menu":"R retry · Esc menu";
+
 function climbDisplay({ticks,best,result,record,metres,slide,rank,bestRank}) {
   const clock=raceTime(ticks);
   const bonus=(climbBonus(metres)*step).toFixed(result?3:2)+" s";
@@ -120,7 +122,7 @@ function climbDisplay({ticks,best,result,record,metres,slide,rank,bestRank}) {
       if (metres<next.metres) gaps.push("Drift "+Math.ceil(next.metres-metres)+" m more");
     }
     display("climb-target",next?next.name+" · "+gaps.join(" · "):"");
-    display("climb-info",bestTime+" · R retry · Esc menu");
+    display("climb-info",bestTime+" · "+retryHint());
   } else {
     display("trial-cue",ticks?clock+" · "+distance:climb.name);
     const earned=metres?"−"+bonus:"15 m minimum";
@@ -139,9 +141,9 @@ function challengeDisplay() {
   const drift=event===practice;
   const gap=car.road.length-car.along;
   const cue=car.road!==city.roads[event.start]?"Hold the exit":
-    gap<36?"Left · Tap Space":car.speed>29?"Brake · Target 100 km/h":"Approach · 100 km/h";
+    gap<36?"Left · Tap "+(padInput?"A":"Space"):car.speed>29?"Brake · Target 100 km/h":"Approach · 100 km/h";
   display("trial-cue",result || (drift?cue:raceTime(ticks)));
-  display("trial-best",(best && !challenge.record?"Best "+(drift?best+" m":raceTime(best))+" · ":"")+"R retry · Esc menu");
+  display("trial-best",(best && !challenge.record?"Best "+(drift?best+" m":raceTime(best))+" · ":"")+retryHint());
 }
 
 function clearChallenge() {

@@ -52,6 +52,8 @@ At 960 × 540, call `captureTraffic(185)` to check the red brake lights and onco
 
 ## Check the interface
 
+Run [controller.js](../tests/controller.js) as a console snippet in a fresh garage. It simulates a standard controller. Expect `Controller passed`. Reload before the next test.
+
 Open the garage in a disposable profile. Run [interface.js](../tests/interface.js) as a console snippet. It writes a drive log, silences audio and stops the frame loop. Expect `54 sights and free roam passed`. Reload to play. Repeat at 800 × 600, 1280 × 720 and 1920 × 1080.
 
 The check verifies that the driveway has no pin and shows the street name. It selects each sight from a District zoom keyboard position and sends pointer events to the element at the sight. It clears the route and checks that the car did not move. It then tests the six destination shortcuts, checks the Clock Tower route on the minimap and starts another drive with no pin. It enters the sprint with the throttle held, restarts from pause and returns to free roam. It checks the Central Rush grid and the next turn on Cotton Tree Drive. It checks medals from existing results, the gap to Gold and a Silver finish outside the top five. It checks held throttle across the map, a drift practice finish and retry, the Cable Ridge route and cockpit gauges with the HUD hidden. It checks the Ngong Ping Climb route, drift credit, finish direction, medal limits and separate medal and time records on retry.

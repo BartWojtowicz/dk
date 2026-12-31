@@ -79,7 +79,7 @@ function tripText() {
   }
   const m=distance(car,route[1])+routeTail;
   if (!race && courses.some(c=>gate===c.start) && state==="running") {
-    if (atSprint()) return "Arrived · Enter to race";
+    if (atSprint()) return padInput?"Arrived · ↑ to race":"Arrived · Enter to race";
     if (m<100 && car.road===gate.road) {
       if ((gate.s-car.along)*Math.cos(car.heading-car.road.yaw)<0) return "Turn back · "+gate.name;
       if (car.speed>8 && m<car.speed+car.speed**2/24+12) return "Brake · Race in "+Math.round(m)+" m";
@@ -248,12 +248,12 @@ function cityHud() {
   display("district-name",car.deck && !car.deck.start?"Victoria Harbour":road.district+(level>35?" · "+level+" m":""));
   display("street",car.deck?.name || road.name);
   const arrived=car.time-car.arrivedAt<3;
-  let nearby=gate?tripText():sight && sight.name!==car.deck?.name?"Near "+sight.name:"Tab / Map";
+  let nearby=gate?tripText():sight && sight.name!==car.deck?.name?"Near "+sight.name:padInput?"View / Map":"Tab / Map";
   if (arrived && !gate) nearby="Arrived  ·  "+car.arrived;
   const lookout=car.deck?.lookout?.name || car.road.lookout?.name || ((car.road.temple || car.road.name==="Lotus Terrace") && "Tian Tan Buddha");
   el("look").hidden=!lookout || !!race || !!challenge?.result || (car.deck?.lookout && Math.abs(car.speed)>6) || arrived || keys.has("KeyB") || keys.has("KeyL");
   if (!el("look").hidden && !gate) nearby="";
   el("nearby").hidden=!nearby;
   display("nearby",nearby);
-  if (!el("look").hidden) display("look",gate?.name===lookout?"Hold L to view":"Hold L to view "+lookout);
+  if (!el("look").hidden) display("look",(padInput?"Hold RB":"Hold L")+" to view"+(gate?.name===lookout?"":" "+lookout));
 }

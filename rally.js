@@ -161,7 +161,7 @@ function drive(city, car, keys) {
   car.spool += (pressure-car.spool)*step*(pressure>car.spool ? 4.2 : 6);
   const power = (9.5+turbo*car.spool)/(1+speed*speed*falloff);
   const thrust = Math.min(10.5*grip,power)*(car.shift>0 ? 0.28 : 1);
-  const force = braking ? -13.2*grip : keys.gas ? thrust*(1-excess) : reverse ? -5 : 0;
+  const force = braking ? -13.2*grip*keys.brake : keys.gas ? thrust*(1-excess)*keys.gas : reverse ? -5*keys.brake : 0;
   const handDrag = keys.hand ? (entry || linking ? 2 : 8) : 0;
   const drag = 0.55 + speed*(0.044*paving+(gravel?0.068:0)) + speed*speed*airDrag + speed*(0.055+0.41*Math.max(1-bite,excess))*car.slip**2 + handDrag;
   // Ease gravity out at parking speed so a stop on the stairs holds.

@@ -387,7 +387,7 @@ function simulate(now) {
   accumulator += clamp((now-lastInput)/1000,0,0.25);
   lastInput = now;
   const down = (key,arrow) => keys.has("Key"+key) || keys.has("Arrow"+arrow);
-  const input = {
+  const input = padInput || {
     turn:Number(down("D","Right"))-Number(down("A","Left")),
     boost:keys.has("ShiftLeft") || keys.has("ShiftRight"),
     gas:down("W","Up"), brake:down("S","Down"), hand:keys.has("Space")
@@ -511,9 +511,25 @@ atlas.oncancel = event=>{
   resume();
 };
 
+function toggleHud() {
+  cleanView=!cleanView;
+  document.body.classList.toggle("clean",cleanView);
+  el("hud").hidden=cleanView && closeView!==2;
+}
+
+function recoverPlayer() {
+  if (challenge) return beginChallenge(challenge.event);
+  if (!race || race.ticks>0) {
+    if (race) recoverSprint(course,car);
+    else recoverCity(car);
+    scene.reset(car);
+  }
+}
+
 window.addEventListener("keydown",event=>{
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const code = event.code;
+  if (!event.repeat) useController(false);
   if (state==="coast") {
     event.preventDefault();
     if (!event.repeat && ["Enter","Escape","Space"].includes(code)) {
@@ -559,9 +575,7 @@ window.addEventListener("keydown",event=>{
     return;
   }
   if (code==="KeyV" && state!=="menu") {
-    cleanView=!cleanView;
-    document.body.classList.toggle("clean",cleanView);
-    el("hud").hidden=cleanView && closeView!==2;
+    toggleHud();
   }
   if (result.open) {
     if (code==="KeyH") return showControls();
@@ -600,12 +614,7 @@ window.addEventListener("keydown",event=>{
   simulate(performance.now());
   keys.add(code);
   if (code==="KeyC") closeView = (closeView+1)%4;
-  if (code==="KeyR" && challenge) return beginChallenge(challenge.event);
-  if (code==="KeyR" && (!race || race.ticks>0)) {
-    if (race) recoverSprint(course,car);
-    else recoverCity(car);
-    scene.reset(car);
-  }
+  if (code==="KeyR") recoverPlayer();
 });
 window.addEventListener("keyup",event=>{
   if (keys.has(event.code)) {

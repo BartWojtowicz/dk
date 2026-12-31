@@ -6,6 +6,8 @@ Drift through Hong Kong during Lunar New Year. Explore 107 km of city streets, m
 
 Press **Enter** to leave the garage. Drive with **WASD** or the arrow keys. Tap **Space** as you turn to drift. Press **Tab** for the map or **H** for all controls.
 
+For an [Xbox controller](docs/handling.md#xbox-controller), press **A** to enter the city. Steer with the left stick, accelerate with **RT**, brake with **LT** and tap **A** to drift. Press **Menu** in the garage for all controls.
+
 Press **Tab** and select a race for directions. Drive into the gold circle and click **Race** to face three rivals in city traffic. Each race saves your five fastest times for each tune.
 
 - **5 · Kai Tak Sprint** starts straight ahead of the garage. Race 11.13 km around the runway, through Kwun Tong and across the harbour to Lung Wo Road.

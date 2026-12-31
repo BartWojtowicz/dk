@@ -36,16 +36,16 @@
           </div>
           <span class="seal" lang="zh-HK">香港</span>
         </div>
-        <button id="start" class="primary">Enter city <kbd>Enter</kbd><svg viewBox="0 0 28 24"><path d="M1 12h24M16 3l9 9-9 9"/></svg></button>
+        <button id="start" class="primary">Enter city <kbd data-pad="A">Enter</kbd><svg viewBox="0 0 28 24"><path d="M1 12h24M16 3l9 9-9 9"/></svg></button>
       </section>
     </main>
     <div class="car-id">
-      <div class="model"><b>07</b> Kestrel GT-S <button id="rotate"><kbd>C</kbd> Rotate</button></div>
+      <div class="model"><b>07</b> Kestrel GT-S <button id="rotate"><kbd data-pad="Y">C</kbd> Rotate</button></div>
       <div id="kit" role="group" aria-label="Car build">
-        <kbd>Q</kbd> Build <kbd>E</kbd><strong id="build"></strong><span id="paint"></span>
+        <kbd data-pad="LB">Q</kbd> Build <kbd data-pad="RB">E</kbd><strong id="build"></strong><span id="paint"></span>
       </div>
       <div id="engine" role="group" aria-label="Engine tune" aria-keyshortcuts="T">
-        <kbd>T</kbd> Engine <button>Stock</button><button>Stage 1</button><button>Stage 2</button>
+        <kbd data-pad="X">T</kbd> Engine <button>Stock</button><button>Stage 1</button><button>Stage 2</button>
       </div>
     </div>
   </div>
@@ -57,13 +57,13 @@
     <button id="sound" aria-label="Mute sound" title="Sound (M)">
       <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
     </button>
-    <button id="help"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg> Controls &amp; audio <kbd>H</kbd></button>
+    <button id="help"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15h8"/></svg> Controls &amp; audio <kbd data-pad="Menu">H</kbd></button>
     <button id="fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
     <button id="open-map" aria-label="Map" title="Map (Tab)"><svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg></button>
     <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
   </nav>
 
-  <button id="join" class="primary" hidden><span id="join-name"></span> · Race <kbd>Enter</kbd></button>
+  <button id="join" class="primary" hidden><span id="join-name"></span> · Race <kbd data-pad="↑">Enter</kbd></button>
   <div id="mirror" aria-hidden="true"></div>
   <div id="timer" hidden></div>
   <div id="trial" hidden><strong id="trial-cue"></strong><small id="trial-best"></small><small id="climb-target"></small><small id="climb-info"></small></div>
@@ -303,45 +303,47 @@
       <b id="coverage"></b>
     </div>
     <div id="map-keys">
-      <button id="zoom"><kbd>G</kbd><span id="scale"></span> zoom</button>
-      <button id="centre"><kbd>C</kbd> Centre</button>
-      <span>Arrows to aim · <kbd>Space</kbd> or click to set</span>
-      <span><kbd>Shift Tab</kbd> Buttons</span>
-      <button id="drive"><kbd>Tab</kbd> Drive</button>
+      <button id="zoom"><kbd data-pad="Y">G</kbd><span id="scale"></span> zoom</button>
+      <button id="centre"><kbd data-pad="LB">C</kbd> Centre</button>
+      <span class="keyboard-only">Arrows to aim · <kbd>Space</kbd> or click to set</span>
+      <span class="pad-only">Left stick to aim · D-pad for trips · A to select</span>
+      <span class="keyboard-only"><kbd>Shift Tab</kbd> Buttons</span>
+      <button id="drive"><kbd data-pad="B">Tab</kbd> Drive</button>
     </div>
   </dialog>
   <dialog id="controls" aria-labelledby="help-title">
-    <header><h2 id="help-title">Controls &amp; audio</h2><button id="close" autofocus>Back <kbd>Esc</kbd></button></header>
+    <header><h2 id="help-title">Controls &amp; audio</h2><button id="close" autofocus>Back <kbd data-pad="B">Esc</kbd></button></header>
     <div class="columns">
       <section>
         <h3>Drive</h3>
         <div class="keys">
-          <span>Drive</span><b>WASD / Arrows</b>
-          <span>Handbrake</span><b>Space</b>
-          <span>Burnout at rest</span><b>W + S / ↑ + ↓</b>
-          <span>Nitrous</span><b>Shift + throttle</b>
-          <span>High chase, chase, close, cockpit</span><b>C</b>
-          <span>Look back / at landmark</span><b>Hold B / L</b>
-          <span>Toggle HUD / Recover</span><b>V / R</b>
-          <span>Pause / Controls</span><b>Esc or P / H</b>
+          <span data-pad="Steer / Gas / Brake">Drive</span><b data-pad="Left stick / RT / LT">WASD / Arrows</b>
+          <span>Handbrake</span><b data-pad="A">Space</b>
+          <span>Burnout at rest</span><b data-pad="RT + LT">W + S / ↑ + ↓</b>
+          <span>Nitrous</span><b data-pad="B + RT">Shift + throttle</b>
+          <span>High chase, chase, close, cockpit</span><b data-pad="Y">C</b>
+          <span>Look back / at landmark</span><b data-pad="Hold LB / RB">Hold B / L</b>
+          <span>Toggle HUD / Recover</span><b data-pad="↓ / X">V / R</b>
+          <span data-pad="Pause / Help in garage">Pause / Controls</span><b data-pad="Menu">Esc or P / H</b>
         </div>
-        <p>V keeps cockpit gauges and race cues visible. A new drive restores the HUD. Keep left. Release the brake to launch from a burnout. Tap Space as you turn to drift. Tap opposite steering to trim the angle or hold it to link drifts.</p>
-        <p>Clean exits and passes store nitrous. Stripes show pending charge. Tap Shift for a pulse or hold for a longer push.</p>
+        <p><span data-pad="D-pad down">V</span> keeps cockpit gauges and race cues visible. A new drive restores the HUD. Keep left. Release the brake to launch from a burnout. Tap <span data-pad="A">Space</span> as you turn to drift. Tap opposite steering to trim the angle or hold it to link drifts.</p>
+        <p>Clean exits and passes store nitrous. Stripes show pending charge. Tap <span data-pad="B">Shift</span> for a pulse or hold for a longer push.</p>
         <h3>Garage</h3>
         <div class="keys">
-          <span>Build / Engine / Rotate</span><b>Q E / T / C</b>
-          <span>Enter city</span><b>Enter</b>
+          <span>Build / Engine / Rotate</span><b data-pad="LB RB / X / Y">Q E / T / C</b>
+          <span>Enter city</span><b data-pad="A">Enter</b>
         </div>
       </section>
       <section>
         <h3>Route</h3>
         <div class="keys">
-          <span>Join race in gold circle</span><b>Enter</b>
-          <span>Map / Zoom / Centre</span><b>Tab / G / C</b>
-          <span>Aim / Set</span><b>Arrows or WASD / Space</b>
-          <span>Quick trips / Clear</span><b>1–5 / X</b>
+          <span>Join race in gold circle</span><b data-pad="D-pad up">Enter</b>
+          <span>Map / Zoom / Centre</span><b data-pad="View / Y / LB">Tab / G / C</b>
+          <span>Aim / Set</span><b data-pad="Left stick / A">Arrows or WASD / Space</b>
+          <span>Quick trips / Clear</span><b data-pad="D-pad / X">1–5 / X</b>
         </div>
-        <p>5 and 9 show race times and directions. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. 8 starts Ngong Ping Climb. Drift uphill to cut your time. R retries a challenge. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
+        <p class="pad-only">Use the D-pad to highlight a trip. Press A for race directions or to start a challenge. Press X to retry a challenge. Press B to leave the map. At a promenade, slow down and hold RB for fireworks.</p>
+        <p class="keyboard-only">5 and 9 show race times and directions. 6 starts drift practice. Slide 15 m and exit without contact. 7 starts the Cable Ridge descent. 8 starts Ngong Ping Climb. Drift uphill to cut your time. R retries a challenge. Click to route. Press G three times for street names. Mint dashes show explored roads. Enter a green promenade gate, slow down and hold L for fireworks.</p>
         <h3>Audio and display</h3>
         <div id="mixer">
           <label>Music <span>− / +</span><input type="range" id="music-level"><output id="music-value"></output></label>
@@ -384,12 +386,12 @@
       <span>Longest drift</span><b id="best-drift"></b>
     </div>
     <button id="resume" class="primary" autofocus>Resume</button>
-    <button id="pause-help">Controls &amp; audio <kbd>H</kbd></button>
+    <button id="pause-help">Controls &amp; audio <kbd data-pad="A">H</kbd></button>
     <button id="restart" hidden>Restart race</button>
     <button id="quit-challenge" hidden>End challenge</button>
     <button id="quit-race" hidden>Leave race</button>
     <button id="change">Garage</button>
-    <div class="pause-keys"><kbd>V</kbd> Toggle HUD</div>
+    <div class="pause-keys"><kbd data-pad="View">V</kbd> Toggle HUD</div>
   </dialog>
   <dialog id="graphics-error" aria-label="Graphics unavailable">Enable WebGL in your browser and reload the page to play.</dialog>
   <script src="rally.js"></script>
@@ -415,6 +417,7 @@
   <script src="atlas.js"></script>
   <script src="race.js"></script>
   <script src="challenges.js"></script>
+  <script src="controller.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

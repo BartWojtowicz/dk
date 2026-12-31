@@ -334,3 +334,7 @@ dialog p {font:500 .96em/1.35 Arial; color:#c7cdd5; margin:.75em 0 0}
 #trial-best {display:block; font:700 13px Arial; color:var(--mint); margin-top:.4em}
 #sector {font-size:.85em; color:#ffedc5}
 .banked #charge {box-shadow:0 0 9px var(--mint); background:white}
+
+.pad-only,.controller .keyboard-only,.controller #itinerary button:not(#clear-route) kbd {display:none}
+.controller .pad-only {display:block}
+.controller dialog button:focus {outline:3px solid var(--mint); outline-offset:2px}
