@@ -111,6 +111,52 @@ const shopCols=Math.ceil(shopNames.length/4);
 const guideCols=Math.ceil(guideNames.length/3);
 
 // Each shop has a wide sign and a narrow blade in the same texture.
+function shopEmblem(ctx,key,ink,bg) {
+  ctx.fillStyle=ink;
+  ctx.lineWidth=5;
+  if (key==="laundry" || key==="photo") {
+    const washer=key==="laundry";
+    ctx.fillRect(15,washer?25:39,56,washer?72:46);
+    ctx.fillRect(22,32,20,7);
+    ctx.fillStyle=bg;
+    ctx.beginPath();
+    ctx.arc(43,63,20,0,Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(43,63,washer?12:9,0,washer?Math.PI:Math.PI*2);
+    ctx.fillStyle=ink;
+    ctx.fill();
+  } else if (key==="pharmacy") {
+    ctx.fillRect(15,49,60,21);
+    ctx.fillRect(34,30,22,60);
+  } else if (key==="salon") {
+    ctx.fillStyle="#fff4dd";
+    ctx.fillRect(24,18,40,86);
+    for(let i=0;i<4;i++) {
+      const y=20+17*i;
+      ctx.fillStyle=i%2?"#dc3822":"#196bba";
+      ctx.beginPath();
+      ctx.moveTo(24,y+20);
+      ctx.lineTo(64,y);
+      ctx.lineTo(64,y+10);
+      ctx.lineTo(24,y+30);
+      ctx.fill();
+    }
+  } else if (["wonton","noodles","congee","kitchen","diner"].includes(key)) {
+    ctx.beginPath();
+    ctx.arc(44,59,30,0,Math.PI);
+    ctx.fill();
+    ctx.fillRect(29,88,30,6);
+    for(const x of [30,44,58]) {
+      ctx.beginPath();
+      ctx.moveTo(x,50);
+      ctx.bezierCurveTo(x+12,42,x-11,34,x,23);
+      ctx.stroke();
+    }
+  } else return false;
+  return true;
+}
+
 function signTexture() {
   const sheet=document.createElement("canvas");
   sheet.width=2048;
@@ -122,16 +168,31 @@ function signTexture() {
     ctx.font="bold "+size+"px "+family;
     ctx.fillText(name,128,y,limit);
   }
-  for(const [i,[cn,en,ink,bg]] of Object.values(shops).entries()) {
+  for(const [i,key] of shopNames.entries()) {
+    const [cn,en,ink,bg]=shops[key];
     ctx.setTransform(8/shopCols,0,0,0.75,i%shopCols*2048/shopCols,Math.floor(i/shopCols)*192);
     ctx.fillStyle=bg;
     ctx.fillRect(0,0,256,256);
     ctx.fillStyle=ctx.strokeStyle=ink;
     ctx.lineWidth=2;
-    ctx.strokeRect(7,7,242,108);
     const font=i%3?"sans-serif":"serif";
-    label(cn,45,62,222,font);
-    label(en,93,20,220,"Arial");
+    ctx.save();
+    const emblem=shopEmblem(ctx,key,ink,bg);
+    const marquee=["hotel","cinema","mahjong","jewellery","dessert","roast","chiu"].includes(key);
+    if (marquee) {
+      ctx.shadowBlur=4;
+      ctx.shadowColor=ink;
+      for(let x=10;x<252;x+=13) for(const y of [10,111]) ctx.fillRect(x,y,5,5);
+    } else if (!emblem) ctx.strokeRect(7,7,242,108);
+    if (emblem) {
+      ctx.translate(37,0);
+      ctx.fillStyle=ink;
+      ctx.fillRect(43,80,170,26);
+    }
+    label(cn,45,62,emblem?166:222,font);
+    if (emblem) ctx.fillStyle=bg;
+    label(en,93,20,emblem?160:220,"Arial");
+    ctx.restore();
     ctx.translate(256,126);
     ctx.rotate(Math.PI/2);
     ctx.scale(0.5,2.1);

@@ -391,13 +391,26 @@ function doubleDecker(east) {
   mesh.box(0,5.08,0,2.29,0.16,10.15,cream);
   mesh.box(0,2.7,0,2.24,0.18,10.04,cream);
   for(const d of [-1,1]) {
-    const end=(x,y)=>[d*x,y,d*5.04];
+    const end=(x,y,depth=0)=>[d*x,y,d*(5.04+depth)];
     const side=(z,y)=>[d*1.1,y,z];
     const trim=(z,y)=>[d*1.12,y,z];
     for(const y of [1.32,3.54]) {
       for(let j=0;j<10;j++) {
         const z=j-4.91, light=(j+Math.round(y))%3?0xffdda2:0xb8dbd2;
+        if (y<2 && (j===0 || j===9)) {
+          mesh.quad(side(z,0.54),side(z+0.81,0.54),side(z+0.81,2.55),side(z,2.55),0x202c2e);
+          for(const u of [z+0.05,z+0.44]) {
+            mesh.quad(trim(u,0.86),trim(u+0.32,0.86),trim(u+0.32,2.44),trim(u,2.44),0x987551);
+            mesh.quad(trim(u,0.56),trim(u+0.32,0.56),trim(u+0.32,0.65),trim(u,0.65),0xffcf71);
+          }
+          continue;
+        }
         mesh.quad(side(z,y),side(z+0.81,y),side(z+0.81,y+1.23),side(z,y+1.23),rgb(light,0.5));
+        if ((j+Math.floor(y)+d)%3===0) {
+          const seat=(x,h)=>[d*1.11,y+h,z+x];
+          mesh.quad(seat(0.06,0),seat(0.71,0),seat(0.56,0.48),seat(0.21,0.48),0x323132);
+          mesh.quad(seat(0.26,0.48),seat(0.49,0.48),seat(0.52,0.77),seat(0.23,0.77),0x382f2a);
+        }
         mesh.quad(trim(z,y+0.4),trim(z+0.81,y+0.4),trim(z+0.81,y+0.48),trim(z,y+0.48),0x503b2b);
         mesh.quad(trim(z,y+1.1),trim(z+0.81,y+1.1),trim(z+0.81,y+1.19),trim(z,y+1.19),0xffedc4);
       }
@@ -407,11 +420,22 @@ function doubleDecker(east) {
         mesh.quad(end(0.06*i,y+1.14),end(i,y+1.14),end(i,y+1.22),end(0.06*i,y+1.22),0xffdfaa);
       }
     }
+    for(const y of [0.74,2.57,4.87]) {
+      mesh.quad(end(-1.09,y),end(1.09,y),end(1.09,y+0.048),end(-1.09,y+0.048),cream);
+      mesh.quad(side(-4.98,y),side(4.98,y),side(4.98,y+0.048),side(-4.98,y+0.048),cream);
+    }
+    mesh.quad(end(-0.49,5.13),end(0.49,5.13),end(0.49,5.6),end(-0.49,5.6),0xffebbd);
+    for(const [j,n] of (east?[1,2,8]:[1,6,3]).entries())
+      digit(mesh,n,(u,v)=>end(0.29*(1-j)-u*0.105,5.36+v*0.083,0.02),0x17342f);
     signPanel(mesh,east?"east":"west",(u,v)=>end(0.95-1.9*u,2.84+0.66*v));
     signPanel(mesh,"tea",(u,v)=>side(d*(u-0.5)*3,2.81+0.7*v));
     mesh.box(0,0.51,d*5,2.27,0.28,0.27,0x171b1b);
     const color=d>0?0xfff6cf:0xff360d;
-    mesh.box(0,1,d*5.05,0.29,0.26,0.12,color);
+    const rim=(i,r)=>end(r*Math.cos(i*Math.PI/6),1+r*Math.sin(i*Math.PI/6),0.08);
+    for(let i=0;i<12;i++) {
+      mesh.quad(rim(i,0.2),rim(i+1,0.2),rim(i+1,0.14),rim(i,0.14),cream);
+      mesh.tri(rim(i,0.14),rim(i+1,0.14),end(0,1,0.11),color);
+    }
     halo(lights,[0,1,d*5.16],color,60);
     halo(lights,[0,1,d*5.16],color,40);
   }

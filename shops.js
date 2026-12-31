@@ -91,6 +91,24 @@ function shopDisplay(mesh,face,left,trade,closed) {
       mesh.quad(tyre(j,0.6),tyre(j+1,0.6),tyre(j+1,0.29),tyre(j,0.29),j<5?0x696b62:0x353942);
     }
     panel(0.7,2.86,4.58,0.09,0xb9e8e1,0.1);
+  } else if (trade==="laundry") {
+    panel(0.23,0.2,4.27,1.63,0x263645,0.02);
+    for(const x of [1,2.38,3.76]) {
+      panel(x-0.65,0.25,1.3,1.49,0xabc4c8,0.04);
+      panel(x-0.53,1.46,1.06,0.17,0x24566d,0.06);
+      panel(x+0.21,1.49,0.24,0.11,0x84ffde,0.08);
+      const drum=i=>at(x+0.48*Math.sin(i*Math.PI/4),0.87+0.48*Math.cos(i*Math.PI/4),0.08);
+      for(let i=0;i<8;i++) mesh.tri(drum(i),drum(i+1),at(x,0.87,0.07),i===6?0x548391:0x142434);
+    }
+  } else if (trade==="salon") {
+    for(const x of [0.54,2.56]) {
+      panel(x,1,1.55,1.68,0x613624,0.03);
+      panel(x+0.09,1.1,1.37,1.46,0x669093,0.05);
+      panel(x+0.08,2.48,1.39,0.09,0xffedcc,0.07);
+      panel(x+0.67,0.23,0.19,0.48,0xb7ac94,0.08);
+      panel(x+0.23,0.69,1.07,0.73,0x94251a,0.08);
+      panel(x+0.49,1.45,0.56,0.21,0x4d271b,0.08);
+    }
   } else if (trade==="aquarium") {
     panel(0.2,0.2,5.72,2.7,0x07121b,0.01);
     for(let i=0;i<6;i++) for(let j=0;j<2;j++) {
@@ -198,7 +216,7 @@ function shopDisplay(mesh,face,left,trade,closed) {
   }
 }
 
-function marketStand(mesh,face,trade) {
+function marketStand(mesh,face,trade,electronics) {
   const panel=(x,y,u,v,d,c)=>mesh.quad(face(x,y,d),face(u,y,d),face(u,v,d),face(x,v,d),c);
   if (trade==="aquarium") {
     panel(1,2.52,12,2.6,-1.7,0x93d8de);
@@ -210,19 +228,44 @@ function marketStand(mesh,face,trade) {
     }
     return;
   }
-  const parts=trade==="parts";
   for(const x of [1,7]) {
-    if (!parts) for(const u of [x+0.4,x+2.7]) {
+    if (!electronics) for(const u of [x+0.4,x+2.7]) {
       panel(u,0.14,u+0.41,0.57,-3.04,0x9b2820);
       panel(u-0.05,0.53,u+0.46,0.62,-3.05,0xe9452a);
     }
     const top=(u,d)=>face(x+u,0.97,-d);
-    mesh.quad(top(0,1.5),top(4.8,1.5),top(4.8,2.65),top(0,2.65),parts?0xbc9567:0xccd0c3);
+    mesh.quad(top(0,1.5),top(4.8,1.5),top(4.8,2.65),top(0,2.65),electronics?0xbc9567:0xccd0c3);
     for(const t of [x+0.35,x+4.3]) {
       panel(t,0.12,t+0.12,1,-2.5,0x878889);
       mesh.quad(face(t,1,-2.5),face(t+0.1,1,-2.5),face(t+0.1,0.12,-1.5),face(t,0.12,-1.5),0x787777);
     }
-    if (parts) {
+    if (trade==="radio" || trade==="photo") {
+      const radio=trade==="radio";
+      for(let j=0;j<4;j++) {
+        const u=x+0.12+j*1.17,h=radio?1.84:1.55;
+        panel(u,0.97,u+1,h,-2.16,j%2?0x503b31:0x242b32);
+        panel(u+0.09,h-0.18,u+0.88,h-0.07,-2.19,radio?0xffba57:0xb0bec2);
+        if (radio) {
+          panel(u+0.08,1.06,u+0.68,1.56,-2.19,0x10141b);
+          panel(u+0.76,1.32,u+0.9,1.51,-2.19,0xa2adb7);
+          panel(u+0.76,1.06,u+0.9,1.24,-2.19,0xa2adb7);
+          panel(u+0.88,h,u+0.91,h+0.5+j%2*0.25,-2,0xcecdbe);
+        } else {
+          panel(u+0.24,1.55,u+0.72,1.69,-2.12,0x1b2028);
+          panel(u+0.25,1.01,u+0.71,1.44,-2.22,0x11151c);
+          panel(u+0.34,1.08,u+0.61,1.36,-2.25,0x386077);
+        }
+      }
+    } else if (trade==="mobile" || trade==="toys") {
+      panel(x,0.97,x+4.8,2.1,-1.64,0x1b303e);
+      for(let i=0;i<2;i++) for(let j=0;j<8;j++) {
+        const u=x+0.08+j*0.59,h=1.02+i*0.55;
+        const tint=[0xe36f42,0x5bc0cf,0xffcf55,0xdedbc8][(j+3*i)%4];
+        panel(u,h,u+0.46,h+0.46,-1.7,tint);
+        if (trade==="mobile") panel(u+0.04,h+0.25,u+0.17,h+0.43,-1.73,0x18202d);
+        else panel(u+0.08,h+0.08,u+0.38,h+0.32,-1.73,0x854433);
+      }
+    } else if (trade==="parts") {
       panel(x,1,x+4.8,1.85,-1.58,0x61808e);
       for(let j=0;j<4;j++) {
         const u=x+0.65+j*1.1;
@@ -232,8 +275,8 @@ function marketStand(mesh,face,trade) {
       for(let i=0;i<6;i++) {
         const u=x+0.42+i*0.76;
         panel(u-0.25,1,u+0.24,1.19+i%3*0.06,-2.43,i%2?0x63767b:0x151d27);
-        const wire=(j,r)=>face(u+r*Math.sin(j),1.53+r*Math.cos(j),-1.64);
-        for(let j=0;j<7;j++) mesh.quad(wire(j,0.26),wire(j+1,0.26),wire(j+1,0.19),wire(j,0.19),[0xeebb34,0xa9d3e2,0xd6311c][i%3]);
+        const wire=(j,r)=>face(u+r*Math.sin(j*Math.PI/3),1.53+r*Math.cos(j*Math.PI/3),-1.64);
+        for(let j=0;j<6;j++) mesh.quad(wire(j,0.26),wire(j+1,0.26),wire(j+1,0.19),wire(j,0.19),[0xeebb34,0xa9d3e2,0xd6311c][i%3]);
       }
     } else {
       panel(x,0.19,x+4.8,0.96,-2.58,0x80291b);

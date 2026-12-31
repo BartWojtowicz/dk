@@ -14,14 +14,18 @@ function windows(mesh,a,b,height,columns,rows,color,material=200) {
 }
 
 function paperLantern(mesh,lamps,at) {
-  const rim = (i,h)=>at(Math.cos(i*Math.PI/4)*0.22,h,Math.sin(i*Math.PI/4)*0.22);
-  for(let i=0;i<8;i++) {
-    const color = rgb(0xff2710,0.88-0.18*Math.cos(i*Math.PI/4));
-    mesh.quad(rim(i,-0.22),rim(i+1,-0.22),rim(i+1,0.22),rim(i,0.22),color);
-    for(const d of [-1,1]) mesh.tri(rim(i,d*0.22),rim(i+1,d*0.22),at(0,d*0.37,0),color);
+  const rim=(i,h,r)=>at(Math.cos(i*Math.PI/3)*r,h,Math.sin(i*Math.PI/3)*r);
+  for(const d of [-1,1]) {
+    for(let i=0;i<6;i++) {
+      const silk=rgb(d>0?0xff3613:0xe52109,i%2?0.76:1);
+      mesh.quad(rim(i,0,0.27),rim(i+1,0,0.27),rim(i+1,d*0.28,0.13),rim(i,d*0.28,0.13),silk);
+      mesh.quad(rim(i,d*0.28,0.13),rim(i+1,d*0.28,0.13),rim(i+1,d*0.36,0.13),rim(i,d*0.36,0.13),0xffbd45);
+    }
+    const cap=i=>rim(i,d*0.36,0.13);
+    for(const i of [0,3]) mesh.quad(cap(i),cap(i+1),cap(i+2),cap(i+3),0xb77724);
   }
-  mesh.box(...at(0,-0.32,0),0.21,0.08,0.21,0xffc457);
-  mesh.box(...at(0,-0.49,0),0.05,0.31,0.05,0xec3815);
+  for(const i of [0,1.5])
+    mesh.quad(rim(i,-0.36,0.025),rim(i+3,-0.36,0.025),rim(i+3,-0.61,0.066),rim(i,-0.61,0.066),0xf33a0f);
   halo(lamps,at(0,0,-0.24),0xff6327);
 }
 
@@ -427,7 +431,7 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     }
     if (shop==="aquarium" || (night || electronics) && service!==2 || kitchen) {
       const stall=(u,y,d)=>face(u,y,d+(kitchen?(u-6.5)*0.14:0));
-      marketStand(mesh,stall,electronics?"parts":shop);
+      marketStand(mesh,stall,shop,electronics);
       if (kitchen || night) {
         strip(2.42,0.12,0xffdb87,-2.36);
         halo(lamps,face(6,2.2,-2.4),0xff8d32,60);
