@@ -29,6 +29,50 @@ function paperLantern(mesh,lamps,at) {
   halo(lamps,at(0,0,-0.24),0xff6327);
 }
 
+function festivalKnot(mesh,at) {
+  // Overlapping diamond loops with a gold centre and twin tassels.
+  function loop(x,y,r,width,color,d) {
+    const corner=(i,size)=>at(x+[0,1,0,-1][i%4]*size,y+[1,0,-1,0][i%4]*size,d);
+    for(let i=0;i<4;i++) mesh.quad(corner(i,r),corner(i+1,r),corner(i+1,r-width),corner(i,r-width),color);
+  }
+  loop(0,0,1,0.12,0xffbd51,0);
+  for(const side of [-1,1]) {
+    loop(side*0.33,0,0.48,0.17,0xfa3121,0.02);
+    loop(0,side*0.33,0.48,0.17,0xd91319,0.04);
+    const x=side*0.16;
+    mesh.quad(at(x-0.045,-0.77,0),at(x+0.045,-0.77,0),at(x+0.1,-1.47,0),at(x-0.1,-1.47,0),0xff3924);
+  }
+  loop(0,0,0.29,0.17,0xffdf75,0.06);
+}
+
+function busShelter(mesh,lamps,at,board) {
+  const {paint}=busLines[board];
+  const band=(y,h,d,color)=>mesh.quad(at(-4,y,d),at(4,y,d),at(4,y+h,d),at(-4,y+h,d),color);
+  mesh.quad(at(-4,3.05,0.2),at(4,3.05,0.2),at(4,3.05,2.4),at(-4,3.05,2.4),0x52636c);
+  band(3,0.4,0.2,paint);
+  band(2.94,0.08,0.21,0xffedb5);
+  band(0.35,0.64,2.2,0x293d49);
+  for(const x of [-3.9,0,3.9]) {
+    mesh.box(...at(x,1.58,2.2),0.14,3,0.14,0xbec5ba);
+    halo(lamps,at(x,2.91,0.3),0xffcf81);
+  }
+  for(const x of [-2.7,-1.5,-0.3,0.9]) {
+    mesh.quad(at(x,0.62,1.54),at(x+1,0.62,1.54),at(x+1,0.62,2.2),at(x,0.62,2.2),0xbec5ba);
+    mesh.quad(at(x,0.62,1.54),at(x+1,0.62,1.54),at(x+1,0.5,1.54),at(x,0.5,1.54),paint);
+  }
+  signPanel(mesh,board,(u,v)=>at(2.5-u*5,1.5+1.25*v,2.1));
+  signPanel(mesh,busLines[board].poster,(u,v)=>at(3.92,0.35+2.55*v,0.5+1.65*u),true);
+  mesh.box(...at(3.83,1.78,0.73),0.12,3.25,0.12,0xcf3122);
+  const flag=(x,y,d)=>at(3.83+d,4.14+y,0.73+x);
+  const rim=(i,r)=>flag(r*Math.cos(i*Math.PI/8),r*Math.sin(i*Math.PI/8),0);
+  for(let i=0;i<16;i++) {
+    mesh.quad(rim(i,0.76),rim(i+1,0.76),rim(i+1,0.59),rim(i,0.59),0xe52117);
+    mesh.tri(rim(i,0.59),rim(i+1,0.59),flag(0,0,0),0xffefd7);
+  }
+  for(const side of [-1,1]) for(const i of [0,1])
+    digit(mesh,Number(board[i]),(x,y)=>flag(side*((i-0.5)*0.43+x*0.16),y*0.15,side*0.02),0x201c26);
+}
+
 function streetFurniture(mesh,lamps,rand,point,wall,road) {
   const {name:street,district:city}=road;
   const arcade = street==="Taikoo Place";
@@ -129,6 +173,12 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
         band(16.3,0.15,-0.16,glow);
       }
     }
+    if ((stone && city==="Central") || (mall && sign)) {
+      for(const x of [3.5,9.5]) {
+        festivalKnot(mesh,(u,y,d)=>face(x+u*13/width,4.52+y,-1.3-d));
+        halo(lamps,face(x,4.52,-1.45),0xff4a12);
+      }
+    }
     if (brace) {
       for(const x of [2,11]) {
         const beam=(u,h)=>face(u,Math.min(roof,h),-0.28);
@@ -143,7 +193,7 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     }
   }
 
-  function tower(s,side,width=13) {
+  function tower(s,side,width,shelter) {
     const recess=quarry && street==="King’s Road" && side===1 && s>86 && s<146;
     const centre=s+width/2,near=centre-road.a.trim,far=road.length-road.b.trim-centre;
     const pier=city==="Central" && (street==="Man Kwong Street" || street==="Connaught Road Central") && Math.min(near,far)<28;
@@ -156,7 +206,7 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     const well=street==="Des Voeux Road Central" && side===1 && s<=road.a.trim+62 && s+width>road.a.trim+62;
     const pickup=street==="Kowloon Station" && side===-1 && Math.abs(near-far)<62;
     const gate=street==="Tai Po Road" && city==="Kowloon Tong" && Math.abs(near-far)<42;
-    const depth=well || pickup || gate?6:stairsBay || quay?14:recess?15:court?10:loadingBay?5:pier || serviceDoor?3:0;
+    const depth=shelter?4.8:well || pickup || gate?6:stairsBay || quay?14:recess?15:court?10:loadingBay?5:pier || serviceDoor?3:0;
     const height = quarry && estate ? (street==="King’s Road"?47:24)+Math.floor(rand()*10)*3 : estate ? 36+rand()*43 : tenement ? 13+rand()*8 : market ? 14+rand()*18 : 16+rand()**2*53;
     const stairs=city==="Sai Ying Pun" && road.a.y!==road.b.y;
     const kitchen=city==="Kowloon City" && (street==="Sa Po Road" && near<45 ||
@@ -167,6 +217,7 @@ function streetFurniture(mesh,lamps,rand,point,wall,road) {
     const face = (d,h,inset=0)=>point(s+d*width/13,side*(offset+inset),h);
     const threshold=wall-offset;
     paving(mesh,face(0,kerb,threshold),face(13,kerb,threshold),face(13,kerb,1.6),face(0,kerb,1.6),0x554e46);
+    if (shelter) busShelter(mesh,lamps,(u,y,d)=>point(centre-side*u,side*(wall+d),y),shelter);
     if (quay || stairsBay) {
       if (stairsBay) streetSteps(mesh,lamps,(u,h,d)=>face(6.5+u,h,threshold+d));
       else {

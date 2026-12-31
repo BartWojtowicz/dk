@@ -16,6 +16,16 @@ function street(from,to) {
   return panels.join(" ");
 }
 
+// Each shelter must display the route of a bus that passes it.
+const fleet=makeTraffic(city).cars.filter(t=>t.model===6);
+for(const [board,{nodes,shelters}] of Object.entries(busLines)) for(const id of shelters) {
+  const node=city.nodes[id],next=nodes[(nodes.indexOf(id)+1)%nodes.length];
+  const road=node.roads.find(r=>otherEnd(r,node).id===next);
+  street(road.a.id,road.b.id);
+  if (!fleet.some(t=>t.board===board && t.line.includes(road)) || panels.filter(p=>p===board).length!==1)
+    throw Error("Missing bus or shelter for "+board+" on "+road.name);
+}
+
 const electronics=street(92,98);
 for (const [from,to,trade] of [[151,152,"aquarium"],[105,219,"garage"],[97,177,"grocery"],[177,106,"thai"],[34,133,"citrus"],[92,93,"fabric"],[39,40,"fashion"],[200,201,"hire"]]) {
   if (!street(from,to).includes(trade)) throw Error("Missing "+trade+" on "+from+" to "+to);

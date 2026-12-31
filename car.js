@@ -443,22 +443,42 @@ function doubleDecker(east) {
   return {mesh,lights};
 }
 
-function bus(mini,lantau) {
+function bus(destination) {
+  const mini=!(destination in busLines);
   const mesh=new Mesh(), lights=new Mesh();
   const length=mini?6.6:11.5, width=mini?2:2.48, height=mini?2.75:4.28;
-  const paint=mini?0xc1aa77:0xb02923;
+  const paint=mini?0xd4bf91:busLines[destination].paint;
   mesh.box(0,height/2+0.18,0,width,height-0.36,length,paint);
   mesh.box(0,height-0.14,0,width+0.04,0.28,length,mini?0x278652:0xebcd86);
   for(const d of [-1,1]) {
     const end=d*(length/2+0.016);
+    const side=(z,y,x=0)=>[d*(width/2+0.016+x),y,z];
+    const face=(x,y,depth=0)=>[d*x,y,end+d*(0.06+depth)];
     for(const y of mini?[1.65]:[1.64,3.3]) {
-      mesh.box(0,y,end,width-0.12,1.08,0.08,0x20323d);
-      mesh.box(0,y+0.48,end*1.01,width-0.14,0.055,0.09,0xffdf8c);
+      const w=width/2-0.06;
+      const strip=(lo,hi,x,depth,color)=>mesh.quad(face(-x,y+lo,depth),face(x,y+lo,depth),
+        face(x,y+hi,depth),face(-x,y+hi,depth),color);
+      strip(-0.54,0.54,w,0,0x1e333d);
+      strip(0.18,0.48,w,0.01,0x987551);
+      strip(0.48,0.54,w,0.015,0xffe6aa);
+      strip(-0.54,0.54,0.04,0.02,ink);
       const n=mini?5:9;
       for(let i=0;i<n;i++) {
-        const z=length*((i+0.5)/n-0.5);
-        mesh.box(d*width/2,y,z,0.06,1.03,length/n-0.08,(i+Math.round(y))%4?lantau?0x405955:0x343e49:0x986939);
-        mesh.box(d*(width/2+0.035),y+0.43,z,0.04,0.07,length/n-0.08,0xffd489);
+        const z=length*(i/n-0.5)+0.04, u=z+length/n-0.08;
+        const door=d<0 && y<2 && (i===n-1 || (!mini && i===4));
+        const bottom=door?0.41:y-0.51;
+        const glass=door?0x152634:(i+d+Math.floor(y))%3?0x615448:0x345055;
+        mesh.quad(side(z,bottom),side(u,bottom),side(u,y+0.52),side(z,y+0.52),glass);
+        mesh.quad(side(z,y+0.4,0.01),side(u,y+0.4,0.01),side(u,y+0.47,0.01),side(z,y+0.47,0.01),0xffd489);
+        if (door) {
+          const m=(z+u)/2;
+          mesh.quad(side(m-0.03,bottom,0.02),side(m+0.03,bottom,0.02),side(m+0.03,y+0.5,0.02),side(m-0.03,y+0.5,0.02),0xc7b68e);
+          mesh.quad(side(z,0.42,0.01),side(u,0.42,0.01),side(u,0.49,0.01),side(z,0.49,0.01),0xffca44);
+        } else if (i%3!==1) {
+          const seat=(x,h)=>side(mix(z,u,x),y+h,0.02);
+          mesh.quad(seat(0.09,-0.51),seat(0.73,-0.51),seat(0.62,-0.04),seat(0.21,-0.04),0x25212a);
+          mesh.quad(seat(0.31,-0.04),seat(0.53,-0.04),seat(0.55,0.19),seat(0.29,0.19),0x242126);
+        }
       }
     }
     for(const z of [-0.31*length,0.31*length]) {
@@ -470,16 +490,23 @@ function bus(mini,lantau) {
       }
     }
     const board = (u,v)=>[d*(0.5-u)*(width-0.18),2.02+0.58*v,end+d*0.095];
-    signPanel(mesh,lantau?"23 Ngong Ping":mini?"peak":"citybus",board);
+    signPanel(mesh,destination,board);
+    for(let i=0;i<4;i++) {
+      const y=0.83+i*0.07;
+      mesh.quad(face(-0.6,y),face(0.6,y),face(0.6,y+0.035),face(-0.6,y+0.035),0x18202a);
+    }
     mesh.box(0,0.44,end,width,0.2,0.17,0x15191e);
     mesh.box(0,0.73,end,0.49,0.13,0.1,d>0?0xfefefe:0xffb629);
     if (!mini) {
       mesh.box(d*1.25,2.52,0,0.04,0.47,length-0.15,0xc3a371);
+      signPanel(mesh,destination,(u,v)=>side(d*(u-0.5)*2.65,2.22+v*0.56,0.04));
       for(const z of [-1.6,2.5,4.7]) mesh.box(d*1.26,1.58,z,0.045,1.02,0.1,0x1f292f);
     }
     const color=d>0?0xffefc6:0xff3216;
     for(const x of [-width*0.39,width*0.39]) {
       mesh.box(x,0.72,end,0.3,0.2,0.09,color);
+      const top=height-0.12;
+      mesh.quad(face(x-0.12,top),face(x+0.12,top),face(x+0.12,top+0.06),face(x-0.12,top+0.06),d>0?0xffbe5e:color);
       halo(lights,[x,0.72,end+d*0.09],color,40);
     }
   }

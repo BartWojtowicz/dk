@@ -31,7 +31,7 @@ const shops = {
   temple:["廟街","TEMPLE STREET","#ffd577","#101927"],
   east:["鰂魚涌","QUARRY BAY","#ffcd7b","#12241c"],
   west:["西營盤","SAI YING PUN","#ffcd7b","#12241c"],
-  citybus:["特別班次","SPECIAL SERVICE","#ffbd50","#120d0a"],
+  "88 Mong Kok":["88 旺角","MONG KOK","#ffbd50","#120d0a"],
   peak:["山頂","THE PEAK","#feffdc","#095537"],
   fabric:["華麗布行","WAH LAI TEXTILES","#f1d9a0","#71344a"],
   tailor:["上海洋服","SHANGHAI TAILOR","#e2e8d9","#243142"],
@@ -74,7 +74,9 @@ const shops = {
   salted:["生曬鹹魚","SALTED FISH","#ffd897","#194449"],
   beach:["海風茶座","SEA BREEZE CAFE","#d8f6cd","#1f594a"],
   vegetarian:["蓮香素食","LOTUS VEGETARIAN","#fff2b0","#36563c"],
-  florist:["百花園","GARDEN FLORIST","#ffe0e4","#316444"]
+  florist:["百花園","GARDEN FLORIST","#ffe0e4","#316444"],
+  "18 North Point":["18 北角","NORTH POINT","#ffbd50","#120d0a"],
+  "28 Kwun Tong":["28 觀塘","KWUN TONG","#ffbd50","#120d0a"]
 };
 const districts = {
   "Tai O":"大澳", "Ngong Ping":"昂坪", "Tung Chung":"東涌", "23 Ngong Ping":"23 昂坪",

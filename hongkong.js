@@ -868,7 +868,7 @@ function cityscape(blocks,lamps) {
 
 // Only the distant ridges follow the eye. The high-rises stay on their plots.
 function ridges() {
-  const mesh=new Mesh(), rand=randomSource(935);
+  const mesh=new Mesh();
   const point=(a,h,r)=>[Math.sin(a)*r,h,Math.cos(a)*r];
   for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]) {
     mesh.vertex([x,y,0,101,0],theme.sky);
@@ -894,18 +894,14 @@ function ridges() {
     // Join the two silhouettes along one edge to avoid depth bands against the sky.
     const h=ridge(a,1), k=ridge(b,1);
     const left=point(a,h,r), right=point(b,k,r);
-    mesh.quad(point(a,-220,r),point(b,-220,r),right,left,0x0b1621);
+    const slope=(p,j)=>[...p,103,j*6];
+    mesh.quad(slope(point(a,-220,r),i),slope(point(b,-220,r),i+1),slope(right,i+1),slope(left,i),0x0b1621);
     const farLeft=Math.max(h,ridge(a,0)), farRight=Math.max(k,ridge(b,0));
     const steps=Math.ceil(Math.max(farLeft-h,farRight-k)/90);
     for(let j=0;j<steps;j++) {
       const l=t=>point(a,mix(h,farLeft,t/steps),r);
       const u=t=>point(b,mix(k,farRight,t/steps),r);
       mesh.quad(l(j),u(j),u(j+1),l(j+1),0x192939);
-    }
-    if (h>200) for(let m=0;m<4;m++) {
-      const y=rand()*h*0.68;
-      const t=a+rand()*(b-a);
-      mesh.quad(point(t,y,r-12),point(t+0.002,y,r-12),point(t+0.002,y+3,r-12),point(t,y+3,r-12),rand()<0.5?0x807056:0x56787e);
     }
   }
   return mesh;

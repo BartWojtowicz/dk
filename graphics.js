@@ -118,7 +118,7 @@ precision highp float;
 varying vec3 tint;
 varying vec2 road, world;
 varying float distanceZ, elevation, panelX;
-uniform sampler2D signs;
+uniform sampler2D signs, clouds;
 uniform vec3 flash, flareColor, lamps;
 uniform vec3 underglow, fog, neon, signColor, car, eye;
 uniform vec2 viewer, axis, heading;
@@ -267,14 +267,18 @@ void main() {
   if (abs(road.x-101.0)<0.1) {
     vec2 dir=normalize(world);
     float h=max(0.0,elevation/length(world));
-    float bank=sin(dir.x*13.0+dir.y*7.0+27.0*h+tide*0.012);
-    float veil=0.56+0.24*bank+0.20*sin(84.0*h+dir.x*24.0+bank*1.6);
-    float city=0.24+0.76*smoothstep(-4200.0,-2200.0,viewer.y);
-    vec3 glow=mix(vec3(0.06,0.18,0.32),vec3(0.49,0.21,0.29),city*(0.6+0.4*dir.x));
-    vec3 sky=tint+glow*exp(-h*5.4)*(0.51+0.71*veil);
+    // Project the wind onto a low cloud deck. City lights reach its underside.
+    vec2 uv=dir*2.7/(h+0.14)+vec2(tide*0.018,0.0);
+    float bank=texture2D(clouds,uv/128.0).r;
+    float veil=smoothstep(0.27,0.76,bank*0.62+texture2D(clouds,(uv*2.7+bank)/128.0).r*0.38);
+    float city=smoothstep(-4300.0,-2100.0,viewer.y);
+    float harbour=city*(0.7+0.3*dir.x);
+    vec3 glow=mix(vec3(0.075,0.17,0.31),vec3(0.58,0.265,0.24),harbour);
+    vec3 sky=tint+vec3(0.012,0.025,0.05)*veil+glow*exp(-h*5.2)*(0.66+0.41*veil);
     vec2 moon=vec2(dir.y+0.23,h-0.25);
     float disc=dot(moon,moon)+max(0.0,-dir.x);
-    sky+=vec3(0.82,0.83,0.69)*(0.43+0.57*veil)*(0.85-smoothstep(0.00042,0.00074,disc)*0.85+0.18/(1.0+disc*106.0));
+    sky+=vec3(0.82,0.83,0.69)*(1.0-0.64*veil)*(0.85-smoothstep(0.00042,0.00074,disc)*0.85+0.18/(1.0+disc*106.0));
+    sky+=vec3(0.26,0.37,0.55)*veil/(1.0+disc*22.0);
     gl_FragColor=vec4(sky+(noise(gl_FragCoord.xy)-0.5)*0.012,1.0);
     return;
   }
@@ -339,11 +343,18 @@ void main() {
     c+=vec3(0.7,0.56,0.29)*smoothstep(1.0,1.8,wave);
   } else if (road.x > 372.0) {
     vec2 p=fract(road);
-    float light=step(0.74,noise(vec2(road.x,tint.r*47.0)));
+    float bay=noise(vec2(road.x,tint.r*47.0));
+    float light=step(0.74,bay);
     float frame=step(0.047,p.x)*step(0.12,p.y);
     float line=step(0.94,p.y)+0.4*step(0.485,p.y)*step(p.y,0.5);
     c*=frame*(0.14+0.16*p.y+line+0.42*light);
     c+=vec3(0.044,0.087,0.12)*(1.0-0.8*light);
+    // Warm pendant lights behind the glass and a pool of light on the floor.
+    vec2 lamp=vec2(p.x-0.5,(p.y-0.61-0.18*bay)*2.8);
+    float cord=step(abs(lamp.x),0.012)*step(0.0,lamp.y);
+    float shade=1.0-smoothstep(0.085,0.13,length(lamp));
+    float pool=max(0.0,1.0-abs(lamp.x)*1.9)*max(0.0,1.0-abs(p.y-0.22)*9.0);
+    c+=vec3(1.0,0.59,0.23)*step(0.55,bay)*frame*(0.25*cord+shade+0.38*pool+0.41/(1.0+21.0*dot(lamp,lamp)));
   } else if (road.x > 345.0) {
     vec2 p=fract(road);
     float mullion=step(0.055,p.x)*step(p.x,0.945);
@@ -353,7 +364,8 @@ void main() {
     float rack=step(0.13,fract(p.x*3.0))*step(0.11,p.y)*step(0.38,light);
     float stockLight=step(0.33,stock)*rack*step(p.y,0.65);
     c*=mullion*light*(0.33+0.35*p.y+shelf*0.33+0.78*stockLight*stock+step(0.89,p.y));
-    c+=vec3(0.31,0.2,0.12)*stockLight*shelf;
+    vec3 label=mix(vec3(0.14,0.42,0.38),vec3(0.78,0.18,0.075),step(0.68,stock));
+    c+=label*stockLight*shelf*mullion*(1.0-smoothstep(0.06,0.24,footprint));
     c+=vec3(0.035,0.052,0.065);
   } else if (road.x > 295.0) {
     vec2 p=fract(road);
@@ -401,7 +413,9 @@ void main() {
     c = vec3(0.014,0.033,0.082)+shine*streak*(0.08+wave*wave*0.77)*(0.65+0.34*chop);
     if (viewer.y< -3400.0) {
       float light=glimmer(d/max(r,0.01),vec2(910.0,-4220.0),0.032*chop);
+      float moon=(d.y/max(r,0.01)+0.23)+0.045*chop+0.14*(wave-0.5);
       c*=0.42;
+      c+=vec3(0.52,0.73,0.92)*step(0.0,d.x)*wave*wave/(1.0+380.0*moon*moon);
       c+=vec3(0.61,0.76,0.82)*light*wave*wave*(0.6+0.34*chop);
     }
     if (viewer.y> -1650.0) {
@@ -439,6 +453,18 @@ void main() {
     c += shine*(0.54/(1.0+edge*edge*920.0)+0.12/(1.0+rim*rim*2100.0));
     float shoulder = h-0.8-0.075*sweep;
     c += vec3(0.2,0.22,0.24)/(1.0+shoulder*shoulder*12000.0);
+  } else if (abs(road.x-103.0)<0.1) {
+    // Flats follow the lower slopes. Keep the peaks and the western islands dark.
+    float town=smoothstep(-4200.0,-2000.0,viewer.y);
+    vec2 cell=vec2(road.y,(elevation+eye.y)/7.0);
+    float estate=noise(vec2(cell.x/20.0,5.0));
+    float block=noise(vec2(cell.x/4.0,8.0));
+    float floorNo=cell.y-4.0-18.0*estate-2.0*block;
+    float occupied=step(0.0,floorNo)*step(floorNo,4.0+13.0*block)*step(0.32,estate);
+    float light=noise(cell);
+    vec3 lamp=mix(vec3(0.48,0.81,1.0),vec3(1.0,0.66,0.35),step(0.47,block));
+    c+=lamp*occupied*(0.017+0.31*step(0.73,light)*light)*town;
+    c+=vec3(0.84,0.53,0.21)*step(abs(floorNo),0.48)*step(0.68,light)*(0.18+0.17*town);
   } else if (abs(road.x-102.0)<0.1) {
     float grain=noise(vec2(panelX,road.y*4.0)*510.0);
     float falloff=panelX+0.22*sin(lamps.x);
@@ -516,7 +542,7 @@ function rgb(hex, light = 1) {
 }
 
 // The first surface coordinate selects the shader without an extra vertex attribute.
-// Roads use lateral metres. Smoke uses 25. Spray uses 30. Halos use 50, 60 and 70. Dragon lights use 90, shadows 95, sky 101, shells 110–115, paint 150, glass 170, water 185, homes 200, portholes 260, offices 300, shops 350 and signs 1000.
+// Roads use lateral metres. Smoke uses 25. Spray uses 30. Halos use 50, 60 and 70. Dragon lights use 90, shadows 95, sky 101, hillside 103, shells 110–115, paint 150, glass 170, water 185, homes 200, portholes 260, offices 300, shops 350 and signs 1000.
 class Mesh {
   data = [];
 
@@ -580,6 +606,17 @@ function renderer(canvas) {
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,signTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.generateMipmap(gl.TEXTURE_2D);
+  // Hardware filtering blends the two moving cloud layers.
+  const rand=randomSource(935);
+  const clouds=Uint8Array.from({length:128*128},()=>rand()*256);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,128,128,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,clouds);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  for (const {program} of [shore,scene]) {
+    gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program,"clouds"),1);
+  }
   gl.enable(gl.DEPTH_TEST);
 
   function upload(mesh) {

@@ -120,10 +120,11 @@ function createScene(canvas,city) {
   flag.box(0,2.7,0,.35,5.4,.35,0xffb529);
   flag.box(0,5.8,0,.45,.6,.45,0xfff5c2);
   const trail=gfx.upload(paint), post=gfx.upload(flag);
-  const traffic = [0,1,2,3,4,5,6,7,8].map(i=>{
-    const {mesh,lights} = i<4 ? civilian(i) : i<6 ? doubleDecker(i===4) : bus(i>=7,i===8);
+  function trafficModel({mesh,lights}) {
     return {body:gfx.upload(mesh),lights:gfx.upload(lights)};
-  });
+  }
+  const traffic=[0,1,2,3,4,5].map(i=>trafficModel(i<4?civilian(i):doubleDecker(i===4)));
+  const buses=Object.fromEntries([...Object.keys(busLines),"peak","23 Ngong Ping"].map(board=>[board,trafficModel(bus(board))]));
   // Keep the last two seconds of rear tyre marks in one small circular buffer.
   const rubber=new Float32Array(128*12*8);
   const tracks=gfx.upload({data:rubber});
@@ -352,8 +353,9 @@ function createScene(canvas,city) {
           t.s,t.braking,t.boosting,t.camber,fade,lightFade);
         continue;
       }
-      const index=t.tram ? (Math.cos(t.yaw)>0?4:5) : t.model===7 && road.west ? 8 : t.model;
-      const model=traffic[index], p=[t.x,roadHeight(road,t.x,t.z),t.z], rot=[t.yaw,Math.atan(pitch),-Math.atan(slopeAt(t,t.yaw+Math.PI/2))];
+      const index=t.tram ? (Math.cos(t.yaw)>0?4:5) : t.model;
+      const model=index===6?buses[t.board]:index===7?buses[road.west?"23 Ngong Ping":"peak"]:traffic[index];
+      const p=[t.x,roadHeight(road,t.x,t.z),t.z], rot=[t.yaw,Math.atan(pitch),-Math.atan(slopeAt(t,t.yaw+Math.PI/2))];
       if (d<48) gfx.draw(index<4?contactShadow:index<7?longShadow:vanShadow,p,rot,0.87*fade*clamp((48-d)/16,0,1),0);
       gfx.draw(model.body,p,rot,fade);
       const haze=mix(0.012,0.003,clamp((d-65)/100,0,1));

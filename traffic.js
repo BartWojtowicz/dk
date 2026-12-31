@@ -1,5 +1,11 @@
 "use strict";
 
+const busLines={
+  "88 Mong Kok":{paint:0xb02923,poster:"tea",nodes:[1,2,3,4,26,25,24,51,30,56,36,103,102,134,91,88,153,87,86,85,71,70,175,69,146,0],shelters:[146,56,36,103,88]},
+  "18 North Point":{paint:0x155e76,poster:"bakery",nodes:[11,5,65,118,119,120,121,122,123,124,125,126,127,64],shelters:[125,126,64]},
+  "28 Kwun Tong":{paint:0xc67b24,poster:"radio",nodes:[109,245,246,247,248,249,250,255,254,253,252,251,108],shelters:[246,248,255,252,251]}
+};
+
 function makeTraffic(city) {
   const cars = [];
   const rand = randomSource(91);
@@ -25,18 +31,17 @@ function makeTraffic(city) {
     trafficPose(t);
   }
   // Use existing traffic slots so the buses start clear of other vehicles.
-  function service(model,stops) {
+  function service(model,stops,board) {
     const line = stops.map((id,i)=>city.nodes[id].roads.find(r=>otherEnd(r,city.nodes[id]).id===stops[(i+1)%stops.length]));
     for(let i=line.length-1;i>=0;i-=3) {
       const t = cars.find(t=>t.road===line[i] && t.to.id===stops[i]) || cars.find(t=>t.road===line[i]);
       t.line = line;
+      t.board = board;
       t.model = model;
       t.cruise = model===6 ? 14 : 12;
     }
   }
-  service(6,[1,2,3,4,26,25,24,51,30,56,36,103,102,134,91,88,153,87,86,85,71,70,175,69,146,0]);
-  service(6,[11,5,65,118,119,120,121,122,123,124,125,126,127,64]);
-  service(6,[109,245,246,247,248,249,250,255,254,253,252,251,108]);
+  for (const [board,{nodes}] of Object.entries(busLines)) service(6,nodes,board);
   service(7,[12,17,154,61,155,62,156,63,20,21,16,15,48,14,13]);
   const mountain=city.west.filter(r=>r.width===7 && !r.quiet);
   for(const i of [1,13,23]) {

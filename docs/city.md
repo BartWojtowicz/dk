@@ -62,7 +62,11 @@ The real [Tian Tan Buddha](https://www.gohk.gov.hk/en/spots/spot_detail.php?spot
 
 ## Districts at street level
 
+[Hong Kong’s Lunar New Year displays](https://www.discoverhongkong.com/eng/culture/the-ultimate-guide-to-chinese-new-year-in-hong-kong.html) and [knot pendants sold in Sham Shui Po](https://www.chinadailyhk.com/hk/article/372035) inspired the red and gold decorations. Look for alternating knots and lanterns above the tram tracks on Des Voeux Road Central and Hennessy Road. Smaller groups hang under commercial canopies. Pendant lamps light individual lobby bays. Shop shelves lose their colour detail with distance.
+
 The [street generator](../streets.js) leaves space for driveways, promenade gates and landmark entrances before it fills a block. Most small lots span 10–19 m and take two bays. Commercial lots can span 39 m. Keep smaller lots on Nathan Road, Hankow Road and Li Yuen West. Follow the road grade at the threshold and keep the roof level.
+
+Three fictional double-decker routes have matching shelters. Look for red **88 Mong Kok** on Nathan Road, blue **18 North Point** on King’s Road and gold **28 Kwun Tong** on Hoi Bun Road. The [round stop flag at Fu Tip](https://commons.wikimedia.org/wiki/File:Fu_Tip_Bus_Terminus_KMB_74_bus_stop_flag_15-07-2024.jpg) and [bilingual bus displays](https://doc.irasia.com/listco/hk/transport/annual/ar158393-e111.pdf#page=1) informed the signs. The shelters occupy recessed shop bays on the left of the route. They are scenery. Buses follow the [traffic simulation](handling.md#streets-and-navigation) without stopping for passengers.
 
 The [trade lists and displays](../shops.js) group businesses by street and district. A specialist row can occupy just one side of a link. The [building generator](../scenery.js) uses a separate random sequence for tenants. It puts recent choices at the back of the list and avoids them for up to four selections. Reloading a link gives it the same tenants. A shutter covers the stock and hides the shop sign. Estate gates, stairs and service bays interrupt the row.
 
@@ -121,6 +125,10 @@ Beyond the dome, folded panels face the water at the [Museum of Art](https://www
 The ferry crosses to the [Central piers](https://www.tpb.gov.hk/en/papers/MPC/HK/A_H24_26/A-H24-26%20MPC%20Paper.pdf#page=4) west of the Observation Wheel. The two piers share a clock tower. Farther east, [Tamar Park](https://www.lcsd.gov.hk/en/parks/tp/) opens onto the harbour in front of the government offices.
 
 ## Sightlines
+
+The [Hong Kong Observatory’s photographs of low clouds](https://www.hko.gov.hk/en/education/earth-science/optical-phenomena/00349-colours-of-clouds.html) show how street lights colour the cloud base. The [sky shader](../graphics.js) samples a small noise texture at two scales. The light changes from warm over the harbour to cool over western Lantau. Look across the water from Cable Ridge for the moon reflection.
+
+From Lugard Drive, look for groups of lit windows below the ridge. The shader draws these on the mountain mesh, so they do not have the parallax of nearby towers. They fade towards Lantau, where only scattered lights remain.
 
 The [cityscape](../hongkong.js) and atlas use the same plots. The [Planning Department’s urban design guidance](https://www.pland.gov.hk/file/tech_doc/hkpsg/full/pdf/ch11.pdf) informed the changes in height between small blocks, office towers and the ridges. Lower roofs keep the [Bank of China Tower](https://www.pcf-p.com/projects/bank-of-china-tower/) in view from Kowloon. The [M+ facade](https://www.mplus.org.hk/en/mplus-facade/) faces the water. The [ICC](https://www.kpf.com/project/international-commerce-centre) and [Convention Centre](https://www.tourism.gov.hk/symphony/english/participating/participating_hk_05.html) mark the western approach and Wan Chai.
 

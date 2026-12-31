@@ -440,6 +440,13 @@ function footbridge(mesh,lamps,point,s,wall,road,walk) {
       } else mesh.quad(p(x,a,0.06),p(u,b,0.06),p(u+0.18,b,0.06),p(x+0.18,a,0.06),0x95afb3);
       if (j%3===1) halo(lamps,p(x,11.6,0.1),0xffcf96,60);
     }
+    if (walk==="office" || walk==="curve") {
+      for(let j=-4;j<=4;j++) {
+        const x=j*reach/5;
+        if (j%2===0) festivalKnot(mesh,(u,y,d)=>p(x+u,10.64+y,0.22+d));
+        else paperLantern(mesh,lamps,(u,y,d)=>p(x+u*1.9,10.63+y*2.7,0.63+d*1.9));
+      }
+    }
     if (walk==="station" || walk==="market") {
       mesh.quad(p(side*8.1,7.6,0.13),p(side*0.6,7.6,0.13),p(side*0.6,11.05,0.13),p(side*8.1,11.05,0.13),0x273440);
       signPanel(mesh,road.district,(u,v)=>p(side*(8.1-7.5*u),7.6+3.45*v,0.17));
@@ -908,6 +915,10 @@ function boulevard(road) {
         }
       } else if (!garden || road.name==="Shing Cheong Road") {
         const wide=road.name==="Taikoo Place" || !["Li Yuen West","Hankow Road","Nathan Road"].includes(road.name) && ["Central","Causeway Bay","West Kowloon","Tsim Sha Tsui","Kai Tak","Kwun Tong","Kowloon Bay"].includes(road.district);
+        // Reserve a bay behind the pavement on the left of the bus route.
+        const from=side<0?a:b;
+        const stop=Object.entries(busLines).find(([,line])=>line.shelters.includes(from.id) &&
+          line.nodes[(line.nodes.indexOf(from.id)+1)%line.nodes.length]===otherEnd(road,from).id);
         const p=road.plaza;
         const site=road.site?.side===side && road.site;
         const first=Math.max(start+4,frontageStart(road,a,side));
@@ -917,7 +928,7 @@ function boulevard(road) {
           const width=Math.min(hi-s,wide?22+rand()*17:10+rand()*9);
           if (!p || p.side!==side || Math.abs(s+width/2-p.along)>p.span+width/2-9) {
             const startVertex=mesh.data.length, firstLamp=lamps.data.length;
-            tower(s,side,width);
+            tower(s,side,width,s<=length/2 && s+width>length/2 && stop?.[0]);
             // Keep the roof level. Only the plinth follows the road grade.
             if (a.y!==b.y) for(const [data,first] of [[mesh.data,startVertex],[lamps.data,firstLamp]]) {
               const base=altitude(road,s+width/2);
